@@ -20,24 +20,23 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
+- 2026-12-06 P3 spell grammar ideas (Proposed, nothing built): four models for how element, form and modifiers combine in the circle (A seal in order, B heart and vessel, C placed runes, D one grammar for rune, voice and wand), harsher grading and lost-point marks, with mock-ups, in `docs/ideas/spell-grammar.md`. Morgan picked every recommendation on round `questions-spell-grammar-1` (D-020): B heart and vessel, one grammar for every method, grammar mistakes as faults, weakest rune counts half, marks on the ink.
 - 2026-12-06 P2.S5 from Morgan's play ("I want that for all of them"): only the first rune shown drew itself, because the guide restarted only on its replay counter; now every rune's guide draws itself when picked (Practice and Prologue Show rune), and the replay's ideal draws itself stroke by stroke before the trace plays (D-015 note). Smoke test checks every rune and the replay. Screenshots in project files `p2s5/`.
 - 2026-12-06 P2.S4 from Morgan's second play: rune curves drawn smooth everywhere (`smoothPath`), app icon redrawn (gold ring and Ignis on night blue), grading kinder to careful hands (12% stretch forgiven) and stricter on bad drawings (shape 650 per unit) and wobbles (new `stroke-wobble` fault with Maren's line); runes rules version 4 (D-019). Screenshots and measure script in project files `p2s4/`.
 - 2026-12-06 P2.S3 on Morgan's taste board `taste-board-1` (kept Starlit Vellum, Moonlit Chalk, Gilded Ember; cut Verdigris): Starlit Vellum built (night blue, starfield, gold magic, gold rings; tokens renamed by role), ringed Ignis emblem on the title, cleaner rune guides (thin lines, one mid arrow plus the end arrow, numbers just off the start), `docs/UI_STYLE.md` written (D-018). Morgan chose Starlit with gold rings to lead. Screenshots in project files `p2s3/`.
 - 2026-12-06 P2.S2 rune circles on Morgan's round `questions-rune-circles-1` (all recommendations, no veto): ring drawn by the game, new arc-and-line glyphs (runes rules version 3), a ring per rune with the spell shown as one circle after the cast, ring lit, dim or cracked by band; reader needs a closer match when the stroke count is wrong, and re-centres before per-stroke shape (D-017).
-- 2026-12-06 P2.S1 from Morgan's first play: grading stricter (D-015, runes rules version 2; careless built hand 68% → 18% Strong), every rune guide numbers its strokes, colours them in order and arrows the drawing direction (`src/mentor/guide.ts`, `src/ui/RuneGuide.svelte`, also on the replay), Prologue "Show rune" switch lays a known rune under the pad. App renamed Magus (D-016); Book I stays The Ember Archive.
-- 2026-12-06 First deploy approved by Morgan (round `first-deploy-1`, F2 Accepted); record Approved. `.github/workflows/deploy-pages.yml` deploys `main` to https://ddraigfawr13.github.io/Project-Merlin/ with `version.txt` = commit; `.ai-master.json` `deploys: true`. Checked under the Pages sub-path locally: service worker scope right, no CSP errors.
-- 2026-12-06 P1.S7 security check: record `docs/security/first-deploy.md` (Pending). Scans clean, `/security-review` no findings; F1 no CSP (medium) fixed with `tests/csp.test.ts` and a smoke check for CSP violations; F2 headers on GitHub Pages (low, proposed Accept). Round `first-deploy-1` sent on the inbox; host proposed: GitHub Pages from `main`.
 
 ## Next
 
 1. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
-2. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
+2. Build D-020 in slices (proposed): P3.S1 harsher grading and lost-point marks on the ink (engine and result screen, today's glyphs); P3.S2 heart-and-vessel casting with a staged pad and the Unda and Murus vessel glyphs; P3.S3 grammar faults and Maren's lines. Numbers tuned on Morgan's play.
+3. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
 
 ## Pages
 
 - Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, closed).
 
 ## Open questions
 
@@ -47,6 +46,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Decisions since the last plan update
 
+- 2026-12-06 D-020 spell grammar: heart and vessel, one grammar for every method, harsher grading, marks on the ink (Morgan's round).
 - 2026-12-06 D-018 Starlit Vellum look and cleaner rune guides (Morgan's taste board).
 - 2026-12-06 D-017 rune circles (Morgan's round): ring per rune, new glyphs, spell circle after the cast.
 - 2026-12-06 D-015 stricter grading, stroke guides, Show rune toggle (Morgan's play feedback); D-016 app named Magus.
