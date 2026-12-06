@@ -30,7 +30,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Next
 
-1. P2.S3 (Morgan, 2026-12-06): cleaner stroke-order and direction guide screens, a more mystical UI and a new colour scheme. Start with a style round with pictures (`ui-style` taste board) on the Forms inbox, then build.
+1. P2.S3 (Morgan, 2026-12-06): cleaner stroke-order and direction guide screens, a more mystical UI and a new colour scheme. Round `taste-board-1` sent (four looks: Starlit Vellum, Verdigris Grimoire, Moonlit Chalk, Gilded Ember; board script in project files `p2s3/board.py`); then write `docs/UI_STYLE.md` from the pick and build.
 2. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
 3. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
 
@@ -38,7 +38,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 - Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, open).
 
 ## Open questions
 
