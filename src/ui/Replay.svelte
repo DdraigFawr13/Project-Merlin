@@ -1,7 +1,9 @@
 <script lang="ts">
   // Replay (P1.S4): the ideal rune behind the player's own trace, the faulty stroke marked in
   // ember, and the trace redrawn at the speed it was drawn. Shows results only (GAME-02).
+  // P2.S5: the ideal first draws itself stroke by stroke, as in the rune guide, then the trace plays.
   import { buildGuide, drawnUpTo, pathData, smoothPath } from '../mentor/index.ts';
+  import { untrack } from 'svelte';
   import RingMarks from './RingMarks.svelte';
   import type { Replay } from '../mentor/index.ts';
 
@@ -11,6 +13,12 @@
   let ms = $state(0);
   let playing = $state(false);
   let frame = 0;
+  /** Bumped on each play so the ideal draws itself again. */
+  let run = $state(0);
+  /** Seconds each ideal stroke takes to draw, and the pause before the next. */
+  const STROKE_S = 0.5;
+  const STEP_S = 0.6;
+  const idealMs = $derived(replay.ideal.length * STEP_S * 1000);
 
   function play() {
     cancelAnimationFrame(frame);
@@ -18,10 +26,13 @@
       ms = replay.durationMs;
       return;
     }
-    const start = performance.now();
+    run++;
+    ms = 0;
+    // The trace starts once the ideal has drawn itself.
+    const start = performance.now() + idealMs;
     playing = true;
     const tick = (now: number) => {
-      ms = now - start;
+      ms = Math.max(0, now - start);
       if (ms < replay.durationMs) frame = requestAnimationFrame(tick);
       else {
         ms = replay.durationMs;
@@ -33,7 +44,7 @@
 
   $effect(() => {
     void replay;
-    play();
+    untrack(play); // play() reads and bumps `run`; only a new replay restarts it here
     return () => cancelAnimationFrame(frame);
   });
 
@@ -54,34 +65,41 @@
       transform="translate({replay.ring.cx - replay.ring.r} {replay.ring.cy - replay.ring.r}) scale({replay
         .ring.r / 50})"
     />
-    {#each replay.ideal as s, j (j)}
-      <path
-        d={smoothPath(s.points)}
-        class="ideal"
-        class:marked={s.marked}
-        stroke-width={unit * (s.marked ? 3.2 : 2.2)}
-      />
-      <circle
-        cx={s.points[0].x}
-        cy={s.points[0].y}
-        r={unit * (s.marked ? 2.6 : 1.8)}
-        class="start"
-        class:marked={s.marked}
-      />
-    {/each}
-    {#each guide as g, j (j)}
-      {#each [...g.arrows, g.end] as a, k (k)}
-        <path
-          class="arrow"
-          class:marked={replay.ideal[j].marked}
-          d="M-4 -4.5 L5 0 L-4 4.5 Z"
-          transform="translate({a.x} {a.y}) rotate({a.angle}) scale({unit * 0.55})"
-        />
+    {#key run}
+      {#each replay.ideal as s, j (j)}
+        <g style="--delay: {j * STEP_S}s; --dur: {STROKE_S}s">
+          <path
+            d={smoothPath(s.points)}
+            pathLength="1"
+            class="ideal"
+            class:marked={s.marked}
+            stroke-width={unit * (s.marked ? 3.2 : 2.2)}
+          />
+          <circle
+            cx={s.points[0].x}
+            cy={s.points[0].y}
+            r={unit * (s.marked ? 2.6 : 1.8)}
+            class="start"
+            class:marked={s.marked}
+          />
+        </g>
       {/each}
-      <text x={g.badge.x} y={g.badge.y} font-size={unit * 6} class:marked={replay.ideal[j].marked}>
-        {j + 1}
-      </text>
-    {/each}
+      {#each guide as g, j (j)}
+        <g class="marks" style="--delay: {j * STEP_S}s">
+          {#each [...g.arrows, g.end] as a, k (k)}
+            <path
+              class="arrow"
+              class:marked={replay.ideal[j].marked}
+              d="M-4 -4.5 L5 0 L-4 4.5 Z"
+              transform="translate({a.x} {a.y}) rotate({a.angle}) scale({unit * 0.55})"
+            />
+          {/each}
+          <text x={g.badge.x} y={g.badge.y} font-size={unit * 6} class:marked={replay.ideal[j].marked}>
+            {j + 1}
+          </text>
+        </g>
+      {/each}
+    {/key}
     {#each shown as s, i (i)}
       <path d={pathData(s)} class="drawn" stroke-width={unit * 1.6} />
     {/each}
@@ -114,6 +132,35 @@
   .ideal {
     stroke: var(--muted);
     stroke-opacity: 0.45;
+    stroke-dasharray: 1;
+    animation: ink var(--dur) ease-in-out var(--delay) both;
+  }
+  .start,
+  .marks {
+    animation: show 0.2s linear var(--delay) both;
+  }
+  @keyframes ink {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ideal,
+    .start,
+    .marks {
+      animation: none;
+    }
   }
   .ideal.marked {
     stroke: var(--accent);
