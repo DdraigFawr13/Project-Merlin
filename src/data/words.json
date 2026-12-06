@@ -1,6 +1,7 @@
 {
-  "rulesVersion": 1,
-  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3.",
+  "rulesVersion": 2,
+  "partlyKnownCost": 15,
+  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3. partlyKnownCost: grade points a partly known word loses (D-013, proposed).",
   "words": [
     { "id": "ignis", "name": "Ignis", "slot": "element", "mana": 2 },
     { "id": "aqua", "name": "Aqua", "slot": "element", "mana": 2 },

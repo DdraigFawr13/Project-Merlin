@@ -18,6 +18,11 @@ export interface MentorInput {
   drawnStrokes: number;
   /** The rune the player meant to trace, when the screen knows it. */
   intended?: RuneTemplate;
+  /**
+   * Why a whole spell fizzled, when it was a spell. Grammar and unknown words come before any rune
+   * fault: no stroke fix helps a spell that cannot be cast. A grade fizzle names the largest fault.
+   */
+  fizzleReason?: 'grammar' | 'unknown-word' | 'grade' | null;
 }
 
 export interface MentorLine {

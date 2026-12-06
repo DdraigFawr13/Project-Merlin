@@ -13,6 +13,7 @@ export function lineKey(input: MentorInput, data: MentorData): string {
   const { template, fault, intended } = input;
   if (!template) return 'unreadable';
   if (intended && intended.word !== template.word) return 'misread';
+  if (input.fizzleReason === 'grammar' || input.fizzleReason === 'unknown-word') return input.fizzleReason;
   if (!fault) return 'clean';
   if (fault.code === 'stroke-shape' && fault.segment === undefined) return 'stroke-shape-whole';
   return fault.code in data.lines ? fault.code : 'unknown';
@@ -33,6 +34,7 @@ export function say(input: MentorInput, data: MentorData): MentorLine {
     vars.hint = t.hint;
   }
   if (input.intended) vars.intended = input.intended.name;
+  if (input.fault) vars.cost = String(input.fault.cost);
   if (seg !== undefined) vars.stroke = data.ordinals[seg] ?? `#${seg + 1}`;
   return { key, text: fill(data.lines[key], vars) };
 }
@@ -43,7 +45,15 @@ export function parseMentorData(raw: unknown): MentorData {
   if (!d || !Array.isArray(d.ordinals) || typeof d.lines !== 'object' || d.lines === null) {
     throw new Error('mentor: data needs ordinals and lines');
   }
-  for (const k of ['clean', 'unreadable', 'misread', 'stroke-shape-whole', 'unknown']) {
+  for (const k of [
+    'clean',
+    'unreadable',
+    'misread',
+    'stroke-shape-whole',
+    'unknown',
+    'grammar',
+    'unknown-word',
+  ]) {
     if (typeof d.lines[k] !== 'string' || d.lines[k] === '') throw new Error(`mentor: missing line "${k}"`);
   }
   return { ordinals: d.ordinals, lines: d.lines };

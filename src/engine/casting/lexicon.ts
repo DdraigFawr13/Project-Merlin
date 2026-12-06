@@ -42,5 +42,8 @@ export function parseLexicon(raw: unknown): Lexicon {
     }
     words.set(id, word);
   });
-  return { rulesVersion: data.rulesVersion as number, words };
+  // Optional so a lexicon without partly known words needs no entry; 0 then means no cost.
+  const partlyKnownCost = data.partlyKnownCost === undefined ? 0 : num(data, 'partlyKnownCost', 'lexicon');
+  if (partlyKnownCost > 100) throw new Error('lexicon: partlyKnownCost must be 0 to 100');
+  return { rulesVersion: data.rulesVersion as number, words, partlyKnownCost };
 }

@@ -14,6 +14,14 @@ describe('lexicon', () => {
     expect(defaultLexicon.words.get('magna')).toMatchObject({ slot: 'power', costMultiplier: 3 });
   });
 
+  it('defaults partlyKnownCost to 0 and rejects one outside 0 to 100', () => {
+    expect(parseLexicon({ rulesVersion: 1, words: [] }).partlyKnownCost).toBe(0);
+    expect(() => parseLexicon({ rulesVersion: 1, partlyKnownCost: 120, words: [] })).toThrow(/0 to 100/);
+    expect(() => parseLexicon({ rulesVersion: 1, partlyKnownCost: -1, words: [] })).toThrow(
+      /partlyKnownCost/,
+    );
+  });
+
   it.each([
     ['not an object', null, /not an object/],
     ['no rulesVersion', { words: [] }, /rulesVersion/],

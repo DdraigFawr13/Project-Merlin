@@ -1,5 +1,5 @@
 {
-  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose. Wording is a proposed default for Morgan to change; the diagnosis comes from the grader, never from these lines (GAME-03).",
+  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5). Wording is a proposed default for Morgan to change; the diagnosis comes from the grader, never from these lines (GAME-03).",
   "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"],
   "lines": {
     "clean": "Clean. Your {rune} is true; nothing to correct.",
@@ -13,6 +13,9 @@
     "slant": "Your {rune} leans. Square it to the page before you begin.",
     "too-fast": "Too hasty. Give {rune} at least {min} seconds and let each stroke land.",
     "too-slow": "You lingered. Finish {rune} within {max} seconds; hesitation bleeds the fire.",
-    "unknown": "Something in your {rune} was off. Look at the breakdown and trace it again."
+    "unknown": "Something in your {rune} was off. Look at the breakdown and trace it again.",
+    "grammar": "Those runes make no spell. An element first, then a form, then Magna if you dare.",
+    "unknown-word": "You don't know {rune} yet. A word you have not learnt only sputters.",
+    "partly-known": "You only half know {rune}. Until it is yours it costs you {cost} points of grade."
   }
 }

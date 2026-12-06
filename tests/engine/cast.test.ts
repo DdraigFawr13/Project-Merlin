@@ -67,6 +67,32 @@ describe('resolveCast', () => {
     expect(r).toMatchObject({ fizzled: true, fizzleReason: 'unknown-word', potency: 0, mana: 7.5 });
   });
 
+  it('casts a partly known word at a reduced grade, with its own fault', () => {
+    const known = new Set(['aqua', 'sphaera']);
+    const partlyKnown = new Set(['magna']);
+    const full = resolveCast({ words: at(90, 'aqua', 'sphaera', 'magna') }, lex);
+    const part = resolveCast({ words: at(90, 'aqua', 'sphaera', 'magna') }, lex, { known, partlyKnown });
+    expect(lex.partlyKnownCost).toBe(15);
+    expect(part).toMatchObject({ fizzled: false, grade: 85, band: 'sound', mana: full.mana });
+    expect(part.primaryFault).toEqual({ code: 'partly-known', cost: 15, wordIndex: 2, word: 'magna' });
+    expect(part.potency).toBeLessThan(full.potency);
+  });
+
+  it('floors a partly known word at grade 0 and still names the largest fault', () => {
+    const r = resolveCast(
+      {
+        words: [
+          { word: 'lux', grade: 80 },
+          { word: 'unda', grade: 10, faults: [{ code: 'shape', cost: 30 }] },
+        ],
+      },
+      lex,
+      { partlyKnown: new Set(['unda']) },
+    );
+    expect(r.grade).toBe(40); // (80 + max(0, 10 - 15)) / 2
+    expect(r.faults.map((f) => f.code)).toEqual(['shape', 'partly-known']);
+  });
+
   it('lists every fault largest first and names the largest as the primary fault', () => {
     const r = resolveCast(
       {
