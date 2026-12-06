@@ -8,5 +8,6 @@
       "id": "WS-02",
       "reason": "mode: prototype"
     }
-  ]
+  ],
+  "deploys": true
 }

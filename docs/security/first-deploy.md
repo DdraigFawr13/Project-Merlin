@@ -4,10 +4,11 @@ Written by the `security-check` skill. Status and Approved by change only from t
 
 - **Date:** 2026-12-06
 - **Commit:** f2ff3cc (main after PR 10; the F1 fix is in the PR that adds this record)
-- **Status:** Pending
-- **Approved by:**
+- **Status:** Approved
+- **Approved by:** https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG
+- **Form collection:** first-deploy-1
 
-What ships: a static, offline phone web app (Svelte 5 + Vite + vite-plugin-pwa). No server, no sign-in, no network calls, no keys, no narrator yet. The only stored data is the player's own save in the phone's localStorage; the player's place, if shared for dusk, is rounded to 0.1 degree and never leaves the phone (D-014). Proposed host: GitHub Pages from `main` (free for this public repo, no new account); the deploy workflow comes after approval.
+What ships: a static, offline phone web app (Svelte 5 + Vite + vite-plugin-pwa). No server, no sign-in, no network calls, no keys, no narrator yet. The only stored data is the player's own save in the phone's localStorage; the player's place, if shared for dusk, is rounded to 0.1 degree and never leaves the phone (D-014). Proposed host: GitHub Pages from `main` (free for this public repo, no new account); deployed by `.github/workflows/deploy-pages.yml` after approval.
 
 ## Scans
 
@@ -39,4 +40,4 @@ Pen test: not run. The app has no sign-in and no backend, so there is nothing fo
 - **Severity:** low
 - **Evidence:** `index.html` sets the policy as a meta tag; `frame-ancestors`, `X-Frame-Options` and `X-Content-Type-Options` only work as HTTP headers, and GitHub Pages does not let a site set its own headers (not checked against a live Pages site: nothing is hosted yet).
 - **Reproduction:** none until the app is hosted, so this does not block.
-- **Fix or Accepted:** Proposed: accept for the slice. There is no account, no form and nothing to click-jack into; the risk is another site framing the game. If a host with header control is chosen later (Netlify, Cloudflare Pages, Vercel), add the headers there.
+- **Fix or Accepted:** Accepted: Morgan agreed on round `first-deploy-1` (2026-12-06), for the slice. There is no account, no form and nothing to click-jack into; the risk is another site framing the game. If a host with header control is chosen later (Netlify, Cloudflare Pages, Vercel), add the headers there.
