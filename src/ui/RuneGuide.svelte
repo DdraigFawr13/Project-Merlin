@@ -2,6 +2,7 @@
   // How to draw a rune (P2.S1, cleaner in P2.S3): each stroke in its own colour with its number
   // just outside its start, an arrowhead halfway and one at the end, and the strokes drawn one after another in order.
   // `play` restarts the drawing; `faint` is the see-through version laid under the trace pad.
+  // P2.S5: a new rune also restarts it, so every rune draws itself, not only the first one shown.
   import type { Point } from '../engine/runes/index.ts';
   import { buildGuide, smoothPath } from '../mentor/index.ts';
   import RingMarks from './RingMarks.svelte';
@@ -30,27 +31,29 @@
 
 <svg class="guide" class:faint viewBox="-14 -14 128 128" role="img" aria-label={label}>
   {#if ring}<RingMarks />{/if}
-  {#key play}
-    {#each guide as g, i (i)}
-      <g class="stroke s{(i % 3) + 1}" style="--delay: {i * STEP_S}s; --dur: {STROKE_S}s">
-        <path class="track" d={smoothPath(g.points)} />
-        <path class="ink" d={smoothPath(g.points)} pathLength="1" />
-        {#each [...g.arrows, g.end] as a, k (k)}
-          <path
-            class="arrow"
-            d="M-4 -4.5 L5 0 L-4 4.5 Z"
-            transform="translate({a.x} {a.y}) rotate({a.angle})"
-          />
-        {/each}
-      </g>
-    {/each}
-    <!-- Numbers last, so a later stroke never covers an earlier stroke's number. -->
-    {#each guide as g, i (i)}
-      <g class="s{(i % 3) + 1}" style="--delay: {i * STEP_S}s">
-        <circle class="badge" cx={g.badge.x} cy={g.badge.y} r="6.5" />
-        <text x={g.badge.x} y={g.badge.y}>{i + 1}</text>
-      </g>
-    {/each}
+  {#key strokes}
+    {#key play}
+      {#each guide as g, i (i)}
+        <g class="stroke s{(i % 3) + 1}" style="--delay: {i * STEP_S}s; --dur: {STROKE_S}s">
+          <path class="track" d={smoothPath(g.points)} />
+          <path class="ink" d={smoothPath(g.points)} pathLength="1" />
+          {#each [...g.arrows, g.end] as a, k (k)}
+            <path
+              class="arrow"
+              d="M-4 -4.5 L5 0 L-4 4.5 Z"
+              transform="translate({a.x} {a.y}) rotate({a.angle})"
+            />
+          {/each}
+        </g>
+      {/each}
+      <!-- Numbers last, so a later stroke never covers an earlier stroke's number. -->
+      {#each guide as g, i (i)}
+        <g class="s{(i % 3) + 1}" style="--delay: {i * STEP_S}s">
+          <circle class="badge" cx={g.badge.x} cy={g.badge.y} r="6.5" />
+          <text x={g.badge.x} y={g.badge.y}>{i + 1}</text>
+        </g>
+      {/each}
+    {/key}
   {/key}
 </svg>
 

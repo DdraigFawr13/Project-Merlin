@@ -53,10 +53,21 @@ const width = await page.evaluate(() => document.documentElement.scrollWidth);
 await page.getByRole('button', { name: /Practice runes/ }).click();
 const pad = page.getByRole('img', { name: 'Trace the rune here' });
 await pad.waitFor({ timeout: 5000 });
+// P2.S5: every rune's guide draws itself when picked, not only the first one shown. Finish the
+// drawing on screen, pick the next rune and expect its first stroke to be drawing again.
+const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
+const stillGuides = [];
+for (const r of [...templates.slice(1), templates[0]]) {
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await page.getByRole('radio', { name: r.name }).click();
+  const drawing = await page.evaluate(
+    () => document.querySelector('.guide .ink')?.getAnimations()[0]?.playState === 'running',
+  );
+  if (!drawing) stillGuides.push(r.name);
+}
 const b = await pad.boundingBox();
 const at = (x, y) => [b.x + b.width * (0.15 + (0.7 * x) / 100), b.y + b.height * (0.15 + (0.7 * y) / 100)];
 // Ignis from its template, strokes swapped: the flame first, then the bowl.
-const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
 const ignisStrokes = templates.find((r) => r.word === 'ignis').strokes;
 for (const stroke of [ignisStrokes[1], ignisStrokes[0]]) {
   await page.mouse.move(...at(...stroke[0]));
@@ -72,6 +83,10 @@ const line = await page
   .textContent({ timeout: 5000 })
   .catch(() => '');
 const replayShown = await page.getByRole('img', { name: 'Your trace over the ideal rune' }).isVisible();
+// P2.S5: the replay's ideal draws itself stroke by stroke too.
+const idealDrawing = await page.evaluate(
+  () => document.querySelector('figure path[pathLength]')?.getAnimations()[0]?.playState === 'running',
+);
 if (process.env.SMOKE_SHOTS) {
   await page.waitForTimeout(2500);
   await page.evaluate(() => scrollTo(0, 0));
@@ -174,6 +189,9 @@ if (!offlineLabel) fail('offline status not shown');
 if (width > 390) fail(`horizontal scroll at 390 px (scrollWidth ${width})`);
 if (!/out of turn/.test(line ?? '')) fail(`practice: expected a stroke-order line, got "${line}"`);
 if (!replayShown) fail('practice: replay not shown');
+if (stillGuides.length)
+  fail(`practice: these rune guides did not draw themselves: ${stillGuides.join(', ')}`);
+if (!idealDrawing) fail('practice: the replay ideal did not draw itself');
 if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidth ${practiceWidth})`);
 if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
@@ -186,6 +204,6 @@ if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload')
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);
