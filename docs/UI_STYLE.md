@@ -13,7 +13,7 @@ Minimum tap: 40 px (rune picker buttons measure about 43 px tall at 390 px, 2026
 ## Idea
 <!-- The look in two sentences, from the taste board picks. -->
 
-Starlit Vellum (D-018, round `taste-board-1`): a deep night-blue sky with a faint, still starfield, pale gold for the magic and moon-blue for the rune rings. Quiet and calm, so the rune being traced is always the brightest thing on screen.
+Starlit Vellum with gold rings (D-018, round `taste-board-1`): a deep night-blue sky with a faint, still starfield, pale gold for the magic and a softer gold for the rune rings. Quiet and calm, so the rune being traced is always the brightest thing on screen.
 
 ## Tokens
 <!-- Colours and spacing as named tokens, for light and dark. Screens use the names, never literal values. -->

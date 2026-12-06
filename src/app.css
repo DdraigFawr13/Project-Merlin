@@ -8,7 +8,7 @@
   --line: #2f3b62; /* derived */
   --text: #e8e4d8; /* sample: title */
   --muted: #a9b3cc; /* derived from the sample's #c9cfe0, dimmer for secondary text */
-  --ring: #9fb0d6; /* sample */
+  --ring: #b99d5c; /* Morgan: Starlit with gold rings; a softer gold than --accent so a lit ring stands out */
   --accent: #d8b866; /* sample: pale gold */
   --accent-deep: #2a3768; /* derived: primary button fill under a gold edge */
   --glow: rgba(216, 184, 102, 0.3);
