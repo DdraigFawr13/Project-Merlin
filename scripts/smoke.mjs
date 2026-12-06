@@ -3,6 +3,7 @@
 // Uses the container's Chromium (WEB-05). Run: npm run build && npm run test:browser
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const { chromium } = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright');
 const port = 4179;
@@ -76,6 +77,50 @@ const line = await page
   .catch(() => '');
 const replayShown = await page.getByRole('img', { name: 'Your trace over the ideal rune' }).isVisible();
 const practiceWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+
+// P1.S5: the Prologue offline. Light the hearth with Ignis Sphaera, take the non-magical way in
+// scene 2, then hit the Ash Wraith with Aqua Sphaera. Runes are drawn from their templates.
+const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
+async function traceRune(word) {
+  const padEl = page.getByRole('img', { name: 'Trace a rune here' });
+  await padEl.scrollIntoViewIfNeeded(); // mouse coordinates are viewport coordinates
+  const box = await padEl.boundingBox();
+  const pt = ([x, y]) => [
+    box.x + box.width * (0.15 + (0.7 * x) / 100),
+    box.y + box.height * (0.15 + (0.7 * y) / 100),
+  ];
+  for (const stroke of templates.find((r) => r.word === word).strokes) {
+    await page.mouse.move(...pt(stroke[0]));
+    await page.mouse.down();
+    for (const p of stroke.slice(1))
+      await page.mouse.move(...pt(p), { steps: Math.max(2, Math.ceil(40 / stroke.length)) });
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+  }
+}
+async function castRunes(...words) {
+  for (const [i, w] of words.entries()) {
+    await traceRune(w);
+    if (i < words.length - 1) await page.getByRole('button', { name: 'Next rune' }).click({ timeout: 5000 });
+  }
+  await page.getByRole('button', { name: 'Cast', exact: true }).click();
+}
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /Begin the Prologue/ }).click();
+await page.getByRole('heading', { name: 'The Cold Hearth' }).waitFor({ timeout: 5000 });
+await castRunes('ignis', 'sphaera');
+const lit = await page.getByText('The hearth wakes').isVisible();
+await page.getByRole('button', { name: 'Continue' }).click();
+await page.getByRole('button', { name: 'Beat it out with your cloak' }).click();
+await page.getByRole('button', { name: 'Continue' }).click();
+await page.getByRole('heading', { name: 'Ash Wraith', exact: true }).waitFor({ timeout: 5000 });
+await castRunes('aqua', 'sphaera');
+const hit = await page.getByText(/Aqua Sphaera strikes the Wraith for \d+/).isVisible();
+const fightLine = await page
+  .locator('p.line')
+  .textContent()
+  .catch(() => '');
+const prologueWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 await browser.close();
 stop();
 if (errors.length) fail(`page errors: ${errors.join('; ')}`);
@@ -85,7 +130,10 @@ if (width > 390) fail(`horizontal scroll at 390 px (scrollWidth ${width})`);
 if (!/out of turn/.test(line ?? '')) fail(`practice: expected a stroke-order line, got "${line}"`);
 if (!replayShown) fail('practice: replay not shown');
 if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidth ${practiceWidth})`);
+if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
+if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
+if (prologueWidth > 390) fail(`prologue: horizontal scroll at 390 px (scrollWidth ${prologueWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue lights the hearth and hits the Wraith, no sideways scroll at 390 px',
 );
 process.exit(0);

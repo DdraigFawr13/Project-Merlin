@@ -41,6 +41,8 @@ export type Word = ElementWord | FormWord | TargetWord | PowerWord;
 export interface Lexicon {
   rulesVersion: number;
   words: ReadonlyMap<string, Word>;
+  /** Grade points a partly known word costs, as a "partly-known" fault (D-013, proposed). */
+  partlyKnownCost: number;
 }
 
 /** One fault found by a grader (rune, voice or wand) in one word of the cast. */
@@ -74,6 +76,11 @@ export interface Cast {
 export interface CastContext {
   /** Words the caster knows. Left out, every lexicon word is known. */
   known?: ReadonlySet<string>;
+  /**
+   * Words the caster knows only partly. They cast (they never count as unknown) but each one is
+   * graded down by the lexicon's partlyKnownCost, as a "partly-known" fault the mentor can name.
+   */
+  partlyKnown?: ReadonlySet<string>;
   /** Target affinity by element id: 0 immune, 1 neutral, 2 weak. Missing means 1. */
   affinity?: Readonly<Record<string, number>>;
   /** Perk bonuses as fractions (0.1 = +10%), summed into (1 + sum). */

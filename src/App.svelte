@@ -4,7 +4,12 @@
   import type { Component } from 'svelte';
 
   const entries = [
-    { label: 'Begin the Prologue', note: 'Three scenes and the Ash Wraith', slice: 'P1.S5' },
+    {
+      label: 'Begin the Prologue',
+      note: 'Three scenes and the Ash Wraith',
+      slice: 'P1.S5',
+      open: () => import('./ui/Prologue.svelte'),
+    },
     {
       label: 'Practice runes',
       note: 'Trace a rune; Maren names one fault',

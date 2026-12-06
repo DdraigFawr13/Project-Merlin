@@ -61,18 +61,30 @@ export function resolveCast(cast: Cast, lexicon: Lexicon, ctx: CastContext = {})
     return word;
   });
 
-  const faults: Fault[] = cast.words
+  // Partly known words cast at a reduced grade (CONCEPT "Spell grammar"): the cost is a fault of
+  // its own, so the mentor names it when it is the largest (D-013, proposed).
+  const partly = (id: string) => ctx.partlyKnown?.has(id) === true && lexicon.partlyKnownCost > 0;
+  const graded = cast.words.map((wc) =>
+    partly(wc.word)
+      ? {
+          ...wc,
+          grade: Math.max(0, wc.grade - lexicon.partlyKnownCost),
+          faults: [...(wc.faults ?? []), { code: 'partly-known', cost: lexicon.partlyKnownCost }],
+        }
+      : wc,
+  );
+
+  const faults: Fault[] = graded
     .flatMap((wc, wordIndex) => (wc.faults ?? []).map((f) => ({ ...f, wordIndex, word: wc.word })))
     .sort(compareFaults);
 
   // Assumed (D-010): the cast's grade is the mean of its word grades, rounded to a whole number.
   const grade =
-    cast.words.length === 0
-      ? 0
-      : Math.round(cast.words.reduce((s, wc) => s + wc.grade, 0) / cast.words.length);
+    graded.length === 0 ? 0 : Math.round(graded.reduce((s, wc) => s + wc.grade, 0) / graded.length);
 
   const spell = parseSpell(words);
-  const unknown = ctx.known ? words.some((w) => !ctx.known!.has(w.id)) : false;
+  const knows = (id: string) => ctx.known!.has(id) || ctx.partlyKnown?.has(id) === true;
+  const unknown = ctx.known ? words.some((w) => !knows(w.id)) : false;
   let mana = manaCost(words);
   if (unknown) mana *= UNKNOWN_WORD_MANA_FACTOR;
 

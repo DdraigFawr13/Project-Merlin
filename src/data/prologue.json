@@ -1,0 +1,122 @@
+{
+  "note": "The Prologue (P1.S5): three authored scenes ending in the Ash Wraith fight. All text, numbers and the Wraith's lore are proposed defaults for Morgan to change (D-013). Text placeholders: {spell} spell name, {damage} damage dealt, {move} the Wraith's move, {hp} damage taken, {mana} mana gained. The rules engine decides every outcome; this text only describes it (GAME-03).",
+  "rulesVersion": 1,
+  "start": { "known": ["ignis", "lux", "sphaera"], "partlyKnown": [] },
+  "player": { "hp": 24, "mana": 24, "manaPerTurn": 3, "breath": 8 },
+  "scenes": [
+    {
+      "id": "cold-hearth",
+      "title": "The Cold Hearth",
+      "text": [
+        "The Ember Archive was a library of fire once. Now it is a shell of black stone on the hill, and the snow comes in through the roof.",
+        "Maren waits by the great hearth, wrapped in a grey cloak. \"Every apprentice of the order lit this fire on their first night,\" she says. \"Nobody has lit it in eleven years. Light it.\""
+      ],
+      "step": {
+        "kind": "cast",
+        "prompt": "Cast a spell of fire or light into the hearth: an element rune, then a form rune.",
+        "accepts": ["ignis", "lux"],
+        "success": [
+          "The spell catches in the old ash. The hearth wakes with a low roar and the shadows run up the walls.",
+          "\"Good,\" says Maren. \"It still remembers us.\""
+        ],
+        "retry": "The hearth stays cold. Maren waits. \"Again.\"",
+        "other": {
+          "label": "Strike flint instead",
+          "text": [
+            "You kneel and strike flint until a spark takes. It is slow, and your hands are numb before the flames climb.",
+            "\"That works too,\" says Maren, \"but it is not why you came.\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "water-and-ash",
+      "title": "Water and Ash",
+      "teaches": { "known": ["aqua"], "partlyKnown": ["unda"] },
+      "text": [
+        "A spark leaps from the hearth into a shelf of burnt books. Smoke curls up.",
+        "\"Fire is half the craft,\" Maren says. \"The other half is putting it out.\" She draws a rune in the air: a triangle, point down. \"Aqua. Water. You know it now.\" Then a long ripple of the hand. \"And Unda, the wave. You have seen it once. You will not cast it well until it is yours.\""
+      ],
+      "step": {
+        "kind": "cast",
+        "prompt": "Put out the smouldering shelf with a water spell: Aqua, then a form.",
+        "accepts": ["aqua"],
+        "success": [
+          "Water hisses across the shelf and the smoke dies.",
+          "Under the soot, one book is still whole. Its cover is stamped with a single rune: an M of three peaks."
+        ],
+        "retry": "The smoke thickens. \"Water,\" says Maren. \"Aqua first.\"",
+        "other": {
+          "label": "Beat it out with your cloak",
+          "text": [
+            "You smother the shelf with your cloak and stamp on the embers. The smoke dies, and your cloak with it.",
+            "Under the soot, one book is still whole. Its cover is stamped with a single rune: an M of three peaks."
+          ]
+        }
+      }
+    },
+    {
+      "id": "ash-wraith",
+      "title": "The Ash Wraith",
+      "teaches": { "known": [], "partlyKnown": ["magna"] },
+      "text": [
+        "You open the book. One word, Magna, great: the rune that makes a spell three times as costly and twice as strong. You half understand it.",
+        "Behind you the hearth roars, then goes silent. The ash in the grate stands up. It is tall and thin and has no face, and it is made of everything this Archive burned.",
+        "\"An Ash Wraith,\" says Maren, very quietly. \"The fire you lit woke it. Read it before you strike.\""
+      ],
+      "step": { "kind": "fight" }
+    }
+  ],
+  "enemy": {
+    "id": "ash-wraith",
+    "name": "Ash Wraith",
+    "hp": 60,
+    "lore": [
+      "Born of the fire that took the Archive. Fire feeds it: Ignis does nothing.",
+      "Water unmakes it: Aqua strikes twice as hard.",
+      "Light only shows its shape: Lux strikes as usual."
+    ],
+    "affinity": { "ignis": 0, "aqua": 2, "lux": 1 },
+    "moves": [
+      {
+        "name": "Cinder Lash",
+        "tell": "It draws back an arm of glowing cinders.",
+        "damage": 4
+      },
+      {
+        "name": "Choking Ash",
+        "tell": "It breathes in, and the air goes grey around it.",
+        "damage": 6
+      },
+      {
+        "name": "Gather Embers",
+        "tell": "It sinks toward the hearth, drinking the heat. It is not attacking yet.",
+        "damage": 0
+      },
+      {
+        "name": "Firestorm",
+        "tell": "It blazes white-hot. Its next blow will be heavy.",
+        "damage": 9
+      }
+    ]
+  },
+  "fightText": {
+    "hit": "{spell} strikes the Wraith for {damage}.",
+    "immune": "{spell} washes into the Wraith and it grows brighter. No harm done.",
+    "fizzle": "The spell sputters out. The mana is spent all the same.",
+    "noMana": "You haven't the mana for {spell}. Steady your breath, or cast something smaller.",
+    "breath": "You steady your breath and gather {mana} mana.",
+    "enemyHits": "{move}: you take {hp}.",
+    "enemyWaits": "{move}: it takes no swing at you.",
+    "breathLabel": "Steady your breath"
+  },
+  "victory": [
+    "The Wraith comes apart like a dropped armful of paper, and the ash settles, and stays settled.",
+    "Maren lets out a long breath. \"The order fell to fire,\" she says. \"I have wondered for eleven years who set it. That thing was waiting for someone to light the hearth.\" She looks at you. \"Tomorrow, we find out why.\"",
+    "End of the Prologue."
+  ],
+  "defeat": [
+    "The ash closes over you. A cold hand grips your collar and hauls you back from the hearth.",
+    "\"Not yet,\" says Maren. \"Read it again. Then try.\""
+  ]
+}
