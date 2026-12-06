@@ -80,15 +80,14 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 <nav class="tabs" aria-label="Sections"><a href="#now">Now</a><a href="#building">Building</a><a href="#next">Next</a><a href="#later">Later</a><a href="#done">Done</a><a href="#pages">Pages</a></nav>
 
 <section id="now">
-  <p class="eyebrow">Project Merlin · updated 2026-12-06 · main (after #9) · last merge #9</p>
+  <p class="eyebrow">Project Merlin · updated 2026-12-06 · main (after #10) · last merge #10</p>
   <h1>Project Merlin progress</h1>
   <div class="livebox">
     <div class="livehead"><span class="dot"></span><span>Live now</span><span class="ver">nothing yet</span></div>
-    <p>The repo is set up on AI-Master-Instructions v9.2.0 in Prototype mode (PR 1), and this page and the Forms inbox are linked from the handoff note (PR 2). The app shell is merged: an installable title screen that works offline (Svelte 5 + Vite, D-009). The casting engine is merged too (PR 5): it turns graded words into a spell, potency and mana. The rune recogniser and grader are merged (PR 6): a traced rune is read and graded stroke by stroke. The mentor with replay is merged (PR 7): a Practice runes screen where you trace a rune and Maren names the one largest fault with a replay over the ideal. Not hosted yet. The Prologue and the Ash Wraith are merged (PR 8): three written scenes and a turn-based fight where you cast spells rune by rune, read the Wraith's lore, and half-learnt words (Magna, Unda) cost grade. The mage sheet and dusk ritual are merged (PR 9): Precision, XP and level, mastery ranks per spell, Lux within 15 minutes of sunset once a day, and the first save on the phone. That completes the vertical slice; next it needs hosting (after a security check and your OK) so you can play it on your phone.</p>
+    <p>The repo is set up on AI-Master-Instructions v9.2.0 in Prototype mode (PR 1), and this page and the Forms inbox are linked from the handoff note (PR 2). The app shell is merged: an installable title screen that works offline (Svelte 5 + Vite, D-009). The casting engine is merged too (PR 5): it turns graded words into a spell, potency and mana. The rune recogniser and grader are merged (PR 6): a traced rune is read and graded stroke by stroke. The mentor with replay is merged (PR 7): a Practice runes screen where you trace a rune and Maren names the one largest fault with a replay over the ideal. Not hosted yet. The Prologue and the Ash Wraith are merged (PR 8): three written scenes and a turn-based fight where you cast spells rune by rune, read the Wraith's lore, and half-learnt words (Magna, Unda) cost grade. The mage sheet and dusk ritual are merged (PR 9): Precision, XP and level, mastery ranks per spell, Lux within 15 minutes of sunset once a day, and the first save on the phone. That completes the vertical slice. Your form answers are applied (PR 10): every casting, slice and sheet number stands, Maren is a little warmer, and the rune shapes are kept for play-testing only. Next it needs hosting (after a security check and your OK) so you can play it on your phone.</p>
   </div>
   <div class="ask"><h2>Waiting on you</h2>
-    <p><strong>Casting tuning, round <code>questions-casting-tuning-1</code></strong> on the <a href="https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG">Forms page</a>: approve or change the casting numbers (D-010) and the rune shapes and grading costs (D-011). </p>
-    <p><strong>Slice words and numbers, round <code>questions-slice-text-1</code></strong> on the same page: Maren's lines (D-012), the Prologue text and fight (D-013), the mage sheet and where dusk comes from (D-014).</p>
+    <p>Nothing right now. The security check for the first deploy is running; its results and the deploy question come to you next.</p>
   </div>
 </section>
 
@@ -100,13 +99,12 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
     <div class="bar" role="img" aria-label="6 of 6 done"><span class="seg merged"></span></div>
     <p class="count">6 of 6 done, rows in Done · spec <a class="pr" href="https://github.com/DdraigFawr13/Project-Merlin/blob/main/docs/specs/first.md">first.md</a> approved</p>
     <ul class="rows">
-      <li class="row form"><span class="chip form">Yours</span><span class="what">Tune the slice<span class="detail">Two form rounds open; then real play on your phone</span></span><span class="prs"></span></li>
+      <li class="row building"><span class="chip building">Building</span><span class="what">First deploy prep<span class="detail">Security check, then your OK to host it</span></span><span class="prs"></span></li>
     </ul></article>
 </section>
 
 <section id="next"><h2>What comes next</h2>
   <ol class="next">
-    <li>You answer the two open form rounds; I retune the data to match.</li>
     <li>Security check, then your OK for a first deploy, so the app installs on your phone.</li>
     <li>You play the slice and record what felt good or wrong; then we plan the next phase.</li>
   </ol>
@@ -125,6 +123,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <ul class="future">
     <li class="fut"><span class="fid">Voice</span><div><strong>Cantor: spoken casting</strong><p>Phoneme model on the phone, closed vocabulary.</p></div></li>
     <li class="fut"><span class="fid">Wand</span><div><strong>Wandwright: phone as wand</strong><p>Motion gestures matched by DTW.</p></div></li>
+    <li class="fut"><span class="fid">Runes</span><div><strong>Better runes</strong><p>Rune circles and a rune language, inspired by Witch Hat Atelier; own designs.</p></div></li>
     <li class="fut"><span class="fid">RPG</span><div><strong>Sanctum, perk trees, Book I</strong><p>Base building and the rest of Book I.</p></div></li>
     <li class="fut"><span class="fid">Story</span><div><strong>AI narrator</strong><p>Narrates inside written beats, Pantheon-style.</p></div></li>
     <li class="fut"><span class="fid">HW</span><div><strong>Hardware, last</strong><p>Smart-home effects and a custom wand, optional.</p></div></li>
@@ -132,8 +131,9 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </section>
 
 <section id="done"><h2>Done</h2>
-  <p class="sub">8 done, newest first.</p>
+  <p class="sub">10 done, newest first.</p>
   <ul class="rows">
+    <li class="row merged"><span class="chip merged">12-06</span><span class="what">P1.S7 Form answers applied</span><span class="prs"><a class="pr" href="https://github.com/DdraigFawr13/Project-Merlin/pull/10">#10</a> · D-010 to D-014</span></li>
     <li class="row merged"><span class="chip merged">12-06</span><span class="what">P1.S6 Mage sheet and dusk ritual</span><span class="prs"><a class="pr" href="https://github.com/DdraigFawr13/Project-Merlin/pull/9">#9</a> · D-014</span></li>
     <li class="row merged"><span class="chip merged">12-06</span><span class="what">P1.S5 Prologue and the Ash Wraith</span><span class="prs"><a class="pr" href="https://github.com/DdraigFawr13/Project-Merlin/pull/8">#8</a> · D-013</span></li>
     <li class="row merged"><span class="chip merged">12-06</span><span class="what">P1.S4 Mentor v1 with replay</span><span class="prs"><a class="pr" href="https://github.com/DdraigFawr13/Project-Merlin/pull/7">#7</a> · D-012</span></li>
