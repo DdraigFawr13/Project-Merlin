@@ -1,6 +1,6 @@
 <script lang="ts">
-  // How to draw a rune (P2.S1): each stroke in its own colour with its number at its start,
-  // arrowheads in the drawing direction, and the strokes drawn one after another in order.
+  // How to draw a rune (P2.S1, cleaner in P2.S3): each stroke in its own colour with its number
+  // just outside its start, an arrowhead halfway and one at the end, and the strokes drawn one after another in order.
   // `play` restarts the drawing; `faint` is the see-through version laid under the trace pad.
   import type { Point } from '../engine/runes/index.ts';
   import { buildGuide, pathData } from '../mentor/index.ts';
@@ -38,7 +38,7 @@
         {#each [...g.arrows, g.end] as a, k (k)}
           <path
             class="arrow"
-            d="M-6 -6.5 L7 0 L-6 6.5 Z"
+            d="M-4 -4.5 L5 0 L-4 4.5 Z"
             transform="translate({a.x} {a.y}) rotate({a.angle})"
           />
         {/each}
@@ -47,7 +47,7 @@
     <!-- Numbers last, so a later stroke never covers an earlier stroke's number. -->
     {#each guide as g, i (i)}
       <g class="s{(i % 3) + 1}" style="--delay: {i * STEP_S}s">
-        <circle class="badge" cx={g.badge.x} cy={g.badge.y} r="9" />
+        <circle class="badge" cx={g.badge.x} cy={g.badge.y} r="6.5" />
         <text x={g.badge.x} y={g.badge.y}>{i + 1}</text>
       </g>
     {/each}
@@ -77,12 +77,12 @@
   }
   .track {
     stroke: var(--c);
-    stroke-opacity: 0.18;
-    stroke-width: 6;
+    stroke-opacity: 0.14;
+    stroke-width: 3.5;
   }
   .ink {
     stroke: var(--c);
-    stroke-width: 6;
+    stroke-width: 3.5;
     stroke-dasharray: 1;
     animation: ink var(--dur) ease-in-out var(--delay) both;
   }
@@ -93,17 +93,17 @@
   }
   .arrow {
     fill: var(--c);
-    stroke: var(--night);
-    stroke-width: 1.5;
+    stroke: var(--bg);
+    stroke-width: 1;
   }
   .badge {
     fill: var(--c);
-    stroke: var(--night);
-    stroke-width: 2;
+    stroke: var(--bg);
+    stroke-width: 1.2;
   }
   text {
-    fill: var(--night);
-    font: 700 13px var(--sans);
+    fill: var(--bg);
+    font: 700 9.5px var(--sans);
     text-anchor: middle;
     dominant-baseline: central;
   }

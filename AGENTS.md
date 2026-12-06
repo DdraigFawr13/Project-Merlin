@@ -10,6 +10,7 @@ Shared rules come from AI-Master-Instructions and load through CLAUDE.md (`.clau
 2. `docs/DECISIONS.md`: settled rules. At session start read only the headings (`grep '^## D-'`); open an entry when the task touches it.
 3. `docs/LESSONS.md`: entries for the area you are about to work in.
 4. `docs/specs/first.md`: the vertical slice. Stack: Svelte 5 + Vite + vite-plugin-pwa, single-page app, no server (`docs/research/2026-12-06-ui-framework.md`). `docs/CONCEPT.md` is the pitch (the charter); open only the section the task needs.
+5. `docs/UI_STYLE.md`: the look (Starlit Vellum, D-018), tokens and the new-screen checklist, before any UI change.
 
 ## Local checks (run before pushing)
 

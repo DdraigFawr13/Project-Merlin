@@ -182,13 +182,13 @@
     min-height: 44px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
   }
   button:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   button:disabled {
@@ -198,7 +198,7 @@
     padding: 0 10px;
     border-color: transparent;
     background: none;
-    color: var(--ember);
+    color: var(--accent);
   }
   .runes {
     display: flex;
@@ -210,8 +210,8 @@
     padding: 0 12px;
   }
   .runes button.on {
-    border-color: var(--ember);
-    color: var(--ember);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .brief {
     display: grid;
@@ -224,16 +224,16 @@
     height: 132px;
     padding: 6px;
     border-radius: 12px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
+    border: 1px solid var(--line);
+    background: var(--surface);
   }
   .brief .guide:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .brief p {
     margin: 0;
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
     line-height: 1.4;
   }
@@ -245,21 +245,21 @@
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    background: var(--soot);
-    border: 1px solid var(--ash);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 12px;
     touch-action: none;
     user-select: none;
   }
   .pad path {
     fill: none;
-    stroke: var(--parchment);
+    stroke: var(--text);
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .pad text {
-    fill: var(--dim);
+    fill: var(--muted);
     font: 16px var(--sans);
     text-anchor: middle;
     dominant-baseline: middle;
@@ -283,31 +283,31 @@
     font-size: 14px;
     padding: 2px 10px;
     border-radius: 999px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
   }
   .band.strong {
-    color: #9fd38f;
-    border-color: #4f6b34;
+    color: var(--good);
+    border-color: var(--good-line);
   }
   .band.sound {
-    color: var(--parchment);
+    color: var(--text);
   }
   .band.weak {
-    color: #e0b65a;
-    border-color: #8a6416;
+    color: var(--warn);
+    border-color: var(--warn-line);
   }
   .band.fizzle {
-    color: var(--ember);
-    border-color: var(--ember-deep);
+    color: var(--accent);
+    border-color: var(--accent-deep);
   }
   .line {
     font: 18px/1.45 var(--serif);
   }
   .who {
-    color: var(--ember);
+    color: var(--accent);
   }
   details {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
   }
   summary {
@@ -334,8 +334,8 @@
     min-height: 52px;
   }
   .primary {
-    background: var(--ember-deep);
-    border-color: var(--ember);
+    background: var(--accent-deep);
+    border-color: var(--accent);
     font-weight: 600;
   }
 </style>

@@ -188,7 +188,7 @@
   }
   .where {
     margin: 0 0 0 auto;
-    color: var(--dim);
+    color: var(--muted);
     font-size: 14px;
   }
   h1 {
@@ -198,7 +198,7 @@
   h2 {
     margin: 0 0 4px;
     font: 600 20px var(--serif);
-    color: var(--ember);
+    color: var(--accent);
   }
   .story {
     margin: 0;
@@ -208,15 +208,15 @@
   .tell {
     margin: 4px 0 0;
     padding: 10px 12px;
-    border-left: 3px solid var(--ember);
-    background: var(--soot);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
     border-radius: 0 10px 10px 0;
   }
   .lore {
     padding: 12px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
     border-radius: 12px;
-    background: linear-gradient(180deg, var(--soot), #191310);
+    background: linear-gradient(180deg, var(--surface), var(--bg));
   }
   .lore ul,
   .log {
@@ -224,7 +224,7 @@
     padding-left: 18px;
   }
   .lore li {
-    color: var(--dim);
+    color: var(--muted);
     line-height: 1.4;
   }
   .bars {
@@ -232,16 +232,16 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     font-size: 14px;
-    color: var(--dim);
+    color: var(--muted);
   }
   .bars p {
     margin: 0;
     padding: 6px 8px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
     border-radius: 8px;
   }
   .bars strong {
-    color: var(--parchment);
+    color: var(--text);
     font-size: 18px;
   }
   .log li {
@@ -251,33 +251,33 @@
     min-height: 44px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
   }
   button:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .back {
     padding: 0 10px;
     border-color: transparent;
     background: none;
-    color: var(--ember);
+    color: var(--accent);
   }
   .wide {
     width: 100%;
     min-height: 52px;
   }
   .primary {
-    background: var(--ember-deep);
-    border-color: var(--ember);
+    background: var(--accent-deep);
+    border-color: var(--accent);
     font-weight: 600;
   }
   .quiet {
     background: none;
-    color: var(--dim);
+    color: var(--muted);
   }
   .replay {
     max-width: 240px;
@@ -302,28 +302,28 @@
     font-size: 14px;
     padding: 2px 10px;
     border-radius: 999px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
   }
   .band.strong {
-    color: #9fd38f;
-    border-color: #4f6b34;
+    color: var(--good);
+    border-color: var(--good-line);
   }
   .band.weak {
-    color: #e0b65a;
-    border-color: #8a6416;
+    color: var(--warn);
+    border-color: var(--warn-line);
   }
   .band.fizzle {
-    color: var(--ember);
-    border-color: var(--ember-deep);
+    color: var(--accent);
+    border-color: var(--accent-deep);
   }
   .line {
     font: 18px/1.45 var(--serif);
   }
   .who {
-    color: var(--ember);
+    color: var(--accent);
   }
   details {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
   }
   summary {

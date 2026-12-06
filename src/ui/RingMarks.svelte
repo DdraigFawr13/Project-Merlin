@@ -30,7 +30,7 @@
 <style>
   .ring {
     fill: none;
-    stroke: var(--dim);
+    stroke: var(--ring);
     stroke-linecap: round;
     transition:
       stroke 0.4s,
@@ -49,7 +49,7 @@
     stroke-opacity: 0.6;
   }
   .lit {
-    stroke: var(--ember);
+    stroke: var(--accent);
     filter: drop-shadow(0 0 3px var(--glow));
   }
   .lit .outer {
@@ -60,7 +60,8 @@
     opacity: 0.45;
   }
   .cracked {
-    stroke: var(--ember-deep);
+    stroke: var(--warn);
+    opacity: 0.7;
   }
   .cracked .outer {
     stroke-dasharray: 38 6 22 9 54 5 30 12;

@@ -46,43 +46,23 @@
   <Screen onback={() => (Screen = null)} />
 {:else}
   <main>
+    <!-- The emblem: Ignis in its lit rune ring (D-017, D-018), drawn here so the title screen
+         loads no rune data. The glyph's points are Ignis's from src/data/runes.json, scaled. -->
     <div class="hearth" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <radialGradient id="g" cx="50%" cy="58%" r="50%">
-            <stop offset="0" stop-color="#ffd08a" />
-            <stop offset="0.35" stop-color="#f0832a" />
-            <stop offset="0.75" stop-color="#7a2a10" stop-opacity="0.5" />
-            <stop offset="1" stop-color="#14100d" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="100" cy="112" r="92" fill="url(#g)" />
-        <circle
-          cx="100"
-          cy="100"
-          r="62"
-          fill="none"
-          stroke="#efe3cc"
-          stroke-opacity="0.25"
-          stroke-width="1.5"
-        />
-        <circle
-          cx="100"
-          cy="100"
-          r="74"
-          fill="none"
-          stroke="#efe3cc"
-          stroke-opacity="0.12"
-          stroke-width="1"
+      <svg viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="100" cy="100" r="86" class="halo" />
+        <circle cx="100" cy="100" r="70" class="ring" stroke-width="2" />
+        <circle cx="100" cy="100" r="61.6" class="ring" stroke-width="1" stroke-opacity="0.5" />
+        <path
+          class="ring"
+          d="M100 38L100 30M131 47L135 39M153 69L161 65M162 100L170 100M153 131L161 135M131 153L135 161M100 162L100 170M69 153L65 161M47 131L39 135M38 100L30 100M47 69L39 65M69 47L65 39"
+          stroke-width="1.2"
+          stroke-opacity="0.8"
         />
         <path
-          d="M100 58 C118 84 128 98 124 116 C121 132 110 142 100 142 C90 142 79 132 76 116 C72 98 82 84 100 58 Z"
-          fill="#ffe2b0"
-          opacity="0.9"
-        />
-        <path
-          d="M100 94 C108 106 110 114 108 122 C106 130 94 130 92 122 C90 114 92 106 100 94 Z"
-          fill="#fff6e4"
+          class="glyph"
+          d="M156 94L155 104L152 115L146 124L140 133L131 140L121 145L111 148L100 150L89 148L79 145L69 140L60 133L54 124L48 115L45 104L44 94M100 150L100 50"
+          stroke-width="5"
         />
       </svg>
     </div>
@@ -127,28 +107,38 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-    background: radial-gradient(120% 60% at 50% 18%, #2a1c12 0%, var(--night) 70%);
+    background: radial-gradient(120% 60% at 50% 18%, var(--bg-glow) 0%, transparent 70%);
   }
   .hearth {
     width: min(58vw, 230px);
     margin: 8px auto 0;
     filter: drop-shadow(0 0 28px var(--glow));
   }
+  .hearth .halo {
+    fill: var(--glow);
+    opacity: 0.35;
+  }
+  .hearth .ring {
+    stroke: var(--ring);
+  }
+  .hearth .glyph {
+    stroke: var(--accent);
+  }
   .hearth svg {
     display: block;
     width: 100%;
     height: auto;
-    animation: flicker 3.2s ease-in-out infinite;
+    animation: breathe 6s ease-in-out infinite;
   }
-  @keyframes flicker {
+  @keyframes breathe {
     0%,
     100% {
       opacity: 1;
       transform: scale(1);
     }
     50% {
-      opacity: 0.88;
-      transform: scale(0.985);
+      opacity: 0.9;
+      transform: scale(0.99);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -161,19 +151,19 @@
   }
   .kicker {
     margin: 0;
-    color: var(--ember);
+    color: var(--accent);
     font: 600 14px var(--sans);
   }
   h1 {
     margin: 2px 0 6px;
     font: 600 44px/1.05 var(--serif);
-    color: var(--parchment);
+    color: var(--text);
     text-shadow: 0 2px 18px rgba(240, 131, 42, 0.25);
   }
   .lede {
     margin: 0 auto;
     max-width: 30ch;
-    color: var(--dim);
+    color: var(--muted);
     font: 18px/1.4 var(--serif);
   }
   nav {
@@ -188,33 +178,33 @@
     min-height: 64px;
     padding: 14px 16px;
     border-radius: 12px;
-    border: 1px solid var(--ash);
-    background: linear-gradient(180deg, var(--soot), #191310);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--surface), var(--bg));
+    color: var(--text);
     font: inherit;
   }
   button:disabled {
     opacity: 0.78;
   }
   button:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .label {
     font: 600 19px/1.2 var(--serif);
   }
   .note {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
   }
   .soon {
-    color: var(--ember);
+    color: var(--accent);
     font-size: 13px;
   }
   footer {
     margin-top: auto;
     text-align: center;
-    color: var(--dim);
+    color: var(--muted);
     font-size: 13px;
   }
   .dot {
@@ -222,10 +212,10 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #6fbf73;
+    background: var(--good);
     margin-right: 6px;
   }
   .dot.off {
-    background: var(--ember-deep);
+    background: var(--accent-deep);
   }
 </style>

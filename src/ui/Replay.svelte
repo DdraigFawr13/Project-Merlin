@@ -74,11 +74,11 @@
         <path
           class="arrow"
           class:marked={replay.ideal[j].marked}
-          d="M-6 -6.5 L7 0 L-6 6.5 Z"
+          d="M-4 -4.5 L5 0 L-4 4.5 Z"
           transform="translate({a.x} {a.y}) rotate({a.angle}) scale({unit * 0.55})"
         />
       {/each}
-      <text x={g.badge.x} y={g.badge.y} font-size={unit * 7} class:marked={replay.ideal[j].marked}>
+      <text x={g.badge.x} y={g.badge.y} font-size={unit * 6} class:marked={replay.ideal[j].marked}>
         {j + 1}
       </text>
     {/each}
@@ -102,8 +102,8 @@
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    background: var(--soot);
-    border: 1px solid var(--ash);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 12px;
   }
   path {
@@ -112,34 +112,34 @@
     stroke-linejoin: round;
   }
   .ideal {
-    stroke: var(--dim);
+    stroke: var(--muted);
     stroke-opacity: 0.45;
   }
   .ideal.marked {
-    stroke: var(--ember);
+    stroke: var(--accent);
     stroke-opacity: 0.9;
     filter: drop-shadow(0 0 6px var(--glow));
   }
   .start {
-    fill: var(--dim);
+    fill: var(--muted);
     fill-opacity: 0.6;
   }
   .start.marked {
-    fill: var(--ember);
+    fill: var(--accent);
     fill-opacity: 1;
   }
   .arrow {
-    fill: var(--dim);
+    fill: var(--muted);
     fill-opacity: 0.7;
     stroke: none;
   }
   .arrow.marked {
-    fill: var(--ember);
+    fill: var(--accent);
     fill-opacity: 1;
   }
   text {
-    fill: var(--parchment);
-    stroke: var(--night);
+    fill: var(--text);
+    stroke: var(--bg);
     stroke-width: 0.25em;
     paint-order: stroke;
     font-family: var(--sans);
@@ -148,10 +148,10 @@
     dominant-baseline: central;
   }
   text.marked {
-    fill: var(--ember);
+    fill: var(--accent);
   }
   .drawn {
-    stroke: var(--parchment);
+    stroke: var(--text);
   }
   figcaption {
     display: flex;
@@ -159,7 +159,7 @@
     align-items: center;
     gap: 6px 14px;
     margin-top: 8px;
-    color: var(--dim);
+    color: var(--muted);
     font-size: 14px;
   }
   .key {
@@ -171,23 +171,23 @@
     vertical-align: middle;
   }
   .ideal-key {
-    background: var(--dim);
+    background: var(--muted);
     opacity: 0.6;
   }
   .drawn-key {
-    background: var(--parchment);
+    background: var(--text);
   }
   .marked-key {
-    background: var(--ember);
+    background: var(--accent);
   }
   button {
     margin-left: auto;
     min-height: 44px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
   }
   button:disabled {

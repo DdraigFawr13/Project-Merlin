@@ -227,13 +227,13 @@
   h2 {
     margin: 0 0 4px;
     font: 600 20px var(--serif);
-    color: var(--ember);
+    color: var(--accent);
   }
   .card {
     padding: 12px 14px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
     border-radius: 12px;
-    background: linear-gradient(180deg, var(--soot), #191310);
+    background: linear-gradient(180deg, var(--surface), var(--bg));
   }
   .stat {
     display: grid;
@@ -257,25 +257,25 @@
   }
   .note {
     margin: 6px 0 0;
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
     line-height: 1.4;
   }
   .small {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 13px;
   }
   .bar {
     height: 10px;
     margin-top: 6px;
     border-radius: 5px;
-    background: var(--ash);
+    background: var(--line);
     overflow: hidden;
   }
   .bar span {
     display: block;
     height: 100%;
-    background: var(--ember);
+    background: var(--accent);
   }
   .mastery {
     list-style: none;
@@ -287,7 +287,7 @@
     grid-template-columns: 1fr auto;
     gap: 0 8px;
     padding: 8px 0;
-    border-top: 1px solid var(--ash);
+    border-top: 1px solid var(--line);
   }
   .mastery .small {
     grid-column: 1 / -1;
@@ -299,19 +299,19 @@
     font-size: 13px;
     padding: 1px 10px;
     border-radius: 999px;
-    border: 1px solid var(--ash);
-    color: var(--dim);
+    border: 1px solid var(--line);
+    color: var(--muted);
   }
   .rank.up {
-    color: #9fd38f;
-    border-color: #4f6b34;
+    color: var(--good);
+    border-color: var(--good-line);
   }
   .today {
     margin: 10px 0;
   }
   .dusk details {
     margin-bottom: 10px;
-    color: var(--dim);
+    color: var(--muted);
   }
   summary {
     min-height: 44px;
@@ -334,14 +334,14 @@
     min-height: 44px;
     padding: 0 10px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--night);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
     font: inherit;
   }
   .problem {
     padding: 12px;
-    border: 1px solid var(--ember);
+    border: 1px solid var(--accent);
     border-radius: 12px;
   }
   .problem p {
@@ -351,29 +351,29 @@
     min-height: 44px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
   }
   button:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .back {
     padding: 0 10px;
     border-color: transparent;
     background: none;
-    color: var(--ember);
+    color: var(--accent);
   }
   .wide {
     width: 100%;
     min-height: 52px;
   }
   .primary {
-    background: var(--ember-deep);
-    border-color: var(--ember);
+    background: var(--accent-deep);
+    border-color: var(--accent);
     font-weight: 600;
   }
   .verdict {
@@ -398,24 +398,24 @@
     font-size: 14px;
     padding: 2px 10px;
     border-radius: 999px;
-    border: 1px solid var(--ash);
+    border: 1px solid var(--line);
   }
   .band.strong {
-    color: #9fd38f;
-    border-color: #4f6b34;
+    color: var(--good);
+    border-color: var(--good-line);
   }
   .band.weak {
-    color: #e0b65a;
-    border-color: #8a6416;
+    color: var(--warn);
+    border-color: var(--warn-line);
   }
   .band.fizzle {
-    color: var(--ember);
-    border-color: var(--ember-deep);
+    color: var(--accent);
+    border-color: var(--accent-deep);
   }
   .line {
     font: 17px/1.45 var(--serif);
   }
   .who {
-    color: var(--ember);
+    color: var(--accent);
   }
 </style>
