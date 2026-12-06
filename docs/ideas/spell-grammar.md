@@ -1,6 +1,6 @@
 # Spell grammar and grading ideas
 
-Status: **Proposed** (ideas for Morgan to choose from, form round `questions-spell-grammar-1`). Nothing here is built or decided until Morgan answers; the answers go into DECISIONS.
+Status: **Chosen, not built.** Morgan picked every recommendation on form round `questions-spell-grammar-1` (2026-12-06): model B with D, grammar mistakes as faults, the weakest rune counts more, marks on the ink. The decision is D-020; numbers and new glyphs stay Proposed until built and tuned on play.
 
 Date: 2026-12-06. Asked by Morgan in the project chat:
 
@@ -111,6 +111,6 @@ Proposed new glyphs (stroke order numbered; own designs, not built):
 
 Recommended: 1, with 3 one tap away. 2 can be added later as the ring's look on a cracked cast (D-017 already cracks it on a fizzle).
 
-## Open for Morgan
+## Morgan's answers
 
-The form round `questions-spell-grammar-1` on the inbox asks: the model, one grammar for every method, how grammar mistakes count, harsher grading, and how lost points are shown, plus a defaults list to veto.
+Round `questions-spell-grammar-1`, 2026-12-06: B heart and vessel; Yes to one grammar for every method; grammar mistakes lose points; the weakest rune counts more and Strong needs every rune at 90+; marks on the ink with a points list one tap away. Recorded as D-020.
