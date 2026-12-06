@@ -20,6 +20,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
+- 2026-12-06 P3 spell grammar ideas (Proposed, nothing built): four models for how element, form and modifiers combine in the circle (A seal in order, B heart and vessel, C placed runes, D one grammar for rune, voice and wand), harsher grading and lost-point marks, with mock-ups, in `docs/ideas/spell-grammar.md`. Round `questions-spell-grammar-1` sent on the inbox (recommends B with D, grammar mistakes as faults, weakest rune counts more, marks on the ink). Build waits for Morgan's answers.
 - 2026-12-06 P2.S4 from Morgan's second play: rune curves drawn smooth everywhere (`smoothPath`), app icon redrawn (gold ring and Ignis on night blue), grading kinder to careful hands (12% stretch forgiven) and stricter on bad drawings (shape 650 per unit) and wobbles (new `stroke-wobble` fault with Maren's line); runes rules version 4 (D-019). Screenshots and measure script in project files `p2s4/`.
 - 2026-12-06 P2.S3 on Morgan's taste board `taste-board-1` (kept Starlit Vellum, Moonlit Chalk, Gilded Ember; cut Verdigris): Starlit Vellum built (night blue, starfield, gold magic, gold rings; tokens renamed by role), ringed Ignis emblem on the title, cleaner rune guides (thin lines, one mid arrow plus the end arrow, numbers just off the start), `docs/UI_STYLE.md` written (D-018). Morgan chose Starlit with gold rings to lead. Screenshots in project files `p2s3/`.
 - 2026-12-06 P2.S2 rune circles on Morgan's round `questions-rune-circles-1` (all recommendations, no veto): ring drawn by the game, new arc-and-line glyphs (runes rules version 3), a ring per rune with the spell shown as one circle after the cast, ring lit, dim or cracked by band; reader needs a closer match when the stroke count is wrong, and re-centres before per-stroke shape (D-017).
@@ -37,7 +38,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 - Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, open).
 
 ## Open questions
 
