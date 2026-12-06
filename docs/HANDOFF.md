@@ -19,6 +19,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
+- 2026-12-06 P1.S7 security check: record `docs/security/first-deploy.md` (Pending). Scans clean, `/security-review` no findings; F1 no CSP (medium) fixed with `tests/csp.test.ts` and a smoke check for CSP violations; F2 headers on GitHub Pages (low, proposed Accept). Round `first-deploy-1` sent on the inbox; host proposed: GitHub Pages from `main`.
 - 2026-12-06 P1.S7 form answers applied: rounds `questions-casting-tuning-1` and `questions-slice-text-1` closed, no default vetoed. D-010 to D-014 Accepted. Maren's lines in `src/data/mentor.json` gain a little warmth (Morgan's note). Unreadable runes keep the free retrace. Morgan's notes for later in D-011: runes inspired by Witch Hat Atelier's rune circles (own designs), and unreadable runes fizzle and cost mana on higher-stakes quests without the mentor.
 - 2026-12-06 P1.S6 mage sheet and dusk ritual merged ([PR 9](https://github.com/DdraigFawr13/Project-Merlin/pull/9)): `src/game/progress.ts` + `src/data/progress.json` (Precision over the last 20 rune grades, XP by band and quest, level curve 50 x L, mastery ranks per spell with a potency bonus), `src/game/dusk.ts` (on-device sunset or a set time, Lux within 15 min, once a local day), `src/game/save.ts` (first versioned save, upgrade chain, unreadable save set aside, never overwritten), `src/ui/MageSheet.svelte` on the title menu. Practice and Prologue casts feed the sheet. All numbers Proposed (D-014). Screenshots in project files `p1s6/`.
 - 2026-12-06 P1.S5 Prologue and Ash Wraith merged ([PR 8](https://github.com/DdraigFawr13/Project-Merlin/pull/8)): `src/data/prologue.json` + `src/game/prologue.ts` (3 text-forward scenes, rune-by-rune spells, turn-based fight with lore affinities and telegraphed moves), `src/ui/Prologue.svelte` and `CastPad.svelte`, partly known words cast at a reduced grade (`partly-known` fault, 15 points; words rules version 2), Maren's grammar, unknown-word and partly-known lines. All numbers and wording Proposed (D-013). No save yet. Screenshots in project files `p1s5/`.
@@ -32,13 +33,13 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Next
 
-1. Host the slice so Morgan can install it: run `security-check`, then Morgan approves the first deploy (SAFE-01). Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
+1. Morgan answers round `first-deploy-1`; set the record's Status from the saved answer, merge the security PR, then add a GitHub Pages deploy workflow (SAFE-01). Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
 2. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
 
 ## Pages
 
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, open).
 
 ## Open questions
 

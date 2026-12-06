@@ -5,3 +5,4 @@ One line per mistake. Read the entries for an area before working in it. When a 
 Format: `- <area> · <mistake> · <root cause> · <rule> · ×<n> (<YYYY-MM-DD>)`
 
 - browser tests · used Playwright `isVisible({ timeout })` to wait for text after a reload, so the check ran before the screen rendered and failed · `isVisible` never waits; its timeout is ignored · wait with `locator.waitFor()` (or `expect(...).toBeVisible()`) before asserting · ×1 (2026-12-06)
+- checks · filtered `npm run check` with a lowercase `error` grep and missed svelte-check's `ERROR` lines, so a type error looked green · grep was case-sensitive and the run's final status wasn't read · filter with `grep -i` and confirm the last step's line (`first load ...`) is present · ×1 (2026-12-06)
