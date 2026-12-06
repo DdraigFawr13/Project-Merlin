@@ -3,7 +3,7 @@
 // and the UI only shows what it returns (GAME-02). Pure: no clock, no randomness (GAME-01).
 import prologueData from '../data/prologue.json';
 import { defaultLexicon, resolveCast } from '../engine/casting/index.ts';
-import type { CastContext, CastResult } from '../engine/casting/index.ts';
+import type { CastContext, CastResult, Spell } from '../engine/casting/index.ts';
 import { defaultReader } from '../engine/runes/index.ts';
 import type { RuneReader, RuneReading, RuneTemplate, RuneTrace } from '../engine/runes/index.ts';
 import { buildReplay, defaultMentor, say } from '../mentor/index.ts';
@@ -175,12 +175,25 @@ export interface SpellOutcome {
   /** The rune the line is about: the one with the named fault, else the first. */
   runeIndex: number;
   replay: Replay;
+  /** Each rune's own tracing grade, before any partly-known cost: what Precision averages. */
+  runeGrades: number[];
 }
 
-/** Resolve runes read one after another as one spell, with Maren's one line and the replay. */
-export function castSpell(runes: readonly TracedRune[], ctx: CastContext): SpellOutcome {
+/**
+ * Resolve runes read one after another as one spell, with Maren's one line and the replay.
+ * `bonusFor` gives the spell's mastery bonus (P1.S6): once the words name a spell that casts, it
+ * is resolved again with the bonus as a perk, so only potency changes, never grade or mana.
+ */
+export function castSpell(
+  runes: readonly TracedRune[],
+  ctx: CastContext,
+  bonusFor?: (spell: Spell) => number,
+): SpellOutcome {
   if (runes.length === 0) throw new Error('prologue: a spell needs at least one rune');
-  const result = resolveCast({ words: runes.map((r) => r.reading.cast!) }, defaultLexicon, ctx);
+  const cast = { words: runes.map((r) => r.reading.cast!) };
+  let result = resolveCast(cast, defaultLexicon, ctx);
+  const bonus = result.spell && !result.fizzled && bonusFor ? bonusFor(result.spell) : 0;
+  if (bonus > 0) result = resolveCast(cast, defaultLexicon, { ...ctx, perks: [...(ctx.perks ?? []), bonus] });
   const fault = result.primaryFault;
   // Unknown words come first: name the first rune the caster does not know, with no fault.
   const unknownAt =
@@ -199,7 +212,13 @@ export function castSpell(runes: readonly TracedRune[], ctx: CastContext): Spell
     },
     defaultMentor,
   );
-  return { result, line, runeIndex, replay: buildReplay(rune.trace, rune.template, named) };
+  return {
+    result,
+    line,
+    runeIndex,
+    replay: buildReplay(rune.trace, rune.template, named),
+    runeGrades: runes.map((r) => r.reading.cast!.grade),
+  };
 }
 
 export function castContext(k: Teaches, affinity?: Record<string, number>): CastContext {

@@ -121,6 +121,37 @@ const fightLine = await page
   .textContent()
   .catch(() => '');
 const prologueWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+
+// P1.S6: the mage sheet offline. The practice rune and the four Prologue runes give a Precision;
+// set dusk to the browser's own time, keep the ritual with Lux Sphaera, then reload and check the
+// save kept it.
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /Mage sheet/ }).click();
+await page.getByRole('heading', { name: 'Mage sheet' }).waitFor({ timeout: 5000 });
+const precisionShown = await page.locator('p.big').textContent();
+const hhmm = await page.evaluate(() => new Date().toTimeString().slice(0, 5));
+await page.getByLabel('Or my own dusk time').fill(hhmm);
+await page.getByRole('button', { name: 'Set', exact: true }).click();
+await page.getByRole('button', { name: 'Cast Lux' }).click();
+await castRunes('lux', 'sphaera');
+const duskKept = await page
+  .getByText(/^Dusk kept/)
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false);
+const sheetWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+if (process.env.SMOKE_SHOTS) {
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/mage-sheet.png`, fullPage: true });
+}
+await page.reload();
+await page.getByRole('button', { name: /Mage sheet/ }).click();
+const keptAfterReload = await page
+  .getByText('Dusks kept: 1')
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false);
+const precisionAfterReload = await page.locator('p.big').textContent();
 await browser.close();
 stop();
 if (errors.length) fail(`page errors: ${errors.join('; ')}`);
@@ -133,7 +164,13 @@ if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidt
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
 if (prologueWidth > 390) fail(`prologue: horizontal scroll at 390 px (scrollWidth ${prologueWidth})`);
+if (!/^\d+$/.test(precisionShown ?? '')) fail(`sheet: expected a Precision number, got "${precisionShown}"`);
+if (!duskKept) fail('sheet: a Lux Sphaera cast at the set dusk time did not keep the ritual');
+if (sheetWidth > 390) fail(`sheet: horizontal scroll at 390 px (scrollWidth ${sheetWidth})`);
+if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload');
+if (precisionAfterReload !== precisionShown)
+  fail(`sheet: Precision changed across a reload (${precisionShown} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue lights the hearth and hits the Wraith, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);
