@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLexicon, resolveCast } from '../../src/engine/casting/index.ts';
 import { defaultReader as reader, defaultRuneSet as set, readCast } from '../../src/engine/runes/index.ts';
 import type { Point, RuneTemplate } from '../../src/engine/runes/index.ts';
-import { casual, draw, rng } from './synth.ts';
+import { casual, draw, rng, sloppy } from './synth.ts';
 
 const rune = (word: string): RuneTemplate => {
   const t = set.runes.find((r) => r.word === word);
@@ -39,6 +39,23 @@ describe('recognising runes ($Q)', () => {
       for (let i = 0; i < 40; i++, total++) if (reader.read(casual(t, rand)).word === t.word) right++;
     }
     expect(right / total).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('keeps Strong for careful hands: a careless hand reaches it on at most a quarter of runes (D-015)', () => {
+    // Built traces only (VER-07). Under the old D-011 costs this hand was Strong on 67% of runes.
+    const rand = rng(7);
+    let strong = 0;
+    let read = 0;
+    for (const t of set.runes) {
+      for (let i = 0; i < 40; i++) {
+        const cast = reader.read(sloppy(t, rand)).cast;
+        if (!cast) continue;
+        read++;
+        if (cast.grade >= 90) strong++;
+      }
+    }
+    expect(read).toBeGreaterThan(200);
+    expect(strong / read).toBeLessThanOrEqual(0.25);
   });
 
   it('reads a rune drawn in the wrong order or direction as the same rune', () => {
@@ -100,7 +117,8 @@ describe('grading runes stroke by stroke', () => {
 
   it('names a slant on its own instead of blaming every stroke', () => {
     const r = reader.read(draw(ignis.strokes, { durationMs: mid(ignis), slant: 15 })).cast;
-    expect(r?.faults).toEqual([{ code: 'slant', cost: 15 - set.grading.slantTolerance }]);
+    const { slantTolerance, slantPerDegree } = set.grading;
+    expect(r?.faults).toEqual([{ code: 'slant', cost: Math.round((15 - slantTolerance) * slantPerDegree) }]);
   });
 
   it('gives a circle no slant fault, whichever way round it is turned', () => {
@@ -139,7 +157,8 @@ describe('reading a cast for the casting engine', () => {
     const result = resolveCast(read.cast!, defaultLexicon);
     expect(result.spell?.name).toBe('Ignis Sphaera');
     expect(result.primaryFault).toMatchObject({ code: 'slant', word: 'ignis', wordIndex: 0 });
-    expect(result.grade).toBe(Math.round((100 - (12 - set.grading.slantTolerance) + 100) / 2));
+    const slant = Math.round((12 - set.grading.slantTolerance) * set.grading.slantPerDegree);
+    expect(result.grade).toBe(Math.round((100 - slant + 100) / 2));
   });
 
   it('reports the first unreadable rune instead of guessing', () => {

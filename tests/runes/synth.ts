@@ -77,3 +77,13 @@ export function casual(tpl: RuneTemplate, rand: () => number): RuneTrace {
     rand,
   );
 }
+
+/** A careless hand: big wobble, jitter and tilt at a sane speed (P2.S1 stricter grading). */
+export function sloppy(tpl: RuneTemplate, rand: () => number): RuneTrace {
+  const [min, max] = tpl.durationMs;
+  return draw(
+    tpl.strokes,
+    { scale: 2, slant: (rand() - 0.5) * 30, jitter: 4, wobble: 8 + rand() * 8, durationMs: (min + max) / 2 },
+    rand,
+  );
+}

@@ -1,8 +1,8 @@
 // Web app manifest for the installable PWA (D-001). Kept in its own module so a test can check
 // the fields browsers need before they offer "Add to Home Screen" / "Install app".
 export const manifest = {
-  name: 'Ember Archive',
-  short_name: 'Ember Archive',
+  name: 'Magus',
+  short_name: 'Magus',
   description: 'A spellcasting RPG where every spell is really cast.',
   start_url: '.',
   scope: '.',

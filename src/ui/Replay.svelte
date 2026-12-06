@@ -1,7 +1,7 @@
 <script lang="ts">
   // Replay (P1.S4): the ideal rune behind the player's own trace, the faulty stroke marked in
   // ember, and the trace redrawn at the speed it was drawn. Shows results only (GAME-02).
-  import { drawnUpTo, pathData } from '../mentor/index.ts';
+  import { buildGuide, drawnUpTo, pathData } from '../mentor/index.ts';
   import type { Replay } from '../mentor/index.ts';
 
   let { replay }: { replay: Replay } = $props();
@@ -38,6 +38,13 @@
 
   const shown = $derived(drawnUpTo(replay, ms));
   const unit = $derived(Math.max(replay.box[2], replay.box[3]) / 100);
+  // Stroke numbers and direction arrows on the ideal, as in the rune guide (P2.S1).
+  const guide = $derived(
+    buildGuide(
+      replay.ideal.map((s) => s.points),
+      unit * 100 * 0.76,
+    ),
+  );
 </script>
 
 <figure>
@@ -56,6 +63,19 @@
         class="start"
         class:marked={s.marked}
       />
+    {/each}
+    {#each guide as g, j (j)}
+      {#each [...g.arrows, g.end] as a, k (k)}
+        <path
+          class="arrow"
+          class:marked={replay.ideal[j].marked}
+          d="M-6 -6.5 L7 0 L-6 6.5 Z"
+          transform="translate({a.x} {a.y}) rotate({a.angle}) scale({unit * 0.55})"
+        />
+      {/each}
+      <text x={g.badge.x} y={g.badge.y} font-size={unit * 7} class:marked={replay.ideal[j].marked}>
+        {j + 1}
+      </text>
     {/each}
     {#each shown as s, i (i)}
       <path d={pathData(s)} class="drawn" stroke-width={unit * 1.6} />
@@ -102,6 +122,28 @@
   .start.marked {
     fill: var(--ember);
     fill-opacity: 1;
+  }
+  .arrow {
+    fill: var(--dim);
+    fill-opacity: 0.7;
+    stroke: none;
+  }
+  .arrow.marked {
+    fill: var(--ember);
+    fill-opacity: 1;
+  }
+  text {
+    fill: var(--parchment);
+    stroke: var(--night);
+    stroke-width: 0.25em;
+    paint-order: stroke;
+    font-family: var(--sans);
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  text.marked {
+    fill: var(--ember);
   }
   .drawn {
     stroke: var(--parchment);

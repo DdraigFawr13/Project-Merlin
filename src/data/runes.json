@@ -1,19 +1,19 @@
 {
-  "rulesVersion": 1,
-  "note": "Rune templates for the slice (docs/specs/first.md). Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Shapes, duration bands and grading costs are proposed defaults to tune (D-011).",
+  "rulesVersion": 2,
+  "note": "Rune templates for the slice (docs/specs/first.md). Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Shapes, duration bands and grading costs are proposed defaults to tune (D-011); grading made stricter after Morgan's first play (D-015).",
   "recognise": { "points": 32, "maxDistance": 0.025, "minSizePx": 24 },
   "grading": {
     "strokePoints": 24,
-    "strokeCount": 20,
-    "order": 12,
-    "direction": 8,
-    "shapeTolerance": 0.05,
-    "shapePerUnit": 300,
-    "shapeMaxPerStroke": 30,
-    "slantTolerance": 6,
-    "slantPerDegree": 1,
-    "slantMax": 15,
-    "durationMax": 10
+    "strokeCount": 30,
+    "order": 20,
+    "direction": 15,
+    "shapeTolerance": 0.035,
+    "shapePerUnit": 500,
+    "shapeMaxPerStroke": 40,
+    "slantTolerance": 4,
+    "slantPerDegree": 1.5,
+    "slantMax": 20,
+    "durationMax": 15
   },
   "runes": [
     {

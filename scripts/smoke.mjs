@@ -35,7 +35,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 // Security check F1: any Content-Security-Policy violation on any screen fails the smoke test.
 page.on('console', (m) => /Content Security Policy/i.test(m.text()) && errors.push(m.text()));
 await page.goto(`http://localhost:${port}/`);
-await page.getByRole('heading', { name: 'Ember Archive' }).waitFor({ timeout: 5000 });
+await page.getByRole('heading', { name: 'Magus' }).waitFor({ timeout: 5000 });
 const swReady = await Promise.race([
   page.evaluate(() => navigator.serviceWorker.ready.then(() => true)),
   new Promise((r) => setTimeout(() => r(false), 10000)),
@@ -44,7 +44,7 @@ if (!swReady) fail('service worker not ready within 10 s');
 await page.reload(); // let the active service worker control the page
 await context.setOffline(true);
 await page.reload();
-const offlineOk = await page.getByRole('heading', { name: 'Ember Archive' }).isVisible();
+const offlineOk = await page.getByRole('heading', { name: 'Magus' }).isVisible();
 const offlineLabel = await page.getByText('Offline ·').isVisible();
 const width = await page.evaluate(() => document.documentElement.scrollWidth);
 
@@ -78,6 +78,11 @@ const line = await page
   .textContent({ timeout: 5000 })
   .catch(() => '');
 const replayShown = await page.getByRole('img', { name: 'Your trace over the ideal rune' }).isVisible();
+if (process.env.SMOKE_SHOTS) {
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/practice-replay.png`, fullPage: true });
+}
 const practiceWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 
 // P1.S5: the Prologue offline. Light the hearth with Ignis Sphaera, take the non-magical way in
@@ -110,6 +115,15 @@ async function castRunes(...words) {
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: /Begin the Prologue/ }).click();
 await page.getByRole('heading', { name: 'The Cold Hearth' }).waitFor({ timeout: 5000 });
+// P2.S1: the Show rune toggle lays the chosen rune under the pad; tracing still works through it.
+await page.getByRole('switch', { name: 'Show rune' }).check();
+await page.getByRole('radio', { name: 'Ignis' }).click();
+const guideShown = await page.getByRole('img', { name: 'Ignis to trace over' }).isVisible();
+if (process.env.SMOKE_SHOTS) {
+  await page.getByRole('img', { name: 'Trace a rune here' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2200); // let the strokes finish drawing
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/prologue-show-rune.png` });
+}
 await castRunes('ignis', 'sphaera');
 const lit = await page.getByText('The hearth wakes').isVisible();
 await page.getByRole('button', { name: 'Continue' }).click();
@@ -141,6 +155,11 @@ const duskKept = await page
   .waitFor({ timeout: 5000 })
   .then(() => true)
   .catch(() => false);
+// The dusk cast's runes count toward Precision too, so compare the save with the number after it.
+const precisionBeforeReload = await page
+  .locator('p.big')
+  .textContent()
+  .catch(() => '');
 const sheetWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 if (process.env.SMOKE_SHOTS) {
   await page.evaluate(() => scrollTo(0, 0));
@@ -163,6 +182,7 @@ if (width > 390) fail(`horizontal scroll at 390 px (scrollWidth ${width})`);
 if (!/out of turn/.test(line ?? '')) fail(`practice: expected a stroke-order line, got "${line}"`);
 if (!replayShown) fail('practice: replay not shown');
 if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidth ${practiceWidth})`);
+if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
 if (prologueWidth > 390) fail(`prologue: horizontal scroll at 390 px (scrollWidth ${prologueWidth})`);
@@ -170,9 +190,9 @@ if (!/^\d+$/.test(precisionShown ?? '')) fail(`sheet: expected a Precision numbe
 if (!duskKept) fail('sheet: a Lux Sphaera cast at the set dusk time did not keep the ritual');
 if (sheetWidth > 390) fail(`sheet: horizontal scroll at 390 px (scrollWidth ${sheetWidth})`);
 if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload');
-if (precisionAfterReload !== precisionShown)
-  fail(`sheet: Precision changed across a reload (${precisionShown} to ${precisionAfterReload})`);
+if (precisionAfterReload !== precisionBeforeReload)
+  fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, practice names a fault with replay, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);
