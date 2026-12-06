@@ -1,0 +1,114 @@
+// The one function that turns a graded cast into an outcome. Preview and commit both call it
+// (GAME-02). Pure and deterministic: no randomness, no clock, no story state (GAME-01).
+import type { Cast, CastContext, CastResult, Fault, Lexicon, Spell, Word } from './types.ts';
+import { UNKNOWN_WORD_MANA_FACTOR, band, potency } from './rules.ts';
+
+/** Grammar: Element, Form, optional Target, optional Power, in that order, each at most once. */
+const ORDER = ['element', 'form', 'target', 'power'] as const;
+
+function parseSpell(words: readonly Word[]): Spell | null {
+  const found: Partial<Record<(typeof ORDER)[number], Word>> = {};
+  let last = -1;
+  for (const w of words) {
+    const at = ORDER.indexOf(w.slot);
+    if (at <= last) return null; // out of order or repeated slot (fusion comes later)
+    found[w.slot] = w;
+    last = at;
+  }
+  if (!found.element || !found.form) return null;
+  const spell: Spell = {
+    element: found.element.id,
+    form: found.form.id,
+    name: words.map((w) => w.name).join(' '),
+  };
+  if (found.target) spell.target = found.target.id;
+  if (found.power) spell.power = found.power.id;
+  return spell;
+}
+
+/** Mana depends only on the words used, never on the grade. */
+function manaCost(words: readonly Word[]): number {
+  let sum = 0;
+  let multiplier = 1;
+  for (const w of words) {
+    if (w.slot === 'power') multiplier *= w.costMultiplier;
+    else sum += w.mana;
+  }
+  return sum * multiplier;
+}
+
+function checkGrade(grade: number, word: string): void {
+  if (!Number.isFinite(grade) || grade < 0 || grade > 100) {
+    throw new Error(`cast: grade for "${word}" must be 0 to 100, got ${grade}`);
+  }
+}
+
+/** Largest cost first; ties go to the earlier word, then the earlier segment, then the code. */
+function compareFaults(a: Fault, b: Fault): number {
+  return (
+    b.cost - a.cost ||
+    a.wordIndex - b.wordIndex ||
+    (a.segment ?? -1) - (b.segment ?? -1) ||
+    (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)
+  );
+}
+
+export function resolveCast(cast: Cast, lexicon: Lexicon, ctx: CastContext = {}): CastResult {
+  const words = cast.words.map((wc) => {
+    const word = lexicon.words.get(wc.word);
+    if (!word) throw new Error(`cast: "${wc.word}" is not in the lexicon`);
+    checkGrade(wc.grade, wc.word);
+    return word;
+  });
+
+  const faults: Fault[] = cast.words
+    .flatMap((wc, wordIndex) => (wc.faults ?? []).map((f) => ({ ...f, wordIndex, word: wc.word })))
+    .sort(compareFaults);
+
+  // Assumed (D-010): the cast's grade is the mean of its word grades, rounded to a whole number.
+  const grade =
+    cast.words.length === 0
+      ? 0
+      : Math.round(cast.words.reduce((s, wc) => s + wc.grade, 0) / cast.words.length);
+
+  const spell = parseSpell(words);
+  const unknown = ctx.known ? words.some((w) => !ctx.known!.has(w.id)) : false;
+  let mana = manaCost(words);
+  if (unknown) mana *= UNKNOWN_WORD_MANA_FACTOR;
+
+  const gradeBand = band(grade);
+  const fizzleReason = !spell
+    ? 'grammar'
+    : unknown
+      ? 'unknown-word'
+      : gradeBand === 'fizzle'
+        ? 'grade'
+        : null;
+
+  let p = 0;
+  if (spell && fizzleReason === null) {
+    const form = lexicon.words.get(spell.form);
+    const power = spell.power ? lexicon.words.get(spell.power) : undefined;
+    p = potency({
+      base: form?.slot === 'form' ? form.base : 0,
+      power: power?.slot === 'power' ? power.potencyMultiplier : 1,
+      grade,
+      perks: (ctx.perks ?? []).reduce((s, x) => s + x, 0),
+      affinity: ctx.affinity?.[spell.element] ?? 1,
+    });
+  }
+
+  return {
+    rulesVersion: lexicon.rulesVersion,
+    spell,
+    grade,
+    band: fizzleReason ? 'fizzle' : gradeBand,
+    fizzled: fizzleReason !== null,
+    fizzleReason,
+    critical: fizzleReason === null && gradeBand === 'strong',
+    faults,
+    primaryFault: faults[0] ?? null,
+    potency: p,
+    mana,
+  };
+}
