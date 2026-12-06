@@ -1,6 +1,6 @@
 # Agent instructions
 
-Project Merlin, working title Ember Archive: a phone RPG (installable PWA) where every spell is really cast by tracing, speaking or swinging the phone, then graded, and a mentor teaches the player to cast better. One owner, solo hobby build.
+Project Merlin, the app Magus (D-016; Book I is The Ember Archive): a phone RPG (installable PWA) where every spell is really cast by tracing, speaking or swinging the phone, then graded, and a mentor teaches the player to cast better. One owner, solo hobby build.
 
 Shared rules come from AI-Master-Instructions and load through CLAUDE.md (`.claude/master/RULES.md`). This file holds only what is specific to this project. Keep it under 80 lines.
 

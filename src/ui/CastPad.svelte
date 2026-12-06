@@ -8,6 +8,8 @@
   import { castSpell, readRune } from '../game/prologue.ts';
   import type { SpellOutcome, Teaches, TracedRune } from '../game/prologue.ts';
   import { pathData } from '../mentor/index.ts';
+  import { runeGuide } from './guide.svelte.ts';
+  import RuneGuide from './RuneGuide.svelte';
 
   let {
     ctx,
@@ -28,17 +30,17 @@
   let notice = $state('');
   let pad: SVGSVGElement | undefined = $state();
 
-  // The runes the player knows, drawn small so the shapes are always at hand.
+  // The runes the player knows. With "Show rune" on, the chosen one is laid under the pad to
+  // trace over, numbered in stroke order with arrows for direction (P2.S1).
   const book = $derived(
-    defaultRuneSet.runes
-      .filter((r) => knows.known.includes(r.word) || knows.partlyKnown.includes(r.word))
-      .map((r) => ({
-        name: r.name,
-        partly: knows.partlyKnown.includes(r.word),
-        paths: r.strokes.map((s) => pathData(s)),
-        starts: r.strokes.map((s) => s[0]),
-      })),
+    defaultRuneSet.runes.filter((r) => knows.known.includes(r.word) || knows.partlyKnown.includes(r.word)),
   );
+  const shown = $derived(book.find((r) => r.word === runeGuide.word) ?? book[0]);
+  let replayGuide = $state(0);
+  function show(word: string) {
+    runeGuide.word = word;
+    replayGuide++;
+  }
 
   function at(e: PointerEvent): TracePoint {
     const r = pad!.getBoundingClientRect();
@@ -85,25 +87,27 @@
 </script>
 
 <div class="castpad">
-  <details class="book">
-    <summary>Your runes</summary>
-    <ul>
-      {#each book as b (b.name)}
-        <li>
-          <svg viewBox="-8 -8 116 116" aria-hidden="true">
-            {#each b.paths as d, i (i)}<path {d} /><circle
-                cx={b.starts[i].x}
-                cy={b.starts[i].y}
-                r="7"
-              />{/each}
-          </svg>
-          <span>
-            {b.name}{#if b.partly}<em> half-learnt</em>{/if}
-          </span>
-        </li>
-      {/each}
-    </ul>
-  </details>
+  <div class="guide-bar">
+    <label class="switch">
+      <input type="checkbox" role="switch" bind:checked={runeGuide.on} />
+      <span>Show rune</span>
+    </label>
+    {#if runeGuide.on}
+      <div class="book" role="radiogroup" aria-label="Rune to show">
+        {#each book as r (r.word)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={shown?.word === r.word}
+            class:on={shown?.word === r.word}
+            onclick={() => show(r.word)}
+          >
+            {r.name}{#if knows.partlyKnown.includes(r.word)}<em> half-learnt</em>{/if}
+          </button>
+        {/each}
+      </div>
+    {/if}
+  </div>
 
   <p class="spell" aria-live="polite">
     {#if runes.length === 0}
@@ -113,23 +117,30 @@
     {/if}
   </p>
 
-  <svg
-    class="pad"
-    bind:this={pad}
-    onpointerdown={down}
-    onpointermove={move}
-    onpointerup={up}
-    onpointercancel={up}
-    role="img"
-    aria-label="Trace a rune here"
-  >
-    {#each strokes as s, i (i)}
-      <path d={pathData(s)} />
-    {/each}
-    {#if strokes.length === 0}<text x="50%" y="50%">
-        {runes.length === 0 ? 'Trace the first rune' : 'Trace the next rune'}
-      </text>{/if}
-  </svg>
+  <div class="pad-wrap">
+    {#if runeGuide.on && shown}
+      <div class="under">
+        <RuneGuide strokes={shown.strokes} play={replayGuide} faint label="{shown.name} to trace over" />
+      </div>
+    {/if}
+    <svg
+      class="pad"
+      bind:this={pad}
+      onpointerdown={down}
+      onpointermove={move}
+      onpointerup={up}
+      onpointercancel={up}
+      role="img"
+      aria-label="Trace a rune here"
+    >
+      {#each strokes as s, i (i)}
+        <path d={pathData(s)} />
+      {/each}
+      {#if strokes.length === 0 && !runeGuide.on}<text x="50%" y="50%">
+          {runes.length === 0 ? 'Trace the first rune' : 'Trace the next rune'}
+        </text>{/if}
+    </svg>
+  </div>
 
   {#if notice}<p class="notice"><span class="who">Maren:</span> {notice}</p>{/if}
 
@@ -152,46 +163,68 @@
     display: grid;
     gap: 10px;
   }
-  .book summary {
-    min-height: 44px;
+  .guide-bar {
+    display: grid;
+    gap: 8px;
+  }
+  .switch {
     display: flex;
     align-items: center;
+    gap: 10px;
+    min-height: 44px;
     color: var(--ember);
     cursor: pointer;
   }
-  .book ul {
-    list-style: none;
+  .switch input {
+    appearance: none;
     margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--ash);
+    position: relative;
+    transition: background 0.15s;
   }
-  .book li {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    font-size: 14px;
-    text-align: center;
+  .switch input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--parchment);
+    transition: transform 0.15s;
   }
-  .book svg {
-    width: 52px;
-    height: 52px;
+  .switch input:checked {
+    background: var(--ember-deep);
   }
-  .book path {
-    fill: none;
-    stroke: var(--dim);
-    stroke-width: 6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .switch input:checked::after {
+    transform: translateX(18px);
   }
-  .book circle {
-    fill: var(--ember);
+  .switch input:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+  .book {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .book button {
+    flex: 0 1 auto;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .book button.on {
+    border-color: var(--ember);
+    color: var(--ember);
   }
   .book em {
-    display: block;
     color: var(--dim);
     font-size: 12px;
+    font-style: normal;
   }
   .spell {
     margin: 0;
@@ -212,14 +245,26 @@
     color: var(--dim);
     font-size: 15px;
   }
-  .pad {
-    display: block;
+  .pad-wrap {
+    position: relative;
     width: 100%;
+    max-width: 52dvh;
     aspect-ratio: 1;
-    max-height: 52dvh;
+    margin: 0 auto;
     background: var(--soot);
     border: 1px solid var(--ash);
     border-radius: 12px;
+  }
+  .under {
+    position: absolute;
+    inset: 12%;
+    pointer-events: none;
+  }
+  .pad {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
     touch-action: none;
     user-select: none;
   }

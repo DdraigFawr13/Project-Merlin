@@ -7,6 +7,7 @@
   import type { PracticeResult } from '../game/practice.ts';
   import { pathData } from '../mentor/index.ts';
   import ReplayView from './Replay.svelte';
+  import RuneGuide from './RuneGuide.svelte';
   import { sheet } from './sheet.svelte.ts';
 
   let { onback }: { onback: () => void } = $props();
@@ -51,14 +52,8 @@
     clear();
   }
 
-  // The chosen rune drawn small, in 0-100 template space: a dot where each stroke starts and its
-  // number halfway along its first segment, so strokes that share a start stay readable.
-  const guide = $derived(
-    chosen.strokes.map((s) => {
-      const [a, b = a] = s;
-      return { d: pathData(s), start: a, label: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-    }),
-  );
+  /** Bumped to draw the guide again, stroke by stroke. */
+  let replayGuide = $state(0);
 </script>
 
 <main>
@@ -82,14 +77,18 @@
   </div>
 
   <section class="brief">
-    <svg viewBox="-8 -8 116 116" aria-hidden="true">
-      {#each guide as g, i (i)}
-        <path d={g.d} />
-        <circle cx={g.start.x} cy={g.start.y} r="6" />
-        <text x={g.label.x} y={g.label.y}>{i + 1}</text>
-      {/each}
-    </svg>
-    <p>{chosen.hint}</p>
+    <button
+      type="button"
+      class="guide"
+      onclick={() => replayGuide++}
+      aria-label="Draw {chosen.name} again, stroke by stroke"
+    >
+      <RuneGuide strokes={chosen.strokes} play={replayGuide} label="How to draw {chosen.name}" />
+    </button>
+    <div>
+      <p>{chosen.hint}</p>
+      <p class="tip">Numbers show the order, arrows the direction. Tap the rune to watch it again.</p>
+    </div>
   </section>
 
   {#if result?.replay}
@@ -205,38 +204,31 @@
   }
   .brief {
     display: grid;
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: 132px 1fr;
     gap: 12px;
     align-items: center;
   }
-  .brief svg {
-    width: 80px;
-    height: 80px;
+  .brief .guide {
+    width: 132px;
+    height: 132px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--ash);
+    background: var(--soot);
   }
-  .brief path {
-    fill: none;
-    stroke: var(--dim);
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .brief circle {
-    fill: var(--ember);
-  }
-  .brief text {
-    fill: var(--parchment);
-    stroke: var(--night);
-    stroke-width: 6;
-    paint-order: stroke;
-    font: 700 22px var(--sans);
-    text-anchor: middle;
-    dominant-baseline: middle;
+  .brief .guide:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
   }
   .brief p {
     margin: 0;
     color: var(--dim);
     font-size: 15px;
     line-height: 1.4;
+  }
+  .brief .tip {
+    margin-top: 6px;
+    font-size: 14px;
   }
   .pad {
     display: block;

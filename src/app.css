@@ -8,6 +8,10 @@
   --ember: #f0832a;
   --ember-deep: #b8461a;
   --glow: rgba(240, 131, 42, 0.35);
+  /* Rune guide strokes in drawing order (P2.S1). */
+  --stroke-1: #f0832a;
+  --stroke-2: #f2cf5b;
+  --stroke-3: #7fd1c0;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }

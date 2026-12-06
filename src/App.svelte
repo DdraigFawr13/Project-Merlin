@@ -88,8 +88,8 @@
     </div>
 
     <header>
-      <p class="kicker">Book I</p>
-      <h1>Ember Archive</h1>
+      <h1>Magus</h1>
+      <p class="kicker">Book I · The Ember Archive</p>
       <p class="lede">Every spell is really cast. Trace it well and the fire answers.</p>
     </header>
 

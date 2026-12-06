@@ -4,7 +4,7 @@ Charter for this project. Transcribed from Morgan's pitch "Project Merlin — Em
 
 ## Pitch
 
-Ember Archive is a phone RPG in which every spell is really cast: traced, spoken or swung, then graded, and taught back by a mentor until the player genuinely gets better. The story, the fights and the character's power all run on that measured skill. A player who casts well is a stronger wizard, in the game and in fact.
+Magus (D-016; earlier working title Ember Archive, now the name of Book I) is a phone RPG in which every spell is really cast: traced, spoken or swung, then graded, and taught back by a mentor until the player genuinely gets better. The story, the fights and the character's power all run on that measured skill. A player who casts well is a stronger wizard, in the game and in fact.
 
 Hook: the first RPG where the magic system is a learnable skill rather than a menu.
 
