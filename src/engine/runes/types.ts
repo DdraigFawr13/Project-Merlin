@@ -1,0 +1,85 @@
+// Types for the rune recogniser and grader. Like the casting engine, it is standalone: it sees a
+// touch trace and the rune data, never story or save state (AGENTS.md "Project rules").
+import type { WordCast } from '../casting/types.ts';
+
+/** One touch sample: x, y in screen pixels (y down) and t in milliseconds from any origin. */
+export interface TracePoint {
+  x: number;
+  y: number;
+  t: number;
+}
+
+/** One finger-down to finger-up path. */
+export type Stroke = readonly TracePoint[];
+
+/** Every stroke of one rune, in the order they were drawn. */
+export interface RuneTrace {
+  strokes: readonly Stroke[];
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface RuneTemplate {
+  word: string;
+  name: string;
+  /** Strokes in drawing order, each a polyline on a 0-100 box, in drawing direction. */
+  strokes: readonly (readonly Point[])[];
+  /** Target duration band, first touch to last lift. */
+  durationMs: readonly [number, number];
+  /** How to draw it, in words. */
+  hint: string;
+  /** False for a rune that looks the same turned (a circle): no slant fault. Default true. */
+  slant?: boolean;
+}
+
+export interface RecogniseConfig {
+  /** Points per resampled cloud ($Q uses 32). */
+  points: number;
+  /** Largest mean squared distance accepted as a match; above it the rune is unreadable. */
+  maxDistance: number;
+  /** Smallest rune, in pixels on its larger side; anything smaller is unreadable (a tap or a slip). */
+  minSizePx: number;
+}
+
+/** Grade points each fault costs (D-011, proposed). */
+export interface GradingConfig {
+  /** Points per resampled stroke when comparing shapes. */
+  strokePoints: number;
+  strokeCount: number;
+  order: number;
+  /** Per stroke drawn backwards. */
+  direction: number;
+  /** Mean distance per stroke, as a fraction of the rune's size, that costs nothing. */
+  shapeTolerance: number;
+  /** Points per unit of mean distance beyond the tolerance. */
+  shapePerUnit: number;
+  shapeMaxPerStroke: number;
+  /** Degrees of tilt that cost nothing. */
+  slantTolerance: number;
+  slantPerDegree: number;
+  slantMax: number;
+  /** Largest duration cost: at 0 ms, or at twice the band maximum; linear from the band edge. */
+  durationMax: number;
+}
+
+export interface RuneSet {
+  rulesVersion: number;
+  recognise: RecogniseConfig;
+  grading: GradingConfig;
+  runes: readonly RuneTemplate[];
+}
+
+/** What the recogniser and grader read from one rune. */
+export interface RuneReading {
+  /** The recognised word, or null when no template is close enough. */
+  word: string | null;
+  /** $Q mean squared distance to the best template (lower is closer). */
+  distance: number;
+  /** The runner-up word, so a caller can show what it was nearly read as. */
+  runnerUp: string | null;
+  /** The graded word for the casting engine; null when the rune was unreadable. */
+  cast: WordCast | null;
+}
