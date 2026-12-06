@@ -41,21 +41,43 @@ describe('rune guide (stroke order and direction)', () => {
     expect(back.end.angle).toBeCloseTo(down - 180, 6);
   });
 
-  it('puts each number at its stroke start, moved along when two strokes start together', () => {
-    const [first, second] = buildGuide(tri);
-    expect(first.badge).toEqual({ x: 50, y: 5 });
-    expect(Math.hypot(second.badge.x - first.badge.x, second.badge.y - first.badge.y)).toBeGreaterThanOrEqual(
-      20,
-    );
-    // Strokes that start apart keep each number on its own start.
-    expect(buildGuide(star).map((g) => g.badge)).toEqual(star.map((s) => ({ x: s[0].x, y: s[0].y })));
+  it('puts each number just outside its stroke start, clear of every line and other number', () => {
+    for (const shape of [tri, star, ...['ignis', 'lux', 'magna', 'aqua'].map((w) => rune(w).strokes)]) {
+      const guide = buildGuide(shape);
+      guide.forEach((g, i) => {
+        const start = shape[i][0];
+        // Close to its own start...
+        expect(Math.hypot(g.badge.x - start.x, g.badge.y - start.y)).toBeCloseTo(12, 6);
+        // ...but off every line, and apart from the numbers before it.
+        for (const s of shape)
+          for (const p of s) expect(Math.hypot(g.badge.x - p.x, g.badge.y - p.y)).toBeGreaterThan(6);
+        for (const o of guide.slice(0, i))
+          expect(Math.hypot(g.badge.x - o.badge.x, g.badge.y - o.badge.y)).toBeGreaterThan(17.9);
+      });
+    }
   });
 
-  it('gives a long stroke more arrows than a short one', () => {
+  it('sets a number on the side of its start that faces away from the glyph', () => {
+    // The star's vertical stroke starts at the top, so its number sits above the top.
+    const [first] = buildGuide(star);
+    expect(first.badge.y).toBeLessThan(0);
+    expect(first.badge.x).toBeCloseTo(50, 6);
+  });
+
+  it('gives each stroke one arrow halfway along, and none on a short stroke', () => {
     const [circle] = buildGuide(rune('sphaera').strokes);
-    const [, short] = buildGuide(tri);
-    expect(circle.arrows.length).toBeGreaterThan(short.arrows.length);
-    expect(short.arrows.length).toBeGreaterThanOrEqual(1);
+    expect(circle.arrows).toHaveLength(1);
+    const [, second] = buildGuide(tri);
+    expect(second.arrows).toHaveLength(1);
+    expect(second.arrows[0].x).toBeCloseTo(70, 6);
+    expect(second.arrows[0].y).toBeCloseTo(50, 6);
+    const [stub] = buildGuide([
+      [
+        { x: 40, y: 50 },
+        { x: 60, y: 50 },
+      ],
+    ]);
+    expect(stub.arrows).toHaveLength(0);
   });
 
   it('finds the point and heading at a distance along a polyline', () => {

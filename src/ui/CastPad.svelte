@@ -181,7 +181,7 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    color: var(--ember);
+    color: var(--accent);
     cursor: pointer;
   }
   .switch input {
@@ -190,7 +190,7 @@
     width: 44px;
     height: 26px;
     border-radius: 13px;
-    background: var(--ash);
+    background: var(--line);
     position: relative;
     transition: background 0.15s;
   }
@@ -202,17 +202,17 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: var(--parchment);
+    background: var(--text);
     transition: transform 0.15s;
   }
   .switch input:checked {
-    background: var(--ember-deep);
+    background: var(--accent-deep);
   }
   .switch input:checked::after {
     transform: translateX(18px);
   }
   .switch input:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .book {
@@ -227,11 +227,11 @@
     font-size: 15px;
   }
   .book button.on {
-    border-color: var(--ember);
-    color: var(--ember);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .book em {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 12px;
     font-style: normal;
   }
@@ -246,12 +246,12 @@
   .chip {
     padding: 2px 12px;
     border-radius: 999px;
-    border: 1px solid var(--ember);
-    color: var(--ember);
+    border: 1px solid var(--accent);
+    color: var(--accent);
     font: 600 16px var(--serif);
   }
   .dim {
-    color: var(--dim);
+    color: var(--muted);
     font-size: 15px;
   }
   .pad-wrap {
@@ -260,8 +260,8 @@
     max-width: 52dvh;
     aspect-ratio: 1;
     margin: 0 auto;
-    background: var(--soot);
-    border: 1px solid var(--ash);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 12px;
   }
   .under {
@@ -285,13 +285,13 @@
   }
   .pad path {
     fill: none;
-    stroke: var(--parchment);
+    stroke: var(--text);
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .pad text {
-    fill: var(--dim);
+    fill: var(--muted);
     font: 16px var(--sans);
     text-anchor: middle;
     dominant-baseline: middle;
@@ -301,7 +301,7 @@
     font: 17px/1.4 var(--serif);
   }
   .who {
-    color: var(--ember);
+    color: var(--accent);
   }
   .actions {
     display: flex;
@@ -312,21 +312,21 @@
     min-height: 52px;
     padding: 0 10px;
     border-radius: 10px;
-    border: 1px solid var(--ash);
-    background: var(--soot);
-    color: var(--parchment);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
   }
   button:focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   button:disabled {
     opacity: 0.5;
   }
   .primary {
-    background: var(--ember-deep);
-    border-color: var(--ember);
+    background: var(--accent-deep);
+    border-color: var(--accent);
     font-weight: 600;
   }
 </style>

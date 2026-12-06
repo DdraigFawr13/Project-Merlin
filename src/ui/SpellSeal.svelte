@@ -50,7 +50,7 @@
   }
   .glyph {
     fill: none;
-    stroke: var(--parchment);
+    stroke: var(--text);
     stroke-width: 5;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -59,18 +59,18 @@
     stroke-width: 9;
   }
   .lit .glyph {
-    stroke: var(--ember);
+    stroke: var(--accent);
     filter: drop-shadow(0 0 4px var(--glow));
   }
   .dim .glyph {
     opacity: 0.5;
   }
   .cracked .glyph {
-    stroke: var(--dim);
+    stroke: var(--muted);
     opacity: 0.5;
   }
   .seal-bg {
-    fill: var(--soot);
+    fill: var(--surface);
   }
   @keyframes rise {
     from {

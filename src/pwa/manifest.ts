@@ -8,8 +8,8 @@ export const manifest = {
   scope: '.',
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#14100d',
-  theme_color: '#14100d',
+  background_color: '#121a30',
+  theme_color: '#121a30',
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
