@@ -1,21 +1,21 @@
 {
-  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5). Wording is a proposed default for Morgan to change; the diagnosis comes from the grader, never from these lines (GAME-03).",
+  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5). Wording accepted by Morgan with a little more warmth (form round questions-slice-text-1, D-012); the diagnosis comes from the grader, never from these lines (GAME-03).",
   "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"],
   "lines": {
-    "clean": "Clean. Your {rune} is true; nothing to correct.",
-    "unreadable": "I can't read that one. Trace it again, larger and steadier.",
-    "misread": "That read as {rune}, not {intended}. Look at the shape again before you trace.",
-    "stroke-count": "{rune} takes {expected} strokes; you drew {drawn}. Lift your finger only where the rune lifts.",
-    "stroke-order": "Your {stroke} stroke came out of turn. {hint}",
+    "clean": "Clean. Your {rune} is true; nothing to correct. Well done.",
+    "unreadable": "I can't read that one yet. Take a breath and trace it again, larger and steadier.",
+    "misread": "That read as {rune}, not {intended}. Look at the shape once more, then try again.",
+    "stroke-count": "{rune} takes {expected} strokes; you drew {drawn}. Lift your finger only where the rune lifts. You'll feel it soon.",
+    "stroke-order": "Your {stroke} stroke came out of turn. {hint} The order matters, but you are close.",
     "stroke-direction": "The {stroke} stroke of {rune} ran backwards. Start it where the line begins, at the dot.",
-    "stroke-shape": "The {stroke} stroke of {rune} wandered off its line. Slow down and keep it true.",
-    "stroke-shape-whole": "The shape of {rune} strayed from the pattern. Trace it slower and follow the line.",
-    "slant": "Your {rune} leans. Square it to the page before you begin.",
-    "too-fast": "Too hasty. Give {rune} at least {min} seconds and let each stroke land.",
-    "too-slow": "You lingered. Finish {rune} within {max} seconds; hesitation bleeds the fire.",
-    "unknown": "Something in your {rune} was off. Look at the breakdown and trace it again.",
-    "grammar": "Those runes make no spell. An element first, then a form, then Magna if you dare.",
-    "unknown-word": "You don't know {rune} yet. A word you have not learnt only sputters.",
-    "partly-known": "You only half know {rune}. Until it is yours it costs you {cost} points of grade."
+    "stroke-shape": "The {stroke} stroke of {rune} wandered off its line. Slow down and keep it true; the rest was good.",
+    "stroke-shape-whole": "The shape of {rune} strayed from the pattern. Trace it slower and follow the line. You'll get there.",
+    "slant": "Your {rune} leans. Square it to the page before you begin, and it will stand.",
+    "too-fast": "Too hasty. Give {rune} at least {min} seconds and let each stroke land. There's no rush.",
+    "too-slow": "You lingered. Finish {rune} within {max} seconds; hesitation bleeds the fire. Trust your hand.",
+    "unknown": "Something in your {rune} was off. Look at the breakdown with me and trace it again.",
+    "grammar": "Those runes make no spell. An element first, then a form, then Magna if you dare. Try again.",
+    "unknown-word": "You don't know {rune} yet. A word you have not learnt only sputters. We'll get to it.",
+    "partly-known": "You only half know {rune}. Until it is yours it costs you {cost} points of grade. Keep at it."
   }
 }

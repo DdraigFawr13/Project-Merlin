@@ -101,7 +101,7 @@ describe('practise: one fault named, with a replay', () => {
 
   it('says when the rune read as a different one than chosen', () => {
     const r = practise(trace(ignis.strokes), rune('aqua'));
-    expect(r.line.text).toBe('That read as Ignis, not Aqua. Look at the shape again before you trace.');
+    expect(r.line.text).toBe('That read as Ignis, not Aqua. Look at the shape once more, then try again.');
     expect(r.replay).not.toBeNull();
   });
 
