@@ -54,21 +54,15 @@ await page.getByRole('button', { name: /Practice runes/ }).click();
 const pad = page.getByRole('img', { name: 'Trace the rune here' });
 await pad.waitFor({ timeout: 5000 });
 const b = await pad.boundingBox();
-const at = (x, y) => [b.x + (b.width * x) / 100, b.y + (b.height * y) / 100];
-for (const stroke of [
-  [
-    [50, 15],
-    [85, 85],
-  ],
-  [
-    [50, 15],
-    [15, 85],
-    [85, 85],
-  ],
-]) {
+const at = (x, y) => [b.x + b.width * (0.15 + (0.7 * x) / 100), b.y + b.height * (0.15 + (0.7 * y) / 100)];
+// Ignis from its template, strokes swapped: the flame first, then the bowl.
+const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
+const ignisStrokes = templates.find((r) => r.word === 'ignis').strokes;
+for (const stroke of [ignisStrokes[1], ignisStrokes[0]]) {
   await page.mouse.move(...at(...stroke[0]));
   await page.mouse.down();
-  for (const [x, y] of stroke.slice(1)) await page.mouse.move(...at(x, y), { steps: 20 });
+  for (const [x, y] of stroke.slice(1))
+    await page.mouse.move(...at(x, y), { steps: Math.max(2, Math.ceil(40 / stroke.length)) });
   await page.mouse.up();
   await page.waitForTimeout(150);
 }
@@ -87,7 +81,6 @@ const practiceWidth = await page.evaluate(() => document.documentElement.scrollW
 
 // P1.S5: the Prologue offline. Light the hearth with Ignis Sphaera, take the non-magical way in
 // scene 2, then hit the Ash Wraith with Aqua Sphaera. Runes are drawn from their templates.
-const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
 async function traceRune(word) {
   const padEl = page.getByRole('img', { name: 'Trace a rune here' });
   await padEl.scrollIntoViewIfNeeded(); // mouse coordinates are viewport coordinates

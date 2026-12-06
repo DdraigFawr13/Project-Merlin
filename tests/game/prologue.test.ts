@@ -64,6 +64,7 @@ describe('casting a spell rune by rune', () => {
     expect(o.result).toMatchObject({ grade: 100, band: 'strong', fizzled: false, mana: 5 });
     expect(o.result.potency).toBe(10 * 1.25 * 2);
     expect(o.line.key).toBe('clean');
+    expect(o.words).toEqual(['aqua', 'sphaera']); // drawn order, for the combined spell circle
   });
 
   it('names a partly known Magna and its cost, and charges full mana', () => {

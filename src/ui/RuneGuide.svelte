@@ -4,17 +4,21 @@
   // `play` restarts the drawing; `faint` is the see-through version laid under the trace pad.
   import type { Point } from '../engine/runes/index.ts';
   import { buildGuide, pathData } from '../mentor/index.ts';
+  import RingMarks from './RingMarks.svelte';
 
   let {
     strokes,
     play = 0,
     faint = false,
+    ring = true,
     label = 'How to draw the rune',
   }: {
     strokes: readonly (readonly Point[])[];
     /** Change it to draw the strokes again in order. */
     play?: number;
     faint?: boolean;
+    /** Draw the rune ring the glyph sits in (D-017). */
+    ring?: boolean;
     label?: string;
   } = $props();
 
@@ -25,6 +29,7 @@
 </script>
 
 <svg class="guide" class:faint viewBox="-14 -14 128 128" role="img" aria-label={label}>
+  {#if ring}<RingMarks />{/if}
   {#key play}
     {#each guide as g, i (i)}
       <g class="stroke s{(i % 3) + 1}" style="--delay: {i * STEP_S}s; --dur: {STROKE_S}s">

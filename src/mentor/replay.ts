@@ -24,6 +24,8 @@ export interface Replay {
   durationMs: number;
   /** True when the fault is about the whole rune (count, slant, timing), so nothing is marked. */
   whole: boolean;
+  /** The rune ring around the ideal, in the same place and scale: the template box's centre and radius (D-017). */
+  ring: { cx: number; cy: number; r: number };
 }
 
 interface Bounds {
@@ -72,15 +74,22 @@ export function buildReplay(trace: RuneTrace, template: RuneTemplate, fault: Fau
     marked: marked === j,
   }));
 
-  const ob = bounds([...all, ...ideal.flatMap((s) => s.points)]);
-  const pad = Math.max(ob.maxX - ob.minX, ob.maxY - ob.minY) * 0.12 + 8;
+  // The ring is the template's 0-100 box circle, carried into the trace's place and size.
+  const ring = { cx: tcx + (50 - icx) * k, cy: tcy + (50 - icy) * k, r: 50 * k };
+  const ob = bounds([
+    ...all,
+    ...ideal.flatMap((s) => s.points),
+    { x: ring.cx - ring.r, y: ring.cy - ring.r },
+    { x: ring.cx + ring.r, y: ring.cy + ring.r },
+  ]);
+  const pad = Math.max(ob.maxX - ob.minX, ob.maxY - ob.minY) * 0.04 + 8;
   const box: Replay['box'] = [
     ob.minX - pad,
     ob.minY - pad,
     ob.maxX - ob.minX + 2 * pad,
     ob.maxY - ob.minY + 2 * pad,
   ];
-  return { box, ideal, drawn, durationMs, whole: fault !== null && marked === undefined };
+  return { box, ideal, drawn, durationMs, whole: fault !== null && marked === undefined, ring };
 }
 
 /** The player's strokes as drawn up to `ms` after the first touch, for playback. */

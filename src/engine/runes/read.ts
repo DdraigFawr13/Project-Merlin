@@ -32,7 +32,12 @@ export function createReader(set: RuneSet): RuneReader {
       const match = classify(toCloud(xy, set.recognise.points), clouds);
       const tpl = set.runes[match.index];
       const runnerUp = set.runes[match.runnerUp]?.word ?? null;
-      if (!tpl || match.distance > set.recognise.maxDistance) {
+      // With the wrong number of strokes the shape is the only evidence, so it must be closer (D-017).
+      const limit =
+        tpl && strokes.length !== tpl.strokes.length
+          ? set.recognise.maxDistanceWrongCount
+          : set.recognise.maxDistance;
+      if (!tpl || match.distance > limit) {
         return { ...none, distance: match.distance, runnerUp: tpl?.word ?? null };
       }
       const first = strokes[0][0];

@@ -40,6 +40,8 @@ export interface RecogniseConfig {
   points: number;
   /** Largest mean squared distance accepted as a match; above it the rune is unreadable. */
   maxDistance: number;
+  /** The same limit when the stroke count differs from the template's: tighter, since only the shape counts. */
+  maxDistanceWrongCount: number;
   /** Smallest rune, in pixels on its larger side; anything smaller is unreadable (a tap or a slip). */
   minSizePx: number;
 }

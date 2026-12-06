@@ -35,7 +35,7 @@
       "teaches": { "known": ["aqua"], "partlyKnown": ["unda"] },
       "text": [
         "A spark leaps from the hearth into a shelf of burnt books. Smoke curls up.",
-        "\"Fire is half the craft,\" Maren says. \"The other half is putting it out.\" She draws a rune in the air: a triangle, point down. \"Aqua. Water. You know it now.\" Then a long ripple of the hand. \"And Unda, the wave. You have seen it once. You will not cast it well until it is yours.\""
+        "\"Fire is half the craft,\" Maren says. \"The other half is putting it out.\" She draws a rune in the air inside a ring of light: a falling drop with a line through its heart. \"Aqua. Water. You know it now.\" Then a long ripple of the hand. \"And Unda, the wave. You have seen it once. You will not cast it well until it is yours.\""
       ],
       "step": {
         "kind": "cast",
@@ -43,14 +43,14 @@
         "accepts": ["aqua"],
         "success": [
           "Water hisses across the shelf and the smoke dies.",
-          "Under the soot, one book is still whole. Its cover is stamped with a single rune: an M of three peaks."
+          "Under the soot, one book is still whole. Its cover is stamped with a single rune: a crown of two peaks inside a ring."
         ],
         "retry": "The smoke thickens. \"Water,\" says Maren. \"Aqua first.\"",
         "other": {
           "label": "Beat it out with your cloak",
           "text": [
             "You smother the shelf with your cloak and stamp on the embers. The smoke dies, and your cloak with it.",
-            "Under the soot, one book is still whole. Its cover is stamped with a single rune: an M of three peaks."
+            "Under the soot, one book is still whole. Its cover is stamped with a single rune: a crown of two peaks inside a ring."
           ]
         }
       }

@@ -57,6 +57,7 @@ export function parseRuneSet(raw: unknown): RuneSet {
   const recognise: RecogniseConfig = {
     points: num(r, 'points', 'recognise'),
     maxDistance: num(r, 'maxDistance', 'recognise'),
+    maxDistanceWrongCount: num(r, 'maxDistanceWrongCount', 'recognise'),
     minSizePx: num(r, 'minSizePx', 'recognise'),
   };
   if (!Number.isInteger(recognise.points) || recognise.points < 8) {

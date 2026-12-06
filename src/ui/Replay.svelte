@@ -2,6 +2,7 @@
   // Replay (P1.S4): the ideal rune behind the player's own trace, the faulty stroke marked in
   // ember, and the trace redrawn at the speed it was drawn. Shows results only (GAME-02).
   import { buildGuide, drawnUpTo, pathData } from '../mentor/index.ts';
+  import RingMarks from './RingMarks.svelte';
   import type { Replay } from '../mentor/index.ts';
 
   let { replay }: { replay: Replay } = $props();
@@ -42,13 +43,17 @@
   const guide = $derived(
     buildGuide(
       replay.ideal.map((s) => s.points),
-      unit * 100 * 0.76,
+      replay.ring.r * 1.6,
     ),
   );
 </script>
 
 <figure>
   <svg viewBox={replay.box.join(' ')} role="img" aria-label="Your trace over the ideal rune">
+    <RingMarks
+      transform="translate({replay.ring.cx - replay.ring.r} {replay.ring.cy - replay.ring.r}) scale({replay
+        .ring.r / 50})"
+    />
     {#each replay.ideal as s, j (j)}
       <path
         d={pathData(s.points)}

@@ -12,6 +12,7 @@
   } from '../game/prologue.ts';
   import type { FightState, SpellOutcome } from '../game/prologue.ts';
   import CastPad from './CastPad.svelte';
+  import SpellSeal from './SpellSeal.svelte';
   import ReplayView from './Replay.svelte';
   import { masteryBonus } from '../game/progress.ts';
   import type { Spell } from '../engine/casting/index.ts';
@@ -84,6 +85,11 @@
 
 {#snippet spellResult(o: SpellOutcome)}
   <section class="verdict" aria-live="polite">
+    <SpellSeal
+      words={o.words}
+      band={o.result.band}
+      label="{o.result.spell?.name ?? 'The spell'} as one circle, {bandLabel[o.result.band]}"
+    />
     <p class="grade">
       <span class="name">{o.result.spell?.name ?? 'No spell'}</span>
       <span class="num">{o.result.grade}</span>
