@@ -1,0 +1,32 @@
+# Template from AI-Master-Instructions, adapted with the efficient-github-actions skill.
+# No app code yet: the job runs only the drift check. When package.json lands, add
+# actions/setup-node (node-version-file: .nvmrc, cache: npm), `npm ci` and `npm run check`.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["**/*.md", "docs/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Draft-time runs get their own group, so a draft event GitHub delivers late can't cancel the ready run.
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: ${{ github.event.pull_request.draft && 'check (draft)' || 'check' }}
+    # Draft PRs don't run CI; marking one ready does (CI-06).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node .claude/master/sync.mjs --check
