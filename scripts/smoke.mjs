@@ -32,6 +32,8 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
+// Security check F1: any Content-Security-Policy violation on any screen fails the smoke test.
+page.on('console', (m) => /Content Security Policy/i.test(m.text()) && errors.push(m.text()));
 await page.goto(`http://localhost:${port}/`);
 await page.getByRole('heading', { name: 'Ember Archive' }).waitFor({ timeout: 5000 });
 const swReady = await Promise.race([

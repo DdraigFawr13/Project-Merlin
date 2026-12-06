@@ -22,7 +22,7 @@ Shared rules come from AI-Master-Instructions and load through CLAUDE.md (`.clau
 
 - **CI** (`ci.yml`): one Linux job on PR updates (not drafts) and `main` pushes: `npm ci`, the drift check and `npm run check`. Changes only to `**/*.md` or `docs/**` skip it.
 - **Delete merged PR branches** (`prune-merged-branches.yml`): on PR close.
-- No deploys yet. A first deploy waits for the `security-check` skill and Morgan's approval (SAFE-01).
+- **Deploy to GitHub Pages** (`deploy-pages.yml`): on `main` pushes that change code; runs `npm run check`, stamps `version.txt` with the commit, deploys; queued, never cancelled. First deploy approved by Morgan (`docs/security/first-deploy.md`).
 
 ## Project rules
 

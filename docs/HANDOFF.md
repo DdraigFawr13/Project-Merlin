@@ -14,11 +14,14 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ P0.S2 First spec approved on the inbox, round `spec-approval-first-1` (D-008).
 - ✔ P1 Vertical slice, built ask by ask, each a PR: ✔ S1 app shell and offline install · ✔ S2 casting engine and potency · ✔ S3 rune recogniser and grader · ✔ S4 mentor v1 with replay · ✔ S5 Prologue and Ash Wraith · ✔ S6 mage sheet and dusk ritual.
 - ✔ P1.S7 Form answers applied (D-010 to D-014 Accepted, Maren warmer).
-- ▶ First deploy: `security-check`, then Morgan's OK; then tune on phone play.
+- ✔ First deploy approved (round `first-deploy-1`) and set up to GitHub Pages.
+- ▶ Morgan plays the slice on the phone; tune D-011, D-013, D-014 on real play.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-06 First deploy approved by Morgan (round `first-deploy-1`, F2 Accepted); record Approved. `.github/workflows/deploy-pages.yml` deploys `main` to https://ddraigfawr13.github.io/Project-Merlin/ with `version.txt` = commit; `.ai-master.json` `deploys: true`. Checked under the Pages sub-path locally: service worker scope right, no CSP errors.
+- 2026-12-06 P1.S7 security check: record `docs/security/first-deploy.md` (Pending). Scans clean, `/security-review` no findings; F1 no CSP (medium) fixed with `tests/csp.test.ts` and a smoke check for CSP violations; F2 headers on GitHub Pages (low, proposed Accept). Round `first-deploy-1` sent on the inbox; host proposed: GitHub Pages from `main`.
 - 2026-12-06 P1.S7 form answers applied: rounds `questions-casting-tuning-1` and `questions-slice-text-1` closed, no default vetoed. D-010 to D-014 Accepted. Maren's lines in `src/data/mentor.json` gain a little warmth (Morgan's note). Unreadable runes keep the free retrace. Morgan's notes for later in D-011: runes inspired by Witch Hat Atelier's rune circles (own designs), and unreadable runes fizzle and cost mana on higher-stakes quests without the mentor.
 - 2026-12-06 P1.S6 mage sheet and dusk ritual merged ([PR 9](https://github.com/DdraigFawr13/Project-Merlin/pull/9)): `src/game/progress.ts` + `src/data/progress.json` (Precision over the last 20 rune grades, XP by band and quest, level curve 50 x L, mastery ranks per spell with a potency bonus), `src/game/dusk.ts` (on-device sunset or a set time, Lux within 15 min, once a local day), `src/game/save.ts` (first versioned save, upgrade chain, unreadable save set aside, never overwritten), `src/ui/MageSheet.svelte` on the title menu. Practice and Prologue casts feed the sheet. All numbers Proposed (D-014). Screenshots in project files `p1s6/`.
 - 2026-12-06 P1.S5 Prologue and Ash Wraith merged ([PR 8](https://github.com/DdraigFawr13/Project-Merlin/pull/8)): `src/data/prologue.json` + `src/game/prologue.ts` (3 text-forward scenes, rune-by-rune spells, turn-based fight with lore affinities and telegraphed moves), `src/ui/Prologue.svelte` and `CastPad.svelte`, partly known words cast at a reduced grade (`partly-known` fault, 15 points; words rules version 2), Maren's grammar, unknown-word and partly-known lines. All numbers and wording Proposed (D-013). No save yet. Screenshots in project files `p1s5/`.
@@ -26,26 +29,23 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - 2026-12-06 P1.S3 rune recogniser and grader merged ([PR 6](https://github.com/DdraigFawr13/Project-Merlin/pull/6)): `src/engine/runes` (`createReader`, `readCast`, `defaultReader`), own $Q implementation (licence row in DATA-SOURCES), per-stroke grader (count, order, direction, shape, slant, duration), placeholder shapes for all 6 slice words in `src/data/runes.json`. Numbers and shapes Proposed in D-011. Unreadable runes return `cast: null` with the index; the game asks for a retrace.
 - 2026-12-06 P1.S2 casting engine merged ([PR 5](https://github.com/DdraigFawr13/Project-Merlin/pull/5)): `src/engine/casting` (`resolveCast`, pure, standalone, preview and commit), slice words in `src/data/words.json`, 50 Vitest tests incl. determinism and an import guard. Tuning numbers Proposed in D-010.
 - 2026-12-06 P1.S1 merged (PR 4): Svelte title screen, PWA manifest and icons, offline service worker, `npm run check`, offline smoke test; quick research note on the UI framework.
-- 2026-12-06 First spec approved, no default vetoed (D-008); round closed.
-- 2026-12-06 Ledger page and form inbox published, HANDOFF Pages list ([PR 2](https://github.com/DdraigFawr13/Project-Merlin/pull/2), merged); first spec sent as round `spec-approval-first-1`. Morgan applied the project instructions and left Project-Merlin as the project's only repo, so repo hooks run in its sessions (master D-090).
-- 2026-12-06 P0.S1 bootstrap merged ([PR 1](https://github.com/DdraigFawr13/Project-Merlin/pull/1)); `main` is the default branch, auto-delete of head branches is on (Morgan).
 
 ## Next
 
-1. Host the slice so Morgan can install it: run `security-check`, then Morgan approves the first deploy (SAFE-01). Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
+1. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
 2. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
 
 ## Pages
 
+- Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed).
 
 ## Open questions
 
 - Art direction for scenes: illustrated stills, animated vector, or text-forward (pitch open question).
 - Narrator on a hosted model (needs a small server for the key) or on-device (pitch open question; not needed for the slice).
 - Book I length: 5 or 6 chapters (pitch open question).
-- Hosting for the installable app; a first public deploy needs `security-check` and Morgan's approval.
 
 ## Decisions since the last plan update
 
