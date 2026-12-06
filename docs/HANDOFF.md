@@ -4,26 +4,25 @@ Updated: 2026-12-06. A fresh session must be able to continue from this file alo
 
 ## Phase
 
-P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Next is the one-page spec `docs/specs/first.md` (the touch-only vertical slice), Draft, waiting for Morgan's Approve or Change. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
+P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Bootstrap merged (PR 1). Next is the one-page spec `docs/specs/first.md` (the touch-only vertical slice), Draft, waiting for Morgan's Approve or Change. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
 
 ## Plan map
 
 Shown at the start of a session and when asking the owner to approve a PR or a merge (WS-08). One line per step, marked done ✔, now ▶ or later ○.
 
-- ✔ P0.S1 Bootstrap: master rules, skills, hooks, starter docs, CONCEPT, CI drift check.
+- ✔ P0.S1 Bootstrap ([PR 1](https://github.com/DdraigFawr13/Project-Merlin/pull/1), merged): master rules, skills, hooks, starter docs, CONCEPT, CI drift check.
 - ▶ P0.S2 First spec: Morgan approves or changes `docs/specs/first.md` on a form.
 - ○ P1 Vertical slice (Prototype: built ask by ask in one session once the spec is approved): app shell and PWA, casting engine and potency formula, rune recogniser and grader, mentor v1 with replay, Prologue and Ash Wraith, mage sheet, Lux-at-dusk ritual.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
-- 2026-12-06 P0.S1 bootstrap on branch `claude/project-thread-nta2dy` (first PR in this repo).
+- 2026-12-06 P0.S1 bootstrap merged ([PR 1](https://github.com/DdraigFawr13/Project-Merlin/pull/1)); `main` is the default branch, auto-delete of head branches is on (Morgan).
 
 ## Next
 
-1. Merge the bootstrap PR once Morgan approves it.
-2. Put `docs/specs/first.md` on a planning-interview form for Approve or Change.
-3. Before building: pick the UI framework (WS-10 `research` first, cost asked), set up `package.json`, `.nvmrc` and `npm run check`, and add them to CI and AGENTS.md.
+1. Put `docs/specs/first.md` on a planning-interview form for Approve or Change.
+2. Before building: pick the UI framework (WS-10 `research` first, cost asked), set up `package.json`, `.nvmrc` and `npm run check`, and add them to CI and AGENTS.md.
 
 ## Open questions
 
