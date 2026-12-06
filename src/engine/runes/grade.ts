@@ -38,6 +38,55 @@ const SLANT_LIMIT = 30;
 const shapeCost = (d: number, g: GradingConfig) =>
   Math.min(g.shapeMaxPerStroke, Math.max(0, Math.round((d - g.shapeTolerance) * g.shapePerUnit)));
 
+/** Points across the whole rune, and neighbours each side, when measuring wobble: spacing is
+ *  even across strokes, so a long stroke is measured as finely as a short one. */
+const WOBBLE_POINTS = 120;
+const WOBBLE_SPAN = 8;
+
+const pathLength = (s: readonly Point[]) => s.slice(1).reduce((d, p, i) => d + Math.sqrt(sqDist(p, s[i])), 0);
+
+/** Strokes in the shared frame, each resampled with points in proportion to its length. */
+function evenlyInFrame(strokes: readonly (readonly Point[])[]): Point[][] {
+  const frame = resampleStrokes(strokes, 64);
+  const lengths = strokes.map(pathLength);
+  const total = lengths.reduce((a, b) => a + b, 0) || 1;
+  return strokes.map((s, i) =>
+    normalise(
+      resamplePath(s, Math.max(2 * WOBBLE_SPAN + 2, Math.round((WOBBLE_POINTS * lengths[i]) / total))),
+      frame,
+    ),
+  );
+}
+
+/** Each point's offset from the average of its neighbours within `span`, at the ends clipped. */
+function offsets(s: readonly Point[], span: number): Point[] {
+  return s.map((p, i) => {
+    const [lo, hi] = [Math.max(0, i - span), Math.min(s.length - 1, i + span)];
+    let [x, y] = [0, 0];
+    for (let k = lo; k <= hi; k++) {
+      x += s[k].x;
+      y += s[k].y;
+    }
+    const m = hi - lo + 1;
+    return { x: p.x - x / m, y: p.y - y / m };
+  });
+}
+
+/**
+ * How much a stroke shakes (P2.S4). Each point's offset from its neighbours' average holds both
+ * the stroke's bend and its shake; the bend changes slowly along the stroke, so taking the
+ * offsets' own local average away leaves the shake. The mean size of what is left is the wobble:
+ * near 0 for a smooth line or a smooth curve, high for a tremor. Shape grading takes the bends.
+ */
+function wobble(s: readonly Point[]): number {
+  if (s.length < 2 * WOBBLE_SPAN + 1) return 0;
+  const d = offsets(s, WOBBLE_SPAN);
+  const rest = offsets(d, WOBBLE_SPAN);
+  let sum = 0;
+  for (let i = WOBBLE_SPAN; i < s.length - WOBBLE_SPAN; i++) sum += Math.hypot(rest[i].x, rest[i].y);
+  return sum / (s.length - 2 * WOBBLE_SPAN);
+}
+
 function durationFault(ms: number, [min, max]: readonly [number, number], g: GradingConfig) {
   if (ms < min) {
     const cost = Math.round(((min - ms) / min) * g.durationMax);
@@ -125,6 +174,24 @@ export function gradeStrokes(
       }
     }
 
+    // Proportion: forgive a rune drawn a little wider or taller than the pattern, up to the
+    // tolerance, so a careful hand is graded on the shape of its strokes, not on its aspect (P2.S4).
+    {
+      let [pxq, pxx, pyq, pyy] = [0, 0, 0, 0];
+      shapes.forEach((s, i) =>
+        s.forEach((p, k) => {
+          pxq += p.x * target[i][k].x;
+          pxx += p.x * p.x;
+          pyq += p.y * target[i][k].y;
+          pyy += p.y * p.y;
+        }),
+      );
+      const t = g.proportionTolerance;
+      const clamp = (v: number) => Math.min(1 + t, Math.max(1 - t, Number.isFinite(v) ? v : 1));
+      const [sx, sy] = [clamp(pxx ? pxq / pxx : 1), clamp(pyy ? pyq / pyy : 1)];
+      shapes = shapes.map((s) => s.map((p) => ({ x: p.x * sx, y: p.y * sy })));
+    }
+
     // Re-centre on the median point offset: the whole-rune frame moves when one stroke is misdrawn,
     // and without this a well-drawn neighbour would be charged for that stroke's error (D-017).
     {
@@ -140,10 +207,18 @@ export function gradeStrokes(
       shapes = shapes.map((s) => s.map((p) => ({ x: p.x - mx, y: p.y - my })));
     }
 
+    // Wobble beyond what the pattern's own bends and corners score on the same measure.
+    const shaky = evenlyInFrame(strokes);
+    const smooth = evenlyInFrame(template.strokes).map(wobble);
     best.forEach((j, i) => {
       if (backwards[i]) faults.push({ code: 'stroke-direction', cost: g.direction, segment: j });
       const cost = shapeCost(meanDist(shapes[i], target[i]), g);
       if (cost > 0) faults.push({ code: 'stroke-shape', cost, segment: j });
+      const shake = Math.min(
+        g.wobbleMaxPerStroke,
+        Math.max(0, Math.round((wobble(shaky[i]) - smooth[j] - g.wobbleTolerance) * g.wobblePerUnit)),
+      );
+      if (shake > 0) faults.push({ code: 'stroke-wobble', cost: shake, segment: j });
     });
   }
 

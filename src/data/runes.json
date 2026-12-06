@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 3,
+  "rulesVersion": 4,
   "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015).",
   "recognise": {
     "points": 32,
@@ -13,8 +13,12 @@
     "order": 20,
     "direction": 15,
     "shapeTolerance": 0.035,
-    "shapePerUnit": 500,
+    "shapePerUnit": 650,
     "shapeMaxPerStroke": 40,
+    "proportionTolerance": 0.12,
+    "wobbleTolerance": 0.005,
+    "wobblePerUnit": 2500,
+    "wobbleMaxPerStroke": 20,
     "slantTolerance": 4,
     "slantPerDegree": 1.5,
     "slantMax": 20,

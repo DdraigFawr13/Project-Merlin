@@ -103,3 +103,38 @@ export function drawnUpTo(replay: Replay, ms: number): Point[][] {
 export function pathData(pts: readonly Point[]): string {
   return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
 }
+
+/**
+ * SVG path data that draws a rune's polyline as a smooth curve (P2.S4): gentle bends become
+ * Catmull-Rom curves through every point, while a sharp turn (over `cornerDeg`, such as a
+ * crown's peak or a drop's tip) stays a corner. A closed loop that meets itself smoothly is
+ * drawn without a seam. The curve passes through every template point, so what is drawn is
+ * what is graded.
+ */
+export function smoothPath(pts: readonly Point[], cornerDeg = 45): string {
+  const n = pts.length;
+  if (n < 3) return pathData(pts);
+  const f = (v: number) => v.toFixed(1);
+  const closed = Math.hypot(pts[0].x - pts[n - 1].x, pts[0].y - pts[n - 1].y) < 1e-6;
+  const turn = (a: Point, b: Point, c: Point) => {
+    const t = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x);
+    return Math.abs((Math.atan2(Math.sin(t), Math.cos(t)) * 180) / Math.PI);
+  };
+  // A point is a corner when the line turns sharply there; the ends of an open line are corners.
+  const corner = pts.map((p, i) => {
+    if (i === 0 || i === n - 1) return !closed || turn(pts[n - 2], pts[0], pts[1]) > cornerDeg;
+    return turn(pts[i - 1], p, pts[i + 1]) > cornerDeg;
+  });
+  // Neighbours for tangents: across a corner, the point itself (a one-sided tangent).
+  const prev = (i: number) => (corner[i] ? pts[i] : i === 0 ? pts[n - 2] : pts[i - 1]);
+  const next = (i: number) => (corner[i] ? pts[i] : i === n - 1 ? pts[1] : pts[i + 1]);
+  let d = `M${f(pts[0].x)} ${f(pts[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [a, b] = [pts[i], pts[i + 1]];
+    const [p, q] = [prev(i), next(i + 1)];
+    const c1 = { x: a.x + (b.x - p.x) / 6, y: a.y + (b.y - p.y) / 6 };
+    const c2 = { x: b.x - (q.x - a.x) / 6, y: b.y - (q.y - a.y) / 6 };
+    d += `C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(b.x)} ${f(b.y)}`;
+  }
+  return d;
+}

@@ -59,6 +59,13 @@ export interface GradingConfig {
   /** Points per unit of mean distance beyond the tolerance. */
   shapePerUnit: number;
   shapeMaxPerStroke: number;
+  /** Stretch of the whole rune along x or y, as a fraction, forgiven before shape is graded (P2.S4). */
+  proportionTolerance: number;
+  /** Mean wobble per stroke (distance from a point to the average of its neighbours, as a fraction of the rune's size) that costs nothing (P2.S4). */
+  wobbleTolerance: number;
+  /** Points per unit of wobble beyond the tolerance. */
+  wobblePerUnit: number;
+  wobbleMaxPerStroke: number;
   /** Degrees of tilt that cost nothing. */
   slantTolerance: number;
   slantPerDegree: number;

@@ -10,6 +10,7 @@
     "stroke-direction": "The {stroke} stroke of {rune} ran backwards. Start it where the line begins, at the dot.",
     "stroke-shape": "The {stroke} stroke of {rune} wandered off its line. Slow down and keep it true; the rest was good.",
     "stroke-shape-whole": "The shape of {rune} strayed from the pattern. Trace it slower and follow the line. You'll get there.",
+    "stroke-wobble": "The {stroke} stroke of {rune} shook. Rest your hand, breathe out, and draw it in one steady pull.",
     "slant": "Your {rune} leans. Square it to the page before you begin, and it will stand.",
     "too-fast": "Too hasty. Give {rune} at least {min} seconds and let each stroke land. There's no rush.",
     "too-slow": "You lingered. Finish {rune} within {max} seconds; hesitation bleeds the fire. Trust your hand.",

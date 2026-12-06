@@ -1,7 +1,7 @@
 <script lang="ts">
   // Replay (P1.S4): the ideal rune behind the player's own trace, the faulty stroke marked in
   // ember, and the trace redrawn at the speed it was drawn. Shows results only (GAME-02).
-  import { buildGuide, drawnUpTo, pathData } from '../mentor/index.ts';
+  import { buildGuide, drawnUpTo, pathData, smoothPath } from '../mentor/index.ts';
   import RingMarks from './RingMarks.svelte';
   import type { Replay } from '../mentor/index.ts';
 
@@ -56,7 +56,7 @@
     />
     {#each replay.ideal as s, j (j)}
       <path
-        d={pathData(s.points)}
+        d={smoothPath(s.points)}
         class="ideal"
         class:marked={s.marked}
         stroke-width={unit * (s.marked ? 3.2 : 2.2)}
