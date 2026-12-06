@@ -33,6 +33,7 @@ describe('mentor lines (data)', () => {
       'stroke-direction',
       'stroke-order',
       'stroke-shape',
+      'stroke-wobble',
       'too-fast',
       'too-slow',
     ]);

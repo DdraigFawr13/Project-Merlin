@@ -3,7 +3,7 @@
   // just outside its start, an arrowhead halfway and one at the end, and the strokes drawn one after another in order.
   // `play` restarts the drawing; `faint` is the see-through version laid under the trace pad.
   import type { Point } from '../engine/runes/index.ts';
-  import { buildGuide, pathData } from '../mentor/index.ts';
+  import { buildGuide, smoothPath } from '../mentor/index.ts';
   import RingMarks from './RingMarks.svelte';
 
   let {
@@ -33,8 +33,8 @@
   {#key play}
     {#each guide as g, i (i)}
       <g class="stroke s{(i % 3) + 1}" style="--delay: {i * STEP_S}s; --dur: {STROKE_S}s">
-        <path class="track" d={pathData(g.points)} />
-        <path class="ink" d={pathData(g.points)} pathLength="1" />
+        <path class="track" d={smoothPath(g.points)} />
+        <path class="ink" d={smoothPath(g.points)} pathLength="1" />
         {#each [...g.arrows, g.end] as a, k (k)}
           <path
             class="arrow"

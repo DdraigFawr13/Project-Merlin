@@ -20,7 +20,7 @@ for (const [name, size, pad] of jobs) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
   const inset = Math.round(size * pad);
   await page.setContent(
-    `<body style="margin:0;background:#14100d"><div style="padding:${inset}px">${svg.replace('<svg ', `<svg width="${size - 2 * inset}" height="${size - 2 * inset}" `)}</div></body>`,
+    `<body style="margin:0;background:#121a30"><div style="padding:${inset}px">${svg.replace('<svg ', `<svg width="${size - 2 * inset}" height="${size - 2 * inset}" `)}</div></body>`,
   );
   await page.screenshot({ path: `public/icons/${name}`, clip: { x: 0, y: 0, width: size, height: size } });
   await page.close();

@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-06 (P2.S3 look and cleaner guides built). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-06 (P2.S4 smooth curves, icon, wobble grading). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -15,11 +15,12 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ P1 Vertical slice, built ask by ask, each a PR: ✔ S1 app shell and offline install · ✔ S2 casting engine and potency · ✔ S3 rune recogniser and grader · ✔ S4 mentor v1 with replay · ✔ S5 Prologue and Ash Wraith · ✔ S6 mage sheet and dusk ritual.
 - ✔ P1.S7 Form answers applied (D-010 to D-014 Accepted, Maren warmer).
 - ✔ First deploy approved (round `first-deploy-1`) and set up to GitHub Pages.
-- ▶ Morgan plays the slice on the phone; tune D-011, D-013, D-014 on real play. ✔ P2.S1 stricter grading, stroke guides, Show rune toggle, app named Magus (D-015, D-016). ✔ P2.S2 rune circles (D-017). ✔ P2.S3 Starlit Vellum look and cleaner guides (D-018).
+- ▶ Morgan plays the slice on the phone; tune D-011, D-013, D-014 on real play. ✔ P2.S1 stricter grading, stroke guides, Show rune toggle, app named Magus (D-015, D-016). ✔ P2.S2 rune circles (D-017). ✔ P2.S3 Starlit Vellum look and cleaner guides (D-018). ✔ P2.S4 smooth curves, new icon, wobble grading (D-019).
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-06 P2.S4 from Morgan's second play: rune curves drawn smooth everywhere (`smoothPath`), app icon redrawn (gold ring and Ignis on night blue), grading kinder to careful hands (12% stretch forgiven) and stricter on bad drawings (shape 650 per unit) and wobbles (new `stroke-wobble` fault with Maren's line); runes rules version 4 (D-019). Screenshots and measure script in project files `p2s4/`.
 - 2026-12-06 P2.S3 on Morgan's taste board `taste-board-1` (kept Starlit Vellum, Moonlit Chalk, Gilded Ember; cut Verdigris): Starlit Vellum built (night blue, starfield, gold magic, gold rings; tokens renamed by role), ringed Ignis emblem on the title, cleaner rune guides (thin lines, one mid arrow plus the end arrow, numbers just off the start), `docs/UI_STYLE.md` written (D-018). Morgan chose Starlit with gold rings to lead. Screenshots in project files `p2s3/`.
 - 2026-12-06 P2.S2 rune circles on Morgan's round `questions-rune-circles-1` (all recommendations, no veto): ring drawn by the game, new arc-and-line glyphs (runes rules version 3), a ring per rune with the spell shown as one circle after the cast, ring lit, dim or cracked by band; reader needs a closer match when the stroke count is wrong, and re-centres before per-stroke shape (D-017).
 - 2026-12-06 P2.S1 from Morgan's first play: grading stricter (D-015, runes rules version 2; careless built hand 68% → 18% Strong), every rune guide numbers its strokes, colours them in order and arrows the drawing direction (`src/mentor/guide.ts`, `src/ui/RuneGuide.svelte`, also on the replay), Prologue "Show rune" switch lays a known rune under the pad. App renamed Magus (D-016); Book I stays The Ember Archive.
@@ -29,9 +30,8 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Next
 
-1. The app icon (`public/icons/icon.svg`, a flame on brown) still has the old look; redraw it and run `node scripts/make-icons.mjs`.
-2. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013 and D-014 on real play; built traces are not evidence (VER-07).
-3. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
+1. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
+2. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
 
 ## Pages
 

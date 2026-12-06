@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultRuneSet } from '../../src/engine/runes/index.ts';
-import { buildGuide, markAt } from '../../src/mentor/index.ts';
+import { buildGuide, markAt, smoothPath } from '../../src/mentor/index.ts';
 
 const rune = (word: string) => defaultRuneSet.runes.find((r) => r.word === word)!;
 // Fixed shapes, so the geometry tests do not move when the rune designs change.
@@ -88,5 +88,30 @@ describe('rune guide (stroke order and direction)', () => {
     ];
     expect(markAt(l, 5)).toEqual({ x: 5, y: 0, angle: 0 });
     expect(markAt(l, 15)).toEqual({ x: 10, y: 5, angle: 90 });
+  });
+
+  it('draws gentle bends as one smooth curve and keeps sharp corners sharp (P2.S4)', () => {
+    const nums = (d: string) => d.match(/-?\d+\.\d/g)!.map(Number);
+    // A quarter circle: every piece is a curve whose handles leave each point along the arc.
+    const arc = Array.from({ length: 7 }, (_, i) => {
+      const a = (i / 6) * (Math.PI / 2);
+      return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) };
+    });
+    const d = smoothPath(arc);
+    expect(d.match(/C/g)).toHaveLength(6);
+    // At an inner point the incoming and outgoing handles line up (no kink).
+    const v = nums(d);
+    const [inX, inY, px, py, outX, outY] = [v[4], v[5], v[6], v[7], v[8], v[9]];
+    const cross = (px - inX) * (outY - py) - (py - inY) * (outX - px);
+    expect(Math.abs(cross)).toBeLessThan(1);
+    // A crown peak: both handles at the peak sit on the straight lines, so the point stays sharp.
+    const peak = smoothPath([
+      { x: 0, y: 100 },
+      { x: 50, y: 0 },
+      { x: 100, y: 100 },
+    ]);
+    const w = nums(peak);
+    expect(w.slice(2, 4)).toEqual([8.3, 83.3]);
+    expect(w.slice(4, 6)).toEqual([41.7, 16.7]);
   });
 });

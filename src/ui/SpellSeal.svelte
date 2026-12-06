@@ -4,7 +4,7 @@
   // Strong or Sound, dim for Weak, cracked for a fizzle. Decoration only: it shows a result.
   import type { Band } from '../engine/casting/index.ts';
   import { defaultRuneSet } from '../engine/runes/index.ts';
-  import { pathData } from '../mentor/index.ts';
+  import { smoothPath } from '../mentor/index.ts';
   import RingMarks from './RingMarks.svelte';
   import type { RingState } from './RingMarks.svelte';
 
@@ -36,7 +36,7 @@
     {#if g.seal}<circle class="seal-bg" cx={g.seal.cx} cy={g.seal.cy} r="14" />{/if}
     <g transform={g.transform}>
       {#if g.seal}<RingMarks {state} />{/if}
-      {#each g.r.strokes as s, k (k)}<path class="glyph" class:small={!!g.seal} d={pathData(s)} />{/each}
+      {#each g.r.strokes as s, k (k)}<path class="glyph" class:small={!!g.seal} d={smoothPath(s)} />{/each}
     </g>
   {/each}
 </svg>

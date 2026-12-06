@@ -4,7 +4,7 @@ import mentorData from '../data/mentor.json';
 import { parseMentorData } from './say.ts';
 
 export { say, lineKey, parseMentorData } from './say.ts';
-export { buildReplay, drawnUpTo, pathData } from './replay.ts';
+export { buildReplay, drawnUpTo, pathData, smoothPath } from './replay.ts';
 export { buildGuide, markAt } from './guide.ts';
 export type { GuideMark, GuideStroke } from './guide.ts';
 export type * from './types.ts';

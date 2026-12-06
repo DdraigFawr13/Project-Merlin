@@ -24,6 +24,8 @@ export interface Hand {
   jitter?: number;
   /** Smooth wobble amplitude in pixels. */
   wobble?: number;
+  /** Wobble periods per stroke: 1 bends the stroke, 4 or more makes it shake. */
+  waves?: number;
   /** Total drawing time from first touch to last lift. */
   durationMs?: number;
 }
@@ -32,7 +34,7 @@ const HZ = 60;
 
 /** Draw strokes (template coordinates) with a hand. Returns a trace in screen pixels. */
 export function draw(strokes: readonly (readonly Point[])[], hand: Hand = {}, rand = rng(1)): RuneTrace {
-  const { scale = 2, slant = 0, jitter = 0, wobble = 0, durationMs = 1200 } = hand;
+  const { scale = 2, slant = 0, jitter = 0, wobble = 0, waves = 1, durationMs = 1200 } = hand;
   const rad = (slant * Math.PI) / 180;
   const samples = Math.max(strokes.length * 2, Math.round((durationMs / 1000) * HZ));
   const lengths = strokes.map((s) =>
@@ -47,7 +49,7 @@ export function draw(strokes: readonly (readonly Point[])[], hand: Hand = {}, ra
     const strokeMs = (drawMs * lengths[i]) / total;
     const phase = rand() * Math.PI * 2;
     const pts = resamplePath(s, n).map((p, k) => {
-      const w = wobble * Math.sin(phase + (k / n) * Math.PI * 2);
+      const w = wobble * Math.sin(phase + (k / n) * Math.PI * 2 * waves);
       const x = p.x * scale + w + (rand() - 0.5) * 2 * jitter;
       const y = p.y * scale - w + (rand() - 0.5) * 2 * jitter;
       return {

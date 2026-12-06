@@ -47,7 +47,7 @@
 {:else}
   <main>
     <!-- The emblem: Ignis in its lit rune ring (D-017, D-018), drawn here so the title screen
-         loads no rune data. The glyph's points are Ignis's from src/data/runes.json, scaled. -->
+         loads no rune data. The glyph is Ignis from src/data/runes.json, scaled 1.4 about the centre and drawn with smoothPath (P2.S4). -->
     <div class="hearth" aria-hidden="true">
       <svg viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="100" cy="100" r="86" class="halo" />
@@ -61,7 +61,7 @@
         />
         <path
           class="glyph"
-          d="M156 94L155 104L152 115L146 124L140 133L131 140L121 145L111 148L100 150L89 148L79 145L69 140L60 133L54 124L48 115L45 104L44 94M100 150L100 50"
+          d="M156.0 93.6C155.8 95.4 155.6 100.9 154.9 104.5C154.2 108.0 153.1 111.5 151.7 114.8C150.3 118.2 148.5 121.4 146.5 124.5C144.5 127.6 142.2 130.6 139.6 133.2C137.1 135.8 134.1 138.0 131.1 140.0C128.0 142.0 124.6 143.8 121.3 145.2C117.9 146.6 114.5 147.7 110.9 148.4C107.4 149.2 103.6 149.6 100.0 149.6C96.4 149.6 92.6 149.2 89.1 148.4C85.5 147.7 82.1 146.6 78.7 145.2C75.4 143.8 72.0 142.0 68.9 140.0C65.9 138.0 62.9 135.8 60.4 133.2C57.8 130.6 55.5 127.6 53.5 124.5C51.5 121.4 49.7 118.2 48.3 114.8C46.9 111.5 45.8 108.0 45.1 104.5C44.4 100.9 44.2 95.4 44.0 93.6M100.0 149.6L100.0 50.4"
           stroke-width="5"
         />
       </svg>

@@ -112,6 +112,29 @@ describe('grading runes stroke by stroke', () => {
     expect(r.grade).toBe(100 - r.faults[0].cost);
   });
 
+  it('names the stroke that shakes, and lets a smooth one pass (P2.S4)', () => {
+    // The flame drawn with a tremor: many small waves along it. The bowl stays smooth.
+    const shaky = draw(ignis.strokes, { durationMs: mid(ignis), wobble: 5, waves: 6 }, rng(3));
+    const bowlOnly = {
+      strokes: [draw([ignis.strokes[0]], { durationMs: 900 }).strokes[0], shaky.strokes[1]],
+    };
+    const r = reader.read(bowlOnly).cast;
+    expect((r?.faults ?? []).map((f) => [f.code, f.segment])).toContainEqual(['stroke-wobble', 1]);
+    expect((r?.faults ?? []).some((f) => f.code === 'stroke-wobble' && f.segment === 0)).toBe(false);
+    // One smooth bend along a stroke is a shape matter, never a wobble.
+    const bent = reader.read(
+      draw(ignis.strokes, { durationMs: mid(ignis), wobble: 5, waves: 1 }, rng(3)),
+    ).cast;
+    expect((bent?.faults ?? []).some((f) => f.code === 'stroke-wobble')).toBe(false);
+  });
+
+  it('forgives a rune drawn a little wider or taller than the pattern (P2.S4)', () => {
+    const wide = ignis.strokes.map((s) =>
+      s.map((p) => ({ x: 50 + (p.x - 50) * 1.1, y: 50 + (p.y - 50) * 0.92 })),
+    );
+    expect(faultsOf(wide).faults).toEqual([]);
+  });
+
   it('names a slant on its own instead of blaming every stroke', () => {
     // Lux: its tilt is measured at the full 15°; curved glyphs measure about 0.3° less after resampling.
     const lux = rune('lux');
