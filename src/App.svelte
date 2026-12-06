@@ -1,10 +1,23 @@
 <script lang="ts">
   // P1.S1 app shell: the title screen. Each menu entry names the slice that brings it (spec first.md).
+  // Screens load on first tap so the title screen stays inside the first-load budget (WEB-06).
+  import type { Component } from 'svelte';
+
   const entries = [
     { label: 'Begin the Prologue', note: 'Three scenes and the Ash Wraith', slice: 'P1.S5' },
-    { label: 'Practice runes', note: 'Trace Ignis, Aqua and Lux', slice: 'P1.S3' },
+    {
+      label: 'Practice runes',
+      note: 'Trace a rune; Maren names one fault',
+      slice: 'P1.S4',
+      open: () => import('./ui/Practice.svelte'),
+    },
     { label: 'Mage sheet', note: 'Precision, XP and mastery', slice: 'P1.S6' },
   ];
+
+  let Screen: Component<{ onback: () => void }> | null = $state(null);
+  async function go(open: () => Promise<{ default: Component<{ onback: () => void }> }>) {
+    Screen = (await open()).default;
+  }
 
   let online = $state(navigator.onLine);
   $effect(() => {
@@ -19,61 +32,80 @@
   });
 </script>
 
-<main>
-  <div class="hearth" aria-hidden="true">
-    <svg viewBox="0 0 200 200">
-      <defs>
-        <radialGradient id="g" cx="50%" cy="58%" r="50%">
-          <stop offset="0" stop-color="#ffd08a" />
-          <stop offset="0.35" stop-color="#f0832a" />
-          <stop offset="0.75" stop-color="#7a2a10" stop-opacity="0.5" />
-          <stop offset="1" stop-color="#14100d" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="100" cy="112" r="92" fill="url(#g)" />
-      <circle
-        cx="100"
-        cy="100"
-        r="62"
-        fill="none"
-        stroke="#efe3cc"
-        stroke-opacity="0.25"
-        stroke-width="1.5"
-      />
-      <circle cx="100" cy="100" r="74" fill="none" stroke="#efe3cc" stroke-opacity="0.12" stroke-width="1" />
-      <path
-        d="M100 58 C118 84 128 98 124 116 C121 132 110 142 100 142 C90 142 79 132 76 116 C72 98 82 84 100 58 Z"
-        fill="#ffe2b0"
-        opacity="0.9"
-      />
-      <path
-        d="M100 94 C108 106 110 114 108 122 C106 130 94 130 92 122 C90 114 92 106 100 94 Z"
-        fill="#fff6e4"
-      />
-    </svg>
-  </div>
+{#if Screen}
+  <Screen onback={() => (Screen = null)} />
+{:else}
+  <main>
+    <div class="hearth" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="58%" r="50%">
+            <stop offset="0" stop-color="#ffd08a" />
+            <stop offset="0.35" stop-color="#f0832a" />
+            <stop offset="0.75" stop-color="#7a2a10" stop-opacity="0.5" />
+            <stop offset="1" stop-color="#14100d" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="112" r="92" fill="url(#g)" />
+        <circle
+          cx="100"
+          cy="100"
+          r="62"
+          fill="none"
+          stroke="#efe3cc"
+          stroke-opacity="0.25"
+          stroke-width="1.5"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="74"
+          fill="none"
+          stroke="#efe3cc"
+          stroke-opacity="0.12"
+          stroke-width="1"
+        />
+        <path
+          d="M100 58 C118 84 128 98 124 116 C121 132 110 142 100 142 C90 142 79 132 76 116 C72 98 82 84 100 58 Z"
+          fill="#ffe2b0"
+          opacity="0.9"
+        />
+        <path
+          d="M100 94 C108 106 110 114 108 122 C106 130 94 130 92 122 C90 114 92 106 100 94 Z"
+          fill="#fff6e4"
+        />
+      </svg>
+    </div>
 
-  <header>
-    <p class="kicker">Book I</p>
-    <h1>Ember Archive</h1>
-    <p class="lede">Every spell is really cast. Trace it well and the fire answers.</p>
-  </header>
+    <header>
+      <p class="kicker">Book I</p>
+      <h1>Ember Archive</h1>
+      <p class="lede">Every spell is really cast. Trace it well and the fire answers.</p>
+    </header>
 
-  <nav aria-label="Main menu">
-    {#each entries as e (e.slice)}
-      <button type="button" disabled aria-describedby="soon-{e.slice}">
-        <span class="label">{e.label}</span>
-        <span class="note">{e.note}</span>
-        <span class="soon" id="soon-{e.slice}">Coming in {e.slice}</span>
-      </button>
-    {/each}
-  </nav>
+    <nav aria-label="Main menu">
+      {#each entries as e (e.slice)}
+        {#if e.open}
+          <button type="button" onclick={() => go(e.open)}>
+            <span class="label">{e.label}</span>
+            <span class="note">{e.note}</span>
+          </button>
+        {:else}
+          <button type="button" disabled aria-describedby="soon-{e.slice}">
+            <span class="label">{e.label}</span>
+            <span class="note">{e.note}</span>
+            <span class="soon" id="soon-{e.slice}">Coming in {e.slice}</span>
+          </button>
+        {/if}
+      {/each}
+    </nav>
 
-  <footer>
-    <span class="dot" class:off={!online}></span>
-    {online ? 'Online' : 'Offline'} · plays without a connection once installed
-  </footer>
-</main>
+    <footer>
+      <span class="dot" class:off={!online}></span>
+      {online ? 'Online' : 'Offline'} · plays without a connection once installed
+    </footer>
+  </main>
+{/if}
 
 <style>
   main {

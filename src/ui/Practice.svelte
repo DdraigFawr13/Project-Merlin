@@ -1,0 +1,336 @@
+<script lang="ts">
+  // Practice runes (P1.S4): trace one rune, see its grade, Maren's one correction and the replay.
+  // All rules run in practise(); this screen only captures touches and shows the result (GAME-02).
+  import { defaultRuneSet } from '../engine/runes/index.ts';
+  import type { RuneTemplate, TracePoint } from '../engine/runes/index.ts';
+  import { practise } from '../game/practice.ts';
+  import type { PracticeResult } from '../game/practice.ts';
+  import { pathData } from '../mentor/index.ts';
+  import ReplayView from './Replay.svelte';
+
+  let { onback }: { onback: () => void } = $props();
+
+  const runes = defaultRuneSet.runes;
+  let chosen: RuneTemplate = $state.raw(runes[0]);
+  let strokes: TracePoint[][] = $state.raw([]);
+  let live: TracePoint[] | null = null;
+  let result: PracticeResult | null = $state.raw(null);
+  let pad: SVGSVGElement | undefined = $state();
+
+  const bandLabel = { fizzle: 'Fizzles', weak: 'Weak', sound: 'Sound', strong: 'Strong' } as const;
+
+  function at(e: PointerEvent): TracePoint {
+    const r = pad!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp };
+  }
+  function down(e: PointerEvent) {
+    if (result || !pad) return;
+    pad.setPointerCapture(e.pointerId);
+    live = [at(e)];
+    strokes = [...strokes, live];
+  }
+  function move(e: PointerEvent) {
+    if (!live) return;
+    live = [...live, at(e)];
+    strokes = [...strokes.slice(0, -1), live];
+  }
+  function up() {
+    live = null;
+  }
+  function cast() {
+    result = practise({ strokes }, chosen);
+  }
+  function clear() {
+    strokes = [];
+    result = null;
+  }
+  function pick(r: RuneTemplate) {
+    chosen = r;
+    clear();
+  }
+
+  // The chosen rune drawn small, in 0-100 template space: a dot where each stroke starts and its
+  // number halfway along its first segment, so strokes that share a start stay readable.
+  const guide = $derived(
+    chosen.strokes.map((s) => {
+      const [a, b = a] = s;
+      return { d: pathData(s), start: a, label: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    }),
+  );
+</script>
+
+<main>
+  <header>
+    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
+    <h1>Practice runes</h1>
+  </header>
+
+  <div class="runes" role="radiogroup" aria-label="Rune to practise">
+    {#each runes as r (r.word)}
+      <button
+        type="button"
+        role="radio"
+        aria-checked={chosen.word === r.word}
+        class:on={chosen.word === r.word}
+        onclick={() => pick(r)}
+      >
+        {r.name}
+      </button>
+    {/each}
+  </div>
+
+  <section class="brief">
+    <svg viewBox="-8 -8 116 116" aria-hidden="true">
+      {#each guide as g, i (i)}
+        <path d={g.d} />
+        <circle cx={g.start.x} cy={g.start.y} r="6" />
+        <text x={g.label.x} y={g.label.y}>{i + 1}</text>
+      {/each}
+    </svg>
+    <p>{chosen.hint}</p>
+  </section>
+
+  {#if result?.replay}
+    <ReplayView replay={result.replay} />
+  {:else}
+    <svg
+      class="pad"
+      bind:this={pad}
+      onpointerdown={down}
+      onpointermove={move}
+      onpointerup={up}
+      onpointercancel={up}
+      role="img"
+      aria-label="Trace the rune here"
+    >
+      {#each strokes as s, i (i)}
+        <path d={pathData(s)} />
+      {/each}
+      {#if strokes.length === 0}<text x="50%" y="50%">Trace {chosen.name} here</text>{/if}
+    </svg>
+  {/if}
+
+  {#if result}
+    <section class="verdict" aria-live="polite">
+      {#if result.template && result.grade !== null && result.band}
+        <p class="grade">
+          <span class="name">{result.template.name}</span>
+          <span class="num">{result.grade}</span>
+          <span class="band {result.band}">{bandLabel[result.band]}</span>
+        </p>
+      {/if}
+      <p class="line"><span class="who">Maren:</span> {result.line.text}</p>
+      {#if result.faults.length > 0}
+        <details>
+          <summary>All faults ({result.faults.length})</summary>
+          <ul>
+            {#each result.faults as f, i (i)}
+              <li>
+                <code>{f.code}</code>{#if f.segment !== undefined}, stroke {f.segment + 1}{/if}
+                <span class="cost">−{f.cost}</span>
+              </li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
+    </section>
+  {/if}
+
+  <div class="actions">
+    {#if result}
+      <button type="button" class="primary" onclick={clear}>Trace again</button>
+    {:else}
+      <button type="button" onclick={clear} disabled={strokes.length === 0}>Clear</button>
+      <button type="button" class="primary" onclick={cast} disabled={strokes.length === 0}>Cast</button>
+    {/if}
+  </div>
+</main>
+
+<style>
+  main {
+    min-height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font: 600 26px/1.1 var(--serif);
+  }
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid var(--ash);
+    background: var(--soot);
+    color: var(--parchment);
+    font: inherit;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  .back {
+    padding: 0 10px;
+    border-color: transparent;
+    background: none;
+    color: var(--ember);
+  }
+  .runes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .runes button {
+    flex: 1 0 auto;
+    padding: 0 12px;
+  }
+  .runes button.on {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+  .brief {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .brief svg {
+    width: 80px;
+    height: 80px;
+  }
+  .brief path {
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .brief circle {
+    fill: var(--ember);
+  }
+  .brief text {
+    fill: var(--parchment);
+    stroke: var(--night);
+    stroke-width: 6;
+    paint-order: stroke;
+    font: 700 22px var(--sans);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .brief p {
+    margin: 0;
+    color: var(--dim);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .pad {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--soot);
+    border: 1px solid var(--ash);
+    border-radius: 12px;
+    touch-action: none;
+    user-select: none;
+  }
+  .pad path {
+    fill: none;
+    stroke: var(--parchment);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pad text {
+    fill: var(--dim);
+    font: 16px var(--sans);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .verdict p {
+    margin: 0 0 8px;
+  }
+  .grade {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .grade .name {
+    font: 600 22px var(--serif);
+  }
+  .grade .num {
+    font: 600 22px var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .band {
+    font-size: 14px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--ash);
+  }
+  .band.strong {
+    color: #9fd38f;
+    border-color: #4f6b34;
+  }
+  .band.sound {
+    color: var(--parchment);
+  }
+  .band.weak {
+    color: #e0b65a;
+    border-color: #8a6416;
+  }
+  .band.fizzle {
+    color: var(--ember);
+    border-color: var(--ember-deep);
+  }
+  .line {
+    font: 18px/1.45 var(--serif);
+  }
+  .who {
+    color: var(--ember);
+  }
+  details {
+    color: var(--dim);
+    font-size: 15px;
+  }
+  summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .cost {
+    float: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .actions button {
+    flex: 1;
+    min-height: 52px;
+  }
+  .primary {
+    background: var(--ember-deep);
+    border-color: var(--ember);
+    font-weight: 600;
+  }
+</style>
