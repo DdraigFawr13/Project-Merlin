@@ -1,6 +1,6 @@
 # Project Merlin (Ember Archive): first spec
 
-- **Status:** Draft (2026-12-06), for Morgan's Approve or Change
+- **Status:** Approved (2026-12-06, Morgan on inbox round `spec-approval-first-1`; no defaults vetoed, D-008)
 
 One page. Prototype mode has no spec after this one: later asks are split into slices in the ledger. Source: the vertical slice in `docs/CONCEPT.md` ("Scope and roadmap").
 

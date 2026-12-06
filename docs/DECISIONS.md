@@ -45,3 +45,9 @@ D-001 to D-005 are the "Decisions made" in Morgan's pitch of 2026-12-05 (`docs/C
 - **Status:** Assumed (2026-12-06)
 - **Decision:** `.ai-master.json` layers are `core`, `stacks/node-web` and `project-types/game`.
 - **Why:** The pitch names a TypeScript PWA (node-web) and an RPG with a deterministic rules engine and an AI narrator (GAME-01 to GAME-07). Supabase and Expo are not used: the narrator proxy is "a small serverless function" with no host chosen yet.
+
+## D-008 First spec approved with four defaults
+
+- **Status:** Accepted (2026-12-06, Morgan: "Approve" on inbox round `spec-approval-first-1`, no default vetoed, nothing under "What did I miss?")
+- **Decision:** `docs/specs/first.md` is approved. Its defaults stand: (1) scenes are text-forward with spell effects only until art direction is decided; (2) Claude draws the rune templates from the pitch's rune names, then Morgan traces runes to compare; (3) the Lux-at-dusk ritual uses the phone's location only to work out sunset time, kept on the phone; (4) Claude researches the UI framework at quick depth before the build and asks the cost first.
+- **Why:** Prototype mode (D-006): the one spec is approved, so P1 is built ask by ask in one session, each step a PR that merges when checks pass (GIT-07).
