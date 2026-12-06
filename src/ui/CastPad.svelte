@@ -9,6 +9,7 @@
   import type { SpellOutcome, Teaches, TracedRune } from '../game/prologue.ts';
   import { pathData } from '../mentor/index.ts';
   import { runeGuide } from './guide.svelte.ts';
+  import RingMarks from './RingMarks.svelte';
   import RuneGuide from './RuneGuide.svelte';
 
   let {
@@ -118,11 +119,19 @@
   </p>
 
   <div class="pad-wrap">
-    {#if runeGuide.on && shown}
-      <div class="under">
-        <RuneGuide strokes={shown.strokes} play={replayGuide} faint label="{shown.name} to trace over" />
-      </div>
-    {/if}
+    <!-- The ring is drawn for the player; only the glyph inside is traced (D-017). -->
+    <div class="under">
+      <svg viewBox="-14 -14 128 128" aria-hidden="true"><RingMarks /></svg>
+      {#if runeGuide.on && shown}
+        <RuneGuide
+          strokes={shown.strokes}
+          play={replayGuide}
+          faint
+          ring={false}
+          label="{shown.name} to trace over"
+        />
+      {/if}
+    </div>
     <svg
       class="pad"
       bind:this={pad}
@@ -257,8 +266,14 @@
   }
   .under {
     position: absolute;
-    inset: 12%;
+    inset: 4%;
     pointer-events: none;
+  }
+  .under > :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
   .pad {
     position: relative;

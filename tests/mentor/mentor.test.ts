@@ -128,6 +128,19 @@ describe('replay geometry', () => {
     expect(h).toBeGreaterThan(0);
   });
 
+  it('puts the rune ring around the ideal, inside the box (D-017)', () => {
+    // draw() maps template x, y to 200 + 2x, 300 + 2y, so the template's circle (centre 50, 50,
+    // radius 50) lands at (300, 400) with radius 100.
+    const r = buildReplay(trace(ignis.strokes), ignis, null);
+    expect(r.ring.cx).toBeCloseTo(300, 0);
+    expect(r.ring.cy).toBeCloseTo(400, 0);
+    expect(r.ring.r).toBeCloseTo(100, 0);
+    const [x, y, w, h] = r.box;
+    expect(x).toBeLessThan(r.ring.cx - r.ring.r);
+    expect(y + h).toBeGreaterThan(r.ring.cy + r.ring.r);
+    expect(x + w).toBeGreaterThan(r.ring.cx + r.ring.r);
+  });
+
   it('plays the trace back by time, from the first touch to the last lift', () => {
     const t = trace(ignis.strokes, 1200);
     const r = buildReplay(t, ignis, null);

@@ -7,7 +7,9 @@
   import type { PracticeResult } from '../game/practice.ts';
   import { pathData } from '../mentor/index.ts';
   import ReplayView from './Replay.svelte';
+  import RingMarks from './RingMarks.svelte';
   import RuneGuide from './RuneGuide.svelte';
+  import SpellSeal from './SpellSeal.svelte';
   import { sheet } from './sheet.svelte.ts';
 
   let { onback }: { onback: () => void } = $props();
@@ -104,6 +106,10 @@
       role="img"
       aria-label="Trace the rune here"
     >
+      <!-- The ring is drawn for the player; only the glyph inside is traced (D-017). -->
+      <svg x="4%" y="4%" width="92%" height="92%" viewBox="-14 -14 128 128" aria-hidden="true">
+        <RingMarks />
+      </svg>
       {#each strokes as s, i (i)}
         <path d={pathData(s)} />
       {/each}
@@ -114,6 +120,11 @@
   {#if result}
     <section class="verdict" aria-live="polite">
       {#if result.template && result.grade !== null && result.band}
+        <SpellSeal
+          words={[result.template.word]}
+          band={result.band}
+          label="{result.template.name} in its ring, {bandLabel[result.band]}"
+        />
         <p class="grade">
           <span class="name">{result.template.name}</span>
           <span class="num">{result.grade}</span>

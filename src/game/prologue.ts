@@ -177,6 +177,8 @@ export interface SpellOutcome {
   replay: Replay;
   /** Each rune's own tracing grade, before any partly-known cost: what Precision averages. */
   runeGrades: number[];
+  /** The runes' words in drawn order, for the combined spell circle (D-017). */
+  words: string[];
 }
 
 /**
@@ -218,6 +220,7 @@ export function castSpell(
     runeIndex,
     replay: buildReplay(rune.trace, rune.template, named),
     runeGrades: runes.map((r) => r.reading.cast!.grade),
+    words: runes.map((r) => r.template.word),
   };
 }
 

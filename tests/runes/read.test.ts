@@ -102,13 +102,10 @@ describe('grading runes stroke by stroke', () => {
     ]);
   });
 
-  it('names the stroke that curls inward instead of running straight to the base', () => {
-    const curled = [
-      { x: 50, y: 5 },
-      { x: 75, y: 45 },
-      { x: 62, y: 75 },
-      { x: 66, y: 95 },
-    ];
+  it('names the stroke that bends instead of rising straight from the bowl', () => {
+    // Ignis (D-017): stroke 1 the bowl, stroke 2 the flame from the bowl's bottom straight up.
+    const [bottom, tip] = ignis.strokes[1];
+    const curled = [bottom, { x: 64, y: 62 }, { x: 62, y: 38 }, tip];
     const r = faultsOf([ignis.strokes[0], curled]);
     expect(r.faults).toHaveLength(1);
     expect(r.faults[0]).toMatchObject({ code: 'stroke-shape', segment: 1 });
@@ -116,7 +113,9 @@ describe('grading runes stroke by stroke', () => {
   });
 
   it('names a slant on its own instead of blaming every stroke', () => {
-    const r = reader.read(draw(ignis.strokes, { durationMs: mid(ignis), slant: 15 })).cast;
+    // Lux: its tilt is measured at the full 15°; curved glyphs measure about 0.3° less after resampling.
+    const lux = rune('lux');
+    const r = reader.read(draw(lux.strokes, { durationMs: mid(lux), slant: 15 })).cast;
     const { slantTolerance, slantPerDegree } = set.grading;
     expect(r?.faults).toEqual([{ code: 'slant', cost: Math.round((15 - slantTolerance) * slantPerDegree) }]);
   });

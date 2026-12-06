@@ -26,6 +26,12 @@ function strokesInFrame(strokes: readonly (readonly Point[])[], k: number): Poin
   return strokes.map((s) => normalise(resamplePath(s, k), frame));
 }
 
+function median(v: number[]): number {
+  const s = [...v].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
 /** Beyond this many degrees a tilt is not a slant but a different shape; shape grading takes it. */
 const SLANT_LIMIT = 30;
 
@@ -117,6 +123,21 @@ export function gradeStrokes(
         const [c, sn] = [Math.cos(theta), Math.sin(theta)];
         shapes = drawn.map((s) => s.map((p) => ({ x: p.x * c - p.y * sn, y: p.x * sn + p.y * c })));
       }
+    }
+
+    // Re-centre on the median point offset: the whole-rune frame moves when one stroke is misdrawn,
+    // and without this a well-drawn neighbour would be charged for that stroke's error (D-017).
+    {
+      const dx: number[] = [];
+      const dy: number[] = [];
+      shapes.forEach((s, i) =>
+        s.forEach((p, k) => {
+          dx.push(p.x - target[i][k].x);
+          dy.push(p.y - target[i][k].y);
+        }),
+      );
+      const [mx, my] = [median(dx), median(dy)];
+      shapes = shapes.map((s) => s.map((p) => ({ x: p.x - mx, y: p.y - my })));
     }
 
     best.forEach((j, i) => {
