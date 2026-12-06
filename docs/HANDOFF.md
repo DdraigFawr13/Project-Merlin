@@ -4,7 +4,7 @@ Updated: 2026-12-06 (ledger and form inbox added). A fresh session must be able 
 
 ## Phase
 
-P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Bootstrap merged (PR 1). The one-page spec `docs/specs/first.md` (touch-only vertical slice) is Approved (D-008). Next: P1.S1, after quick UI-framework research. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
+P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Bootstrap merged (PR 1). The one-page spec `docs/specs/first.md` (touch-only vertical slice) is Approved (D-008). Building P1.S1 (app shell and offline install) on draft PR 4; the stack (D-009) waits on Morgan's framework card. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
 
 ## Plan map
 
@@ -17,14 +17,15 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
+- 2026-12-06 P1.S1 built on PR 4: Svelte title screen, PWA manifest and icons, offline service worker, `npm run check`, offline smoke test; quick research note on the UI framework.
 - 2026-12-06 First spec approved, no default vetoed (D-008); round closed.
 - 2026-12-06 Ledger page and form inbox published, HANDOFF Pages list ([PR 2](https://github.com/DdraigFawr13/Project-Merlin/pull/2), merged); first spec sent as round `spec-approval-first-1`. Morgan applied the project instructions and left Project-Merlin as the project's only repo, so repo hooks run in its sessions (master D-090).
 - 2026-12-06 P0.S1 bootstrap merged ([PR 1](https://github.com/DdraigFawr13/Project-Merlin/pull/1)); `main` is the default branch, auto-delete of head branches is on (Morgan).
 
 ## Next
 
-1. P1.S1: quick research on the UI framework (cost asked, D-008), note in `docs/research/`, record the pick in DECISIONS.
-2. Then set up `package.json`, `.nvmrc`, `npm run check` and the app shell; add them to CI and AGENTS.md.
+1. When Morgan answers the framework card: set D-009 Accepted (or rebuild the shell on the chosen option), mark PR 4 ready and merge when CI is green.
+2. P1.S2 casting engine and potency formula as a standalone tested module (GAME-01, GAME-02).
 
 ## Pages
 
