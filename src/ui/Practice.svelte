@@ -7,6 +7,7 @@
   import type { PracticeResult } from '../game/practice.ts';
   import { pathData } from '../mentor/index.ts';
   import ReplayView from './Replay.svelte';
+  import { sheet } from './sheet.svelte.ts';
 
   let { onback }: { onback: () => void } = $props();
 
@@ -39,6 +40,7 @@
   }
   function cast() {
     result = practise({ strokes }, chosen);
+    if (result.grade !== null && result.band) sheet.practised(result.grade, result.band);
   }
   function clear() {
     strokes = [];

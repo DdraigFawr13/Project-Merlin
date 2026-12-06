@@ -1,0 +1,54 @@
+{
+  "rulesVersion": 1,
+  "note": "Mage sheet and dusk ritual (P1.S6). Every number here is a proposed default to tune (D-014).",
+  "precisionWindow": 20,
+  "xp": {
+    "byBand": {
+      "fizzle": 1,
+      "weak": 2,
+      "sound": 4,
+      "strong": 6
+    },
+    "quests": {
+      "prologue:cold-hearth": 10,
+      "prologue:water-and-ash": 10,
+      "prologue:ash-wraith": 50
+    },
+    "levelStep": 50
+  },
+  "mastery": [
+    {
+      "name": "Novice",
+      "strong": 0,
+      "bonus": 0
+    },
+    {
+      "name": "Adept",
+      "strong": 3,
+      "bonus": 0.05
+    },
+    {
+      "name": "Expert",
+      "strong": 10,
+      "bonus": 0.1
+    },
+    {
+      "name": "Mastered",
+      "strong": 25,
+      "bonus": 0.15
+    }
+  ],
+  "dusk": {
+    "element": "lux",
+    "windowMinutes": 15,
+    "xp": 25,
+    "text": {
+      "kept": "Dusk kept. The light holds as the day goes down. +{xp} XP.",
+      "already": "You kept today's dusk already. The next one comes tomorrow at sunset.",
+      "no-dusk": "Tell the sheet where your dusk comes from first: your place, or a time you choose.",
+      "outside": "The light answered, but it is not dusk yet. Today's window is {opens} to {closes}.",
+      "not-lux": "Dusk asks for Lux. Begin the spell with the Lux rune.",
+      "fizzled": "The spell did not hold. Try again before the window closes."
+    }
+  }
+}

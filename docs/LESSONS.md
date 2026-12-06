@@ -4,4 +4,4 @@ One line per mistake. Read the entries for an area before working in it. When a 
 
 Format: `- <area> · <mistake> · <root cause> · <rule> · ×<n> (<YYYY-MM-DD>)`
 
-No entries yet.
+- browser tests · used Playwright `isVisible({ timeout })` to wait for text after a reload, so the check ran before the screen rendered and failed · `isVisible` never waits; its timeout is ignored · wait with `locator.waitFor()` (or `expect(...).toBeVisible()`) before asserting · ×1 (2026-12-06)

@@ -16,7 +16,12 @@
       slice: 'P1.S4',
       open: () => import('./ui/Practice.svelte'),
     },
-    { label: 'Mage sheet', note: 'Precision, XP and mastery', slice: 'P1.S6' },
+    {
+      label: 'Mage sheet',
+      note: 'Precision, XP, mastery and Lux at dusk',
+      slice: 'P1.S6',
+      open: () => import('./ui/MageSheet.svelte'),
+    },
   ];
 
   let Screen: Component<{ onback: () => void }> | null = $state(null);

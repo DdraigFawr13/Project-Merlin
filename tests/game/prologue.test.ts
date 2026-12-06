@@ -167,3 +167,15 @@ describe('the Ash Wraith fight', () => {
     expect(play()).toEqual(play());
   });
 });
+
+describe('mastery bonus in a spell (P1.S6)', () => {
+  it('raises only potency, and hands back each rune tracing grade', () => {
+    const runes = [traced('aqua'), traced('sphaera')];
+    const plain = castSpell(runes, fightCtx);
+    const bonus = castSpell(runes, fightCtx, (s) => (s.element === 'aqua' ? 0.1 : 0));
+    expect(bonus.result.grade).toBe(plain.result.grade);
+    expect(bonus.result.mana).toBe(plain.result.mana);
+    expect(bonus.result.potency).toBeCloseTo(plain.result.potency * 1.1);
+    expect(plain.runeGrades).toEqual(runes.map((r) => r.reading.cast!.grade));
+  });
+});

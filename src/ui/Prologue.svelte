@@ -13,6 +13,9 @@
   import type { FightState, SpellOutcome } from '../game/prologue.ts';
   import CastPad from './CastPad.svelte';
   import ReplayView from './Replay.svelte';
+  import { masteryBonus } from '../game/progress.ts';
+  import type { Spell } from '../engine/casting/index.ts';
+  import { sheet } from './sheet.svelte.ts';
 
   let { onback }: { onback: () => void } = $props();
 
@@ -36,19 +39,27 @@
   function onSceneCast(o: SpellOutcome) {
     if (scene.step.kind !== 'cast') return;
     outcome = o;
+    sheet.cast(o.result, o.runeGrades);
     passed = sceneCastSucceeds(scene.step, o.result);
+    if (passed) sheet.quest(`prologue:${scene.id}`);
     after = passed ? scene.step.success : [scene.step.retry];
   }
   function otherWay() {
     if (scene.step.kind !== 'cast') return;
     outcome = null;
     passed = true;
+    sheet.quest(`prologue:${scene.id}`);
     after = scene.step.other.text;
   }
   function onFightCast(o: SpellOutcome) {
     outcome = o;
+    const before = fight.turn;
     fight = fightTurn(fight, { kind: 'cast', result: o.result });
+    // A spell refused for want of mana was never cast, so it does not count on the sheet.
+    if (fight.turn !== before) sheet.cast(o.result, o.runeGrades);
+    if (fight.outcome === 'won') sheet.quest(`prologue:${scene.id}`);
   }
+  const bonusFor = (spell: Spell) => masteryBonus(sheet.progress, spell);
   function breathe() {
     outcome = null;
     fight = fightTurn(fight, { kind: 'breath' });
@@ -115,7 +126,7 @@
       <button type="button" class="primary wide" onclick={again}>Try again</button>
     {:else}
       <p class="prompt">{scene.step.prompt}</p>
-      <CastPad {ctx} {knows} oncast={onSceneCast} />
+      <CastPad {ctx} {knows} {bonusFor} oncast={onSceneCast} />
       <button type="button" class="quiet wide" onclick={otherWay}>{scene.step.other.label}</button>
     {/if}
   {:else}
@@ -147,7 +158,7 @@
       <button type="button" class="primary wide" onclick={retryFight}>Face the Wraith again</button>
     {:else}
       <p class="tell"><strong>{move.name}:</strong> {move.tell}</p>
-      <CastPad {ctx} {knows} oncast={onFightCast} />
+      <CastPad {ctx} {knows} {bonusFor} oncast={onFightCast} />
       <button type="button" class="quiet wide" onclick={breathe}>{prologue.fightText.breathLabel}</button>
     {/if}
   {/if}

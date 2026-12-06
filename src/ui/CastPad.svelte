@@ -2,15 +2,25 @@
   // Cast a spell rune by rune (P1.S5): trace a rune, tap Next rune, trace the next, tap Cast.
   // Each rune is read when it is added, so an unreadable one is retraced at once. Rules run in
   // src/game/prologue.ts; this screen only captures touches and hands them over (GAME-02).
-  import type { CastContext } from '../engine/casting/index.ts';
+  import type { CastContext, Spell } from '../engine/casting/index.ts';
   import { defaultRuneSet } from '../engine/runes/index.ts';
   import type { TracePoint } from '../engine/runes/index.ts';
   import { castSpell, readRune } from '../game/prologue.ts';
   import type { SpellOutcome, Teaches, TracedRune } from '../game/prologue.ts';
   import { pathData } from '../mentor/index.ts';
 
-  let { ctx, knows, oncast }: { ctx: CastContext; knows: Teaches; oncast: (o: SpellOutcome) => void } =
-    $props();
+  let {
+    ctx,
+    knows,
+    oncast,
+    bonusFor,
+  }: {
+    ctx: CastContext;
+    knows: Teaches;
+    oncast: (o: SpellOutcome) => void;
+    /** The spell's mastery bonus (P1.S6). */
+    bonusFor?: (spell: Spell) => number;
+  } = $props();
 
   let runes: TracedRune[] = $state.raw([]);
   let strokes: TracePoint[][] = $state.raw([]);
@@ -63,7 +73,7 @@
   }
   function cast() {
     if (!addRune() || runes.length === 0) return;
-    const outcome = castSpell(runes, ctx);
+    const outcome = castSpell(runes, ctx, bonusFor);
     runes = [];
     oncast(outcome);
   }
