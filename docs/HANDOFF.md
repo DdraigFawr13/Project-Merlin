@@ -4,7 +4,7 @@ Updated: 2026-12-06 (P1.S3 rune recogniser). A fresh session must be able to con
 
 ## Phase
 
-P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Bootstrap merged (PR 1). The one-page spec `docs/specs/first.md` (touch-only vertical slice) is Approved (D-008). P1.S1 app shell merged ([PR 4](https://github.com/DdraigFawr13/Project-Merlin/pull/4)); stack Svelte 5 + Vite accepted (D-009). P1.S2 casting engine merged (D-010). P1.S3 rune recogniser and grader built (D-011). Next: P1.S4. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
+P0 Setup: the repo is bootstrapped on AI-Master-Instructions v9.2.0, mode Prototype (D-006). Bootstrap merged (PR 1). The one-page spec `docs/specs/first.md` (touch-only vertical slice) is Approved (D-008). P1.S1 app shell merged ([PR 4](https://github.com/DdraigFawr13/Project-Merlin/pull/4)); stack Svelte 5 + Vite accepted (D-009). P1.S2 casting engine merged (D-010). P1.S3 rune recogniser and grader merged ([PR 6](https://github.com/DdraigFawr13/Project-Merlin/pull/6), D-011). Next: P1.S4. Charter: `docs/CONCEPT.md` (Morgan's pitch, 2026-12-05).
 
 ## Plan map
 
@@ -17,7 +17,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
-- 2026-12-06 P1.S3 rune recogniser and grader: `src/engine/runes` (`createReader`, `readCast`, `defaultReader`), own $Q implementation (licence row in DATA-SOURCES), per-stroke grader (count, order, direction, shape, slant, duration), placeholder shapes for all 6 slice words in `src/data/runes.json`. Numbers and shapes Proposed in D-011. Unreadable runes return `cast: null` with the index; the game asks for a retrace.
+- 2026-12-06 P1.S3 rune recogniser and grader merged ([PR 6](https://github.com/DdraigFawr13/Project-Merlin/pull/6)): `src/engine/runes` (`createReader`, `readCast`, `defaultReader`), own $Q implementation (licence row in DATA-SOURCES), per-stroke grader (count, order, direction, shape, slant, duration), placeholder shapes for all 6 slice words in `src/data/runes.json`. Numbers and shapes Proposed in D-011. Unreadable runes return `cast: null` with the index; the game asks for a retrace.
 - 2026-12-06 P1.S2 casting engine merged ([PR 5](https://github.com/DdraigFawr13/Project-Merlin/pull/5)): `src/engine/casting` (`resolveCast`, pure, standalone, preview and commit), slice words in `src/data/words.json`, 50 Vitest tests incl. determinism and an import guard. Tuning numbers Proposed in D-010.
 - 2026-12-06 P1.S1 merged (PR 4): Svelte title screen, PWA manifest and icons, offline service worker, `npm run check`, offline smoke test; quick research note on the UI framework.
 - 2026-12-06 First spec approved, no default vetoed (D-008); round closed.
