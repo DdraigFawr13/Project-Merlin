@@ -1,15 +1,13 @@
 # Template from AI-Master-Instructions, adapted with the efficient-github-actions skill.
-# No app code yet: the job runs only the drift check. When package.json lands, add
-# actions/setup-node (node-version-file: .nvmrc, cache: npm), `npm ci` and `npm run check`.
 name: CI
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ["**/*.md", "docs/**"]
+    paths-ignore: ['**/*.md', 'docs/**']
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**"]
+    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
@@ -29,4 +27,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: node .claude/master/sync.mjs --check
+      - run: npm run check

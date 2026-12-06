@@ -9,16 +9,18 @@ Shared rules come from AI-Master-Instructions and load through CLAUDE.md (`.clau
 1. `docs/HANDOFF.md`: current state and next step.
 2. `docs/DECISIONS.md`: settled rules. At session start read only the headings (`grep '^## D-'`); open an entry when the task touches it.
 3. `docs/LESSONS.md`: entries for the area you are about to work in.
-4. `docs/specs/first.md`: the vertical slice. `docs/CONCEPT.md` is the pitch (the charter); open only the section the task needs.
+4. `docs/specs/first.md`: the vertical slice. Stack: Svelte 5 + Vite + vite-plugin-pwa, single-page app, no server (`docs/research/2026-12-06-ui-framework.md`). `docs/CONCEPT.md` is the pitch (the charter); open only the section the task needs.
 
 ## Local checks (run before pushing)
 
 - Every push: `node .claude/master/sync.mjs --check`.
-- Once `package.json` exists: `npm run check` too (lint, typecheck, unit tests). State its time budget here when it is first measured.
+- Every push: `npm run check` (Prettier, svelte-check, Vitest, build, first-load budget). Budget 30 s; measured 4.3 s on a cloud container (2026-12-06).
+- UI changes: `npm run build && npm run test:browser` (offline smoke at 390 px; uses the container's Chromium, WEB-05). Budget 30 s; measured 1.2 s.
+- After changing `public/icons/icon.svg`: `node scripts/make-icons.mjs`.
 
 ## What CI runs
 
-- **CI** (`ci.yml`): one Linux job on PR updates (not drafts) and `main` pushes: the drift check. Changes only to `**/*.md` or `docs/**` skip it.
+- **CI** (`ci.yml`): one Linux job on PR updates (not drafts) and `main` pushes: `npm ci`, the drift check and `npm run check`. Changes only to `**/*.md` or `docs/**` skip it.
 - **Delete merged PR branches** (`prune-merged-branches.yml`): on PR close.
 - No deploys yet. A first deploy waits for the `security-check` skill and Morgan's approval (SAFE-01).
 

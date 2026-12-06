@@ -1,11 +1,7 @@
 {
   "version": "v9.2.0",
   "profile": "prototype",
-  "layers": [
-    "core",
-    "stacks/node-web",
-    "project-types/game"
-  ],
+  "layers": ["core", "stacks/node-web", "project-types/game"],
   "exclude": [],
   "overrides": [
     {

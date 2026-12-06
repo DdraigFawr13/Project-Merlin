@@ -51,3 +51,9 @@ D-001 to D-005 are the "Decisions made" in Morgan's pitch of 2026-12-05 (`docs/C
 - **Status:** Accepted (2026-12-06, Morgan: "Approve" on inbox round `spec-approval-first-1`, no default vetoed, nothing under "What did I miss?")
 - **Decision:** `docs/specs/first.md` is approved. Its defaults stand: (1) scenes are text-forward with spell effects only until art direction is decided; (2) Claude draws the rune templates from the pitch's rune names, then Morgan traces runes to compare; (3) the Lux-at-dusk ritual uses the phone's location only to work out sunset time, kept on the phone; (4) Claude researches the UI framework at quick depth before the build and asks the cost first.
 - **Why:** Prototype mode (D-006): the one spec is approved, so P1 is built ask by ask in one session, each step a PR that merges when checks pass (GIT-07).
+
+## D-009 UI stack: Svelte 5, Vite, vite-plugin-pwa
+
+- **Status:** Accepted (2026-12-06, Morgan picked "Svelte 5 + Vite (recommended)" on the framework card; covers the new runtime dependencies, SAFE-01)
+- **Decision:** A single-page app built with Svelte 5 (5.60.2), Vite (8.4.1) and vite-plugin-pwa (2.0.0), all MIT, versions pinned exactly. Rune tracing and replays draw on a plain canvas outside the framework. TypeScript 6.0.3, not 7, because svelte-check 4.7.9 supports TypeScript 5 and 6 only. First-load budget 25 KB gzip (first build 17.3 KB).
+- **Why:** Quick research `docs/research/2026-12-06-ui-framework.md`: small compiled UI with simple state for scenes and the mage sheet; Solid 2.0.0 is a weeks-old major; React is heavy for phones.
