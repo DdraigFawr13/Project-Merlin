@@ -109,13 +109,15 @@ const practiceWidth = await page.evaluate(() => document.documentElement.scrollW
 
 // P1.S5: the Prologue offline. Light the hearth with Ignis Sphaera, take the non-magical way in
 // scene 2, then hit the Ash Wraith with Aqua Sphaera. Runes are drawn from their templates.
-async function traceRune(word) {
+// P3.S2 (D-020): the heart (the first rune) is traced small in the middle, the vessel full size
+// around it.
+async function traceRune(word, size = 1) {
   const padEl = page.getByRole('img', { name: 'Trace a rune here' });
   await padEl.scrollIntoViewIfNeeded(); // mouse coordinates are viewport coordinates
   const box = await padEl.boundingBox();
   const pt = ([x, y]) => [
-    box.x + box.width * (0.15 + (0.7 * x) / 100),
-    box.y + box.height * (0.15 + (0.7 * y) / 100),
+    box.x + box.width * (0.5 + (0.7 * size * (x - 50)) / 100),
+    box.y + box.height * (0.5 + (0.7 * size * (y - 50)) / 100),
   ];
   for (const stroke of templates.find((r) => r.word === word).strokes) {
     await page.mouse.move(...pt(stroke[0]));
@@ -128,8 +130,8 @@ async function traceRune(word) {
 }
 async function castRunes(...words) {
   for (const [i, w] of words.entries()) {
-    await traceRune(w);
-    if (i < words.length - 1) await page.getByRole('button', { name: 'Next rune' }).click({ timeout: 5000 });
+    await traceRune(w, i === 0 ? 0.4 : 1);
+    if (i < words.length - 1) await page.getByRole('button', { name: 'Next part' }).click({ timeout: 5000 });
   }
   await page.getByRole('button', { name: 'Cast', exact: true }).click();
 }

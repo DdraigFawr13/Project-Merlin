@@ -105,10 +105,13 @@ describe('mastery', () => {
     expect(names).toEqual([
       'Ignis Sphaera',
       'Ignis Unda',
+      'Ignis Murus',
       'Aqua Sphaera',
       'Aqua Unda',
+      'Aqua Murus',
       'Lux Sphaera',
       'Lux Unda',
+      'Lux Murus',
     ]);
   });
 });

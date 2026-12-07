@@ -5,7 +5,8 @@ import prologueData from '../data/prologue.json';
 import { defaultLexicon, resolveCast } from '../engine/casting/index.ts';
 import type { CastContext, CastResult, Spell } from '../engine/casting/index.ts';
 import { defaultReader } from '../engine/runes/index.ts';
-import type { RuneReader, RuneReading, RuneTemplate, RuneTrace } from '../engine/runes/index.ts';
+import { settleMark, vesselFrame } from '../engine/runes/index.ts';
+import type { Point, RuneReader, RuneReading, RuneTemplate, RuneTrace } from '../engine/runes/index.ts';
 import { buildReplay, defaultMentor, say } from '../mentor/index.ts';
 import type { MentorLine, Replay } from '../mentor/index.ts';
 
@@ -179,6 +180,45 @@ export interface SpellOutcome {
   runeGrades: number[];
   /** The runes' words in drawn order, for the combined spell circle (D-017). */
   words: string[];
+  /** The player's own ink laid into the vessel's frame, for the spell circle (D-020); null with no vessel. */
+  ink: SpellInk[] | null;
+}
+
+/** One part of a heart-and-vessel spell, in the vessel template's 0-100 units. */
+export interface SpellInk {
+  role: 'heart' | 'vessel' | 'mark';
+  strokes: Point[][];
+}
+
+/** The part a rune plays in a heart-and-vessel spell (D-020): an element is a heart, a form its vessel, the rest marks. */
+export function roleOf(word: string): SpellInk['role'] {
+  const slot = defaultLexicon.words.get(word)?.slot;
+  return slot === 'element' ? 'heart' : slot === 'form' ? 'vessel' : 'mark';
+}
+
+/** A rune's slot in the grammar, for where its mark settles on the ring. */
+export const slotOf = (word: string) => defaultLexicon.words.get(word)?.slot ?? 'power';
+
+const inked = (r: TracedRune) => r.trace.strokes.filter((s) => s.length > 0);
+
+/**
+ * The spell drawn from the player's own ink (D-020): the first vessel sets the frame, hearts and
+ * vessels keep the place they were drawn in, and each mark shrinks into its notch on the ring.
+ */
+export function spellInk(runes: readonly TracedRune[]): SpellInk[] | null {
+  const vessel = runes.find((r) => roleOf(r.template.word) === 'vessel');
+  if (!vessel) return null;
+  const frame = vesselFrame(inked(vessel), vessel.template);
+  return runes.map((r) => {
+    const role = roleOf(r.template.word);
+    if (role !== 'mark') return { role, strokes: inked(r).map((s) => s.map(frame.toBox)) };
+    const m = settleMark(inked(r), slotOf(r.template.word));
+    const at = (p: Point) => ({
+      x: m.to.x + (p.x - m.from.x) * m.scale,
+      y: m.to.y + (p.y - m.from.y) * m.scale,
+    });
+    return { role, strokes: inked(r).map((s) => s.map(at)) };
+  });
 }
 
 /**
@@ -227,6 +267,7 @@ export function castSpell(
     ),
     runeGrades: runes.map((r) => r.reading.cast!.grade),
     words: runes.map((r) => r.template.word),
+    ink: spellInk(runes),
   };
 }
 

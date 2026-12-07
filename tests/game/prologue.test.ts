@@ -180,3 +180,58 @@ describe('mastery bonus in a spell (P1.S6)', () => {
     expect(plain.runeGrades).toEqual(runes.map((r) => r.reading.cast!.grade));
   });
 });
+
+describe('heart and vessel ink (D-020)', () => {
+  /** A rune drawn at `size` of full size, centred on the pad, like a heart in the middle. */
+  const tracedAt = (word: string, size: number): TracedRune => {
+    const t = rune(word);
+    const small = t.strokes.map((s) =>
+      s.map((p) => ({ x: 50 + (p.x - 50) * size, y: 50 + (p.y - 50) * size })),
+    );
+    const r = readRune(draw(small, { durationMs: mid(t) }));
+    if (!r.rune) throw new Error(`${word} unreadable`);
+    return r.rune;
+  };
+  const centreOf = (strokes: { x: number; y: number }[][]) => {
+    const all = strokes.flat();
+    const xs = all.map((p) => p.x);
+    const ys = all.map((p) => p.y);
+    return {
+      x: (Math.min(...xs) + Math.max(...xs)) / 2,
+      y: (Math.min(...ys) + Math.max(...ys)) / 2,
+      size: Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)),
+    };
+  };
+
+  it('lays the spell into the frame of the player’s own vessel, the mark in its notch', () => {
+    const o = castSpell([tracedAt('aqua', 0.4), traced('sphaera'), traced('magna')], fightCtx);
+    expect(o.ink?.map((p) => p.role)).toEqual(['heart', 'vessel', 'mark']);
+    const [heart, vessel, mark] = o.ink!.map((p) => centreOf(p.strokes));
+    // The vessel is laid onto Sphaera's own box (10 to 90), so the heart drawn in its middle sits at (50, 50).
+    expect(vessel).toMatchObject({
+      x: expect.closeTo(50, 0),
+      y: expect.closeTo(50, 0),
+      size: expect.closeTo(80, 0),
+    });
+    expect(heart.x).toBeCloseTo(50, 0);
+    expect(heart.y).toBeCloseTo(50, 0);
+    expect(heart.size).toBeCloseTo(32, 0); // 40% of Aqua's 80
+    // Magna is a power word: it settles at 12 o'clock, 22 units across.
+    expect(mark).toMatchObject({
+      x: expect.closeTo(50, 0),
+      y: expect.closeTo(10, 0),
+      size: expect.closeTo(22, 0),
+    });
+  });
+
+  it('has no ink circle without a vessel, so the circle falls back to the glyphs', () => {
+    expect(castSpell([traced('aqua')], fightCtx).ink).toBeNull();
+  });
+
+  it('reads the new vessels: an Unda arc open at the bottom and a Murus diamond', () => {
+    expect(traced('unda').template.word).toBe('unda');
+    expect(traced('murus').template.word).toBe('murus');
+    expect(rune('unda').strokes[0].at(0)!.y).toBeGreaterThan(60); // starts low on the left
+    expect(rune('murus').strokes[0]).toHaveLength(5); // a closed diamond, top corner to top corner
+  });
+});
