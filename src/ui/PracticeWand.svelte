@@ -4,6 +4,7 @@
   // swing is read and graded on the phone (src/game/wand.ts); this screen only captures motion and
   // shows results (GAME-02). No gyroscope? Drag on the pad instead.
   import { onDestroy } from 'svelte';
+  import GradeCount from './GradeCount.svelte';
   import { band as bandOf } from '../engine/casting/index.ts';
   import { defaultWandSet, pathFromOrientation, tipTracker } from '../engine/wand/index.ts';
   import type { Gesture, PathPoint } from '../engine/wand/index.ts';
@@ -324,7 +325,9 @@
         <p class="grade">
           <span class="name">{last.gesture.motion}</span>
           <span class="word">{title(last.gesture.word)}</span>
-          <span class="num">{last.grade}</span>
+          <span class="num">
+            {#key last}<GradeCount grade={last.grade} band={last.band} />{/key}
+          </span>
           <span class="band {last.band}">{bandLabel[last.band]}</span>
         </p>
       {/if}
@@ -368,7 +371,9 @@
       <p class="grade">
         <span class="name">{spell.result.spell?.name ?? 'No spell'}</span>
         {#if !spell.result.fizzled || spell.result.fizzleReason === 'grade'}
-          <span class="num">{spell.result.grade}</span>
+          <span class="num">
+            {#key spell}<GradeCount grade={spell.result.grade} band={spell.result.band} />{/key}
+          </span>
         {/if}
         {#if spellBand}<span class="band {spellBand}">{bandLabel[spellBand]}</span>{/if}
       </p>

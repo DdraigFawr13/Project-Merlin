@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import GradeCount from './GradeCount.svelte';
   // The Prologue (P1.S5): three text-forward scenes, then the Ash Wraith. Every outcome comes
   // from src/game/prologue.ts; this screen shows scenes, results and Maren's line (GAME-02).
   import {
@@ -99,7 +100,9 @@
     />
     <p class="grade">
       <span class="name">{o.result.spell?.name ?? 'No spell'}</span>
-      <span class="num">{o.result.grade}</span>
+      <span class="num">
+        {#key o}<GradeCount grade={o.result.grade} band={o.result.band} />{/key}
+      </span>
       <span class="band {o.result.band}">{bandLabel[o.result.band]}</span>
     </p>
     <p class="line"><span class="who">Maren:</span> {o.line.text}</p>

@@ -38,7 +38,7 @@
   );
 </script>
 
-<svg class="seal {state}" viewBox="-18 -18 136 136" role="img" aria-label={label}>
+<svg class="seal motion {state}" viewBox="-18 -18 136 136" role="img" aria-label={label}>
   <RingMarks {state} />
   {#if ink}
     {#each ink as part, i (i)}
@@ -61,6 +61,12 @@
     width: 112px;
     height: 112px;
     animation: rise 0.6s ease-out both;
+  }
+  /* P5.S3 cast moment (D-023): a lit circle blooms with light as it rises, then settles. */
+  .seal.lit {
+    animation:
+      rise 0.6s ease-out both,
+      bloom 1.4s ease-out both;
   }
   .glyph {
     fill: none;
@@ -102,8 +108,20 @@
       transform: none;
     }
   }
+  @keyframes bloom {
+    0% {
+      filter: drop-shadow(0 0 0 transparent);
+    }
+    35% {
+      filter: drop-shadow(0 0 16px var(--accent));
+    }
+    100% {
+      filter: drop-shadow(0 0 5px var(--glow));
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .seal {
+    .seal,
+    .seal.lit {
       animation: none;
     }
   }

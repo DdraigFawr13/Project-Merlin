@@ -2,6 +2,7 @@
   // Practice runes (P1.S4): trace one rune, see its grade, Maren's one correction and the replay.
   // All rules run in practise(); this screen only captures touches and shows the result (GAME-02).
   import { defaultRuneSet } from '../engine/runes/index.ts';
+  import GradeCount from './GradeCount.svelte';
   import type { RuneTemplate, TracePoint } from '../engine/runes/index.ts';
   import { practise } from '../game/practice.ts';
   import type { PracticeResult } from '../game/practice.ts';
@@ -121,7 +122,9 @@
         />
         <p class="grade">
           <span class="name">{result.template.name}</span>
-          <span class="num">{result.grade}</span>
+          <span class="num">
+            {#key result}<GradeCount grade={result.grade} band={result.band} />{/key}
+          </span>
           <span class="band {result.band}">{bandLabel[result.band]}</span>
         </p>
       {/if}
