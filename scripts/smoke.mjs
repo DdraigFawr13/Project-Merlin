@@ -305,6 +305,17 @@ const fightLine = await page
   .catch(() => '');
 const prologueWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 
+// P4.S1: Practice voice opens offline, says the voice stays on the phone, lists every word to
+// teach, and keeps Speak shut until an element and a form are taught. The microphone itself is
+// tested with a fake device outside this smoke test (PR notes); here no mic is asked for.
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /Practice voice/ }).click();
+await page.getByRole('heading', { name: 'Practice voice' }).waitFor({ timeout: 5000 });
+const voicePrivacy = await page.getByText('Your voice stays on this phone').isVisible();
+const voiceWords = await page.getByRole('button', { name: /^Teach / }).count();
+const speakShut = await page.getByRole('button', { name: 'Speak' }).isDisabled();
+const voiceWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+
 // P1.S6: the mage sheet offline. The practice rune and the four Prologue runes give a Precision;
 // set dusk to the browser's own time, keep the ritual with Lux Sphaera, then reload and check the
 // save kept it.
@@ -364,6 +375,10 @@ if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
 if (prologueWidth > 390) fail(`prologue: horizontal scroll at 390 px (scrollWidth ${prologueWidth})`);
+if (!voicePrivacy) fail('voice: the voice-stays-on-the-phone line is missing');
+if (voiceWords !== 7) fail(`voice: expected 7 words to teach, found ${voiceWords}`);
+if (!speakShut) fail('voice: Speak is open before any word is taught');
+if (voiceWidth > 390) fail(`voice: horizontal scroll at 390 px (scrollWidth ${voiceWidth})`);
 if (!/^\d+$/.test(precisionShown ?? '')) fail(`sheet: expected a Precision number, got "${precisionShown}"`);
 if (!duskKept) fail('sheet: a Lux Sphaera cast at the set dusk time did not keep the ritual');
 if (sheetWidth > 390) fail(`sheet: horizontal scroll at 390 px (scrollWidth ${sheetWidth})`);
@@ -371,6 +386,6 @@ if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload')
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and gyroscope swings and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and gyroscope swings and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);

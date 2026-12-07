@@ -17,6 +17,12 @@
       open: () => import('./ui/Practice.svelte'),
     },
     {
+      label: 'Practice voice',
+      note: 'Speak a spell; Maren hears every word',
+      slice: 'P4.S1',
+      open: () => import('./ui/PracticeVoice.svelte'),
+    },
+    {
       label: 'Practice wand',
       note: 'Swing the phone; a sample of wand casting',
       slice: 'P4.S2',

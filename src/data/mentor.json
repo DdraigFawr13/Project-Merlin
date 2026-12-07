@@ -1,5 +1,5 @@
 {
-  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5); spell-order, heart-off-centre and vessel-open are heart-and-vessel faults (P3.S3, D-020, wording proposed). Wording accepted by Morgan with a little more warmth (form round questions-slice-text-1, D-012); the diagnosis comes from the grader, never from these lines (GAME-03). names: the short label for each fault code in the points list (D-020, proposed).",
+  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5); spell-order, heart-off-centre and vessel-open are heart-and-vessel faults (P3.S3, D-020, wording proposed). Wording accepted by Morgan with a little more warmth (form round questions-slice-text-1, D-012); the diagnosis comes from the grader, never from these lines (GAME-03). names: the short label for each fault code in the points list (D-020, proposed). voice-* lines are for spoken casting (P4.S1, D-021, wording proposed): {word} the word's name, {say} how to say it, {syllable} the syllable that drifted, {ordinal} which word, {spell} the spell's name; spoken casts reuse grammar, unknown-word and spell-order.",
   "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"],
   "lines": {
     "clean": "Clean. Your {rune} is true; nothing to correct. Well done.",
@@ -20,7 +20,16 @@
     "partly-known": "You only half know {rune}. Until it is yours it costs you {cost} points of grade. Keep at it.",
     "spell-order": "Your {rune} came before its turn. The heart first, then the vessel around it, then any marks. The spell held, but it cost you {cost} points.",
     "heart-off-centre": "Your heart sat off-centre and crowded its vessel. Set the heart in the middle so the vessel holds it evenly.",
-    "vessel-open": "Your {rune} vessel was left open. Close the ring where you began, or the spell leaks."
+    "vessel-open": "Your {rune} vessel was left open. Close the ring where you began, or the spell leaks.",
+    "voice-clean": "Clean. {spell} rang true, every word as you taught it. Well done.",
+    "voice-silent": "I heard nothing. Hold the phone near, speak the words aloud, and let them finish.",
+    "voice-unclear": "I couldn't make out your {ordinal} word. Say each word as you taught it, whole and clear.",
+    "voice-no-prints": "Teach me your voice first: say each word twice so I know how you speak it.",
+    "voice-clarity": "{word}: the \"{syllable}\" drifted from how you taught it. Say it as {say}, and let each part land.",
+    "voice-rushed": "You rushed {word}. Give every part its room: {say}.",
+    "voice-dragged": "You drew {word} out too long. Say it whole and even: {say}.",
+    "voice-hesitation": "You paused before {word}. Speak the spell in one breath, word after word.",
+    "voice-cut-off": "You stopped before {word} had finished. Let the last word end before the spell does."
   },
   "names": {
     "stroke-count": "Wrong number of strokes",
@@ -34,6 +43,11 @@
     "partly-known": "Half-learnt word",
     "spell-order": "Part out of turn",
     "heart-off-centre": "Heart off-centre",
-    "vessel-open": "Vessel left open"
+    "vessel-open": "Vessel left open",
+    "voice-clarity": "Word unclear",
+    "voice-rushed": "Word rushed",
+    "voice-dragged": "Word dragged",
+    "voice-hesitation": "Pause before the word",
+    "voice-cut-off": "Last word cut off"
   }
 }

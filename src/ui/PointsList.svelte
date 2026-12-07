@@ -9,12 +9,18 @@
     runes,
     faults,
     children,
+    unit = 'rune',
+    part = (f: Fault) => `stroke ${(f.segment ?? 0) + 1}`,
   }: {
     /** Each rune in cast order with its own tracing grade. */
     runes: readonly { name: string; grade: number }[];
     faults: readonly Fault[];
     /** Extra lines inside the list, such as mana and potency. */
     children?: Snippet;
+    /** What a cast is made of, for the note: rune, or word for a spoken cast (P4.S1). */
+    unit?: string;
+    /** How a fault's segment is named: a stroke for runes, a syllable for words. */
+    part?: (f: Fault) => string;
   } = $props();
 
   const lost = $derived(faults.reduce((s, f) => s + f.cost, 0));
@@ -28,7 +34,7 @@
       <ul>
         {#each faults.filter((f) => f.wordIndex === i) as f, k (k)}
           <li>
-            {faultName(f.code, defaultMentor)}{#if f.segment !== undefined}, stroke {f.segment + 1}{/if}
+            {faultName(f.code, defaultMentor)}{#if f.segment !== undefined}, {part(f)}{/if}
             <span class="cost">−{f.cost}</span>
           </li>
         {:else}
@@ -39,8 +45,8 @@
   {/each}
   {#if runes.length > 1}
     <p class="small">
-      A spell's grade is half the average of its runes and half its weakest rune. Strong needs every rune at
-      90 or more.
+      A spell's grade is half the average of its {unit}s and half its weakest {unit}. Strong needs every {unit}
+      at 90 or more.
     </p>
   {/if}
   {@render children?.()}
