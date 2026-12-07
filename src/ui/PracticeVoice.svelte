@@ -15,8 +15,6 @@
   import { listen } from './voice/mic.ts';
   import type { Mic } from './voice/mic.ts';
 
-  let { onback }: { onback: () => void } = $props();
-
   const set = defaultVoiceSet;
   const bandLabel = { fizzle: 'Fizzles', weak: 'Weak', sound: 'Sound', strong: 'Strong' } as const;
   const name = (id: string) => defaultLexicon.words.get(id)?.name ?? id;
@@ -212,12 +210,7 @@
   };
 </script>
 
-<main>
-  <header>
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
-    <h1>Practice voice</h1>
-  </header>
-
+<section class="practice" aria-label="Practice voice">
   <p class="privacy">
     Your voice stays on this phone. Nothing is recorded or sent; only the sound pattern of each word you teach
     is kept here.
@@ -363,27 +356,13 @@
       {forgetArmed ? 'Tap again to forget your voice' : 'Forget my voice'}
     </button>
   {/if}
-</main>
+</section>
 
 <style>
-  main {
-    min-height: 100dvh;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  .practice {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  h1 {
-    margin: 0;
-    font: 600 26px/1.1 var(--serif);
   }
   h2 {
     margin: 0 0 4px;
@@ -407,12 +386,6 @@
   }
   button:disabled {
     opacity: 0.5;
-  }
-  .back {
-    padding: 0 10px;
-    border-color: transparent;
-    background: none;
-    color: var(--accent);
   }
   .privacy,
   .tip {

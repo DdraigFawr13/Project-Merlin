@@ -15,8 +15,6 @@
   import { createWandSensor } from './wand-sensor.ts';
   import type { WandMode } from './wand-sensor.ts';
 
-  let { onback }: { onback: () => void } = $props();
-
   const gestures = defaultWandSet.gestures;
   const title = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
   const bandLabel = { fizzle: 'Fizzles', weak: 'Weak', sound: 'Sound', strong: 'Strong' } as const;
@@ -211,12 +209,7 @@
   const spellBand = $derived(spell ? spell.result.band : null);
 </script>
 
-<main>
-  <header>
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
-    <h1>Practice wand</h1>
-  </header>
-
+<section class="practice" aria-label="Practice wand">
   <div class="moves" role="radiogroup" aria-label="Motion to watch">
     {#each gestures as g (g.word)}
       <button
@@ -408,27 +401,13 @@
       </button>
     {/if}
   </div>
-</main>
+</section>
 
 <style>
-  main {
-    min-height: 100dvh;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  .practice {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  h1 {
-    margin: 0;
-    font: 600 26px/1.1 var(--serif);
   }
   button {
     min-height: 44px;
@@ -445,12 +424,6 @@
   }
   button:disabled {
     opacity: 0.5;
-  }
-  .back {
-    padding: 0 10px;
-    border-color: transparent;
-    background: none;
-    color: var(--accent);
   }
   .moves {
     display: grid;

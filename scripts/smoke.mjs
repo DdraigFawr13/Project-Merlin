@@ -50,7 +50,8 @@ const width = await page.evaluate(() => document.documentElement.scrollWidth);
 
 // P1.S4: practice screen offline. Trace Ignis with its strokes swapped, cast, and expect Maren's
 // line and the replay. Mouse drags fire the same pointer events as a finger.
-await page.getByRole('button', { name: /Practice runes/ }).click();
+// P5.S2: Practice lives in the Training yard, runes first.
+await page.getByRole('button', { name: /Training yard/ }).click();
 const pad = page.getByRole('img', { name: 'Trace the rune here' });
 await pad.waitFor({ timeout: 5000 });
 // P2.S5: every rune's guide draws itself when picked, not only the first one shown. Finish the
@@ -111,8 +112,9 @@ const practiceWidth = await page.evaluate(() => document.documentElement.scrollW
 // graded, then Ignis (Rise) and Sphaera (Orbit) cast as one spell through the casting engine.
 // Then the motion path: fake DeviceOrientation events swing an Orbit while Hold to swing is held.
 await page.getByRole('button', { name: /Back to the title/ }).click();
-await page.getByRole('button', { name: /Practice wand/ }).click();
-await page.getByRole('heading', { name: 'Practice wand' }).waitFor({ timeout: 5000 });
+await page.getByRole('button', { name: /Training yard/ }).click();
+await page.getByRole('tab', { name: 'Wand' }).click();
+await page.getByRole('region', { name: 'Practice wand' }).waitFor({ timeout: 5000 });
 await page.getByRole('button', { name: 'Drag instead' }).click();
 async function dragMotion(points) {
   const padEl = page.getByRole('img', { name: 'Drag a motion here' });
@@ -162,7 +164,9 @@ if (process.env.SMOKE_SHOTS) {
   await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/wand-spell.png`, fullPage: true });
 }
 await page.getByRole('button', { name: /Back to the title/ }).click();
-await page.getByRole('button', { name: /Practice wand/ }).click();
+await page.getByRole('button', { name: /Training yard/ }).click();
+await page.getByRole('tab', { name: 'Wand' }).click();
+await page.getByRole('region', { name: 'Practice wand' }).waitFor({ timeout: 5000 });
 // A phone held still as a wand's handle (screen up, top edge level, facing north-east): orientation
 // arrives, so Ready wand finds it. Then an Orbit, clockwise from the top, its 30 cm wand's tip
 // circling 6 cm in radius: each sample turns the phone by the smallest rotation that brings the
@@ -327,8 +331,9 @@ const prologueWidth = await page.evaluate(() => document.documentElement.scrollW
 // teach, and keeps Speak shut until an element and a form are taught. The microphone itself is
 // tested with a fake device outside this smoke test (PR notes); here no mic is asked for.
 await page.getByRole('button', { name: /Back to the title/ }).click();
-await page.getByRole('button', { name: /Practice voice/ }).click();
-await page.getByRole('heading', { name: 'Practice voice' }).waitFor({ timeout: 5000 });
+await page.getByRole('button', { name: /Training yard/ }).click();
+await page.getByRole('tab', { name: 'Voice' }).click();
+await page.getByRole('region', { name: 'Practice voice' }).waitFor({ timeout: 5000 });
 const voicePrivacy = await page.getByText('Your voice stays on this phone').isVisible();
 const voiceWords = await page.getByRole('button', { name: /^Teach / }).count();
 const speakShut = await page.getByRole('button', { name: 'Speak' }).isDisabled();
@@ -369,6 +374,26 @@ const keptAfterReload = await page
   .then(() => true)
   .catch(() => false);
 const precisionAfterReload = await page.locator('p.big').textContent();
+// P5.S2: back on the title, Continue opens the Prologue at its first unfinished scene (the two
+// scenes passed above are saved), and a setting turned off in Settings stays off after a reload.
+await page.getByRole('button', { name: /Back to the title/ }).click();
+const continueAt = await page
+  .getByRole('button', { name: /Continue the Prologue/ })
+  .textContent({ timeout: 5000 })
+  .catch(() => '');
+await page.getByRole('button', { name: /Continue the Prologue/ }).click();
+const resumedWraith = await page
+  .getByRole('heading', { name: 'Ash Wraith', exact: true })
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false);
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: 'Settings' }).click();
+await page.getByRole('switch', { name: 'Sound' }).uncheck();
+await page.reload();
+await page.getByRole('button', { name: 'Settings' }).click();
+const soundKeptOff = !(await page.getByRole('switch', { name: 'Sound' }).isChecked());
+const settingsWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 await browser.close();
 stop();
 if (errors.length) fail(`page errors: ${errors.join('; ')}`);
@@ -404,7 +429,12 @@ if (sheetWidth > 390) fail(`sheet: horizontal scroll at 390 px (scrollWidth ${sh
 if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload');
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
+if (!/Scene 3 of 3/.test(continueAt ?? ''))
+  fail(`title: Continue should name scene 3 of 3, got "${continueAt}"`);
+if (!resumedWraith) fail('title: Continue did not open the Prologue at the Ash Wraith');
+if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
+if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);

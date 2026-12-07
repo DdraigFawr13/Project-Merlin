@@ -1,44 +1,76 @@
 <script lang="ts">
-  // P1.S1 app shell: the title screen. Each menu entry names the slice that brings it (spec first.md).
-  // Screens load on first tap so the title screen stays inside the first-load budget (WEB-06).
+  // The title screen as a hub (P5.S2, D-023): Continue the Prologue, the Training yard, the mage
+  // sheet and settings. Screens load on first tap so the title screen stays inside the first-load
+  // budget (WEB-06); it reads only the scene ids and the save's finished quests to label Continue.
   import type { Component } from 'svelte';
+  import { SAVE_KEY } from './game/save-key.ts';
+  import { resumePoint } from './game/resume.ts';
+  import './ui/settings.svelte.ts';
 
-  const entries = [
+  type Props = { onback: () => void; start?: number };
+  type Loader = () => Promise<{ default: Component<Props> }>;
+
+  /** The Prologue's scenes, loaded just after the title shows (its text is not first-load weight). */
+  let scenes: { id: string; title: string }[] = $state.raw([]);
+  import('./data/prologue.json').then((m) => {
+    scenes = m.default.scenes.map((s) => ({ id: s.id, title: s.title }));
+  });
+  /** The save's finished quests, read straight from the phone; anything unreadable counts as none. */
+  function finishedQuests(): string[] {
+    try {
+      const quests = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null')?.progress?.quests;
+      return Array.isArray(quests) ? quests.filter((q) => typeof q === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  let Screen: Component<Props> | null = $state(null);
+  let start = $state(0);
+  /** Bumped on return to the title, so Continue reads the save again. */
+  let visits = $state(0);
+  const resume = $derived.by(() => {
+    void visits;
+    return resumePoint(
+      scenes.map((s) => s.id),
+      finishedQuests(),
+    );
+  });
+  const resumeLabel = $derived(
+    scenes.length === 0
+      ? { label: 'The Prologue', note: 'Three scenes and the Ash Wraith' }
+      : resume.kind === 'begin'
+        ? { label: 'Begin the Prologue', note: 'Three scenes and the Ash Wraith' }
+        : resume.kind === 'continue'
+          ? {
+              label: 'Continue the Prologue',
+              note: `Scene ${resume.index + 1} of ${scenes.length}: ${scenes[resume.index].title}`,
+            }
+          : { label: 'Play the Prologue again', note: 'From the cold hearth to the Ash Wraith' },
+  );
+
+  const entries: { id: string; label: string; note: string; open: Loader }[] = [
     {
-      label: 'Begin the Prologue',
-      note: 'Three scenes and the Ash Wraith',
-      slice: 'P1.S5',
-      open: () => import('./ui/Prologue.svelte'),
+      id: 'yard',
+      label: 'Training yard',
+      note: 'Runes, voice and wand; Maren names one fault',
+      open: () => import('./ui/TrainingYard.svelte'),
     },
     {
-      label: 'Practice runes',
-      note: 'Trace a rune; Maren names one fault',
-      slice: 'P1.S4',
-      open: () => import('./ui/Practice.svelte'),
-    },
-    {
-      label: 'Practice voice',
-      note: 'Speak a spell; Maren hears every word',
-      slice: 'P4.S1',
-      open: () => import('./ui/PracticeVoice.svelte'),
-    },
-    {
-      label: 'Practice wand',
-      note: 'Swing the phone as a wand; Maren reads the motion',
-      slice: 'P4.S2',
-      open: () => import('./ui/PracticeWand.svelte'),
-    },
-    {
+      id: 'sheet',
       label: 'Mage sheet',
       note: 'Precision, XP, mastery and Lux at dusk',
-      slice: 'P1.S6',
       open: () => import('./ui/MageSheet.svelte'),
     },
   ];
 
-  let Screen: Component<{ onback: () => void }> | null = $state(null);
-  async function go(open: () => Promise<{ default: Component<{ onback: () => void }> }>) {
+  async function go(open: Loader, from = 0) {
+    start = from;
     Screen = (await open()).default;
+  }
+  function back() {
+    Screen = null;
+    visits += 1;
   }
 
   let online = $state(navigator.onLine);
@@ -55,9 +87,30 @@
 </script>
 
 {#if Screen}
-  <Screen onback={() => (Screen = null)} />
+  <Screen onback={back} {start} />
 {:else}
-  <main>
+  <main class="title">
+    <button
+      type="button"
+      class="gear"
+      aria-label="Settings"
+      onclick={() => go(() => import('./ui/Settings.svelte'))}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"
+        />
+      </svg>
+    </button>
     <!-- The emblem: Ignis in its lit rune ring (D-017, D-018), drawn here so the title screen
          loads no rune data. The glyph is Ignis from src/data/runes.json, scaled 1.4 about the centre and drawn with smoothPath (P2.S4). -->
     <div class="hearth" aria-hidden="true">
@@ -86,19 +139,19 @@
     </header>
 
     <nav aria-label="Main menu">
-      {#each entries as e (e.slice)}
-        {#if e.open}
-          <button type="button" onclick={() => go(e.open)}>
-            <span class="label">{e.label}</span>
-            <span class="note">{e.note}</span>
-          </button>
-        {:else}
-          <button type="button" disabled aria-describedby="soon-{e.slice}">
-            <span class="label">{e.label}</span>
-            <span class="note">{e.note}</span>
-            <span class="soon" id="soon-{e.slice}">Coming in {e.slice}</span>
-          </button>
-        {/if}
+      <button
+        type="button"
+        class="main-entry"
+        onclick={() => go(() => import('./ui/Prologue.svelte'), resume.index)}
+      >
+        <span class="label">{resumeLabel.label}</span>
+        <span class="note">{resumeLabel.note}</span>
+      </button>
+      {#each entries as e (e.id)}
+        <button type="button" onclick={() => go(e.open)}>
+          <span class="label">{e.label}</span>
+          <span class="note">{e.note}</span>
+        </button>
       {/each}
     </nav>
 
@@ -120,6 +173,25 @@
     flex-direction: column;
     gap: 20px;
     background: radial-gradient(120% 60% at 50% 18%, var(--bg-glow) 0%, transparent 70%);
+    position: relative;
+    animation: screen-in 0.22s ease-out both;
+  }
+  .gear {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    color: var(--muted);
+  }
+  .main-entry {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-deep), var(--surface));
   }
   .hearth {
     width: min(58vw, 230px);
@@ -195,9 +267,6 @@
     color: var(--text);
     font: inherit;
   }
-  button:disabled {
-    opacity: 0.78;
-  }
   button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -208,10 +277,6 @@
   .note {
     color: var(--muted);
     font-size: 15px;
-  }
-  .soon {
-    color: var(--accent);
-    font-size: 13px;
   }
   footer {
     margin-top: auto;

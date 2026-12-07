@@ -3,6 +3,7 @@
   // Every number comes from src/game (progress, dusk); this screen only shows them, reads the
   // phone's place when the player asks, and hands dusk casts to the sheet (GAME-02).
   import { defaultLexicon } from '../engine/casting/index.ts';
+  import ScreenHeader from './ScreenHeader.svelte';
   import { duskWindow, localDay } from '../game/dusk.ts';
   import type { DuskVerdict } from '../game/dusk.ts';
   import { castContext, prologue } from '../game/prologue.ts';
@@ -87,11 +88,8 @@
   const bonusFor = (spell: Parameters<typeof masteryBonus>[1]) => masteryBonus(sheet.progress, spell);
 </script>
 
-<main>
-  <header>
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
-    <h1>Mage sheet</h1>
-  </header>
+<main class="screen">
+  <ScreenHeader {onback} title="Mage sheet" />
 
   {#if sheet.problem}
     <section class="problem" role="alert">
@@ -214,15 +212,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  h1 {
-    margin: 0;
-    font: 600 26px/1.1 var(--serif);
   }
   h2 {
     margin: 0 0 4px;
@@ -360,12 +349,6 @@
   input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-  }
-  .back {
-    padding: 0 10px;
-    border-color: transparent;
-    background: none;
-    color: var(--accent);
   }
   .wide {
     width: 100%;
