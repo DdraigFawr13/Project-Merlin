@@ -413,6 +413,18 @@ if (process.env.SMOKE_SHOTS)
 const bookWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 await page.getByRole('button', { name: 'Back to the tower' }).click();
 // P6.S2: learn Ventus in the Library with three good traces; it then joins the spell book.
+const lessonsOffered = (
+  await page.getByRole('button', { name: /^Learn \w+ with Maren$/ }).allTextContents()
+).map((t) => t.trim());
+if (process.env.SMOKE_SHOTS) {
+  // D-025: Terra and Umbra lessons, for their rune guides.
+  for (const w of ['Terra', 'Umbra']) {
+    await page.getByRole('button', { name: `Learn ${w} with Maren` }).click();
+    await page.waitForTimeout(3500); // let the guide draw itself
+    await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${w.toLowerCase()}-lesson.png` });
+    await page.getByRole('button', { name: 'Back to the tower' }).click();
+  }
+}
 await page.getByRole('button', { name: 'Learn Ventus with Maren' }).click();
 const lessonPad = page.getByRole('img', { name: 'Trace the rune here' });
 if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
@@ -516,6 +528,8 @@ if (!resumedWraith) fail('title: Continue did not open the Prologue at the Ash W
 if (towerDust !== 'Ember dust: 10') fail(`tower: two finished scenes should pay 10 dust, got "${towerDust}"`);
 if (libraryBuilt !== 'Rebuilt') fail(`tower: the Library should start rebuilt, got "${libraryBuilt}"`);
 if (!hearthHallShut) fail('tower: Rebuild the Hearth hall is open with 10 of 30 dust');
+if (lessonsOffered.join(', ') !== 'Learn Ventus with Maren, Learn Terra with Maren, Learn Umbra with Maren')
+  fail(`tower: the Library should offer Ventus, Terra and Umbra lessons, got "${lessonsOffered.join(', ')}"`);
 if (!ventusHidden) fail('training yard: Ventus is offered before its lesson');
 if (!ventusLearned) fail('tower: three traced Ventus runes did not finish the lesson');
 if (bookWordsAfter !== 8)

@@ -115,6 +115,12 @@ describe('mastery', () => {
       'Ventus Sphaera',
       'Ventus Unda',
       'Ventus Murus',
+      'Terra Sphaera',
+      'Terra Unda',
+      'Terra Murus',
+      'Umbra Sphaera',
+      'Umbra Unda',
+      'Umbra Murus',
     ]);
   });
 });

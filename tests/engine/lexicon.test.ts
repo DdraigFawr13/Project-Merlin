@@ -10,6 +10,8 @@ describe('lexicon', () => {
       'magna',
       'murus',
       'sphaera',
+      'terra',
+      'umbra',
       'unda',
       'ventus',
     ]);
