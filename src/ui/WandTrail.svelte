@@ -13,7 +13,6 @@
     play = 0,
     phase = null,
     cost = 0,
-    live = false,
     label,
   }: {
     gesture?: Gesture | null;
@@ -24,8 +23,6 @@
     /** Phase of the motion that lost points: 0 opening, 1 middle, 2 close. */
     phase?: number | null;
     cost?: number;
-    /** The trail is still being swung: no ideal, no end arrow. */
-    live?: boolean;
     label: string;
   } = $props();
 
@@ -60,7 +57,7 @@
       : null,
   );
   const third = $derived(ideal && phase !== null ? ideal.slice(phase * 20, phase * 20 + 21) : null);
-  const mine = $derived(trail && trail.length > 1 ? (live ? fitted(trail) : flip(trail)) : null);
+  const mine = $derived(trail && trail.length > 1 ? flip(trail) : null);
 </script>
 
 <svg class="trail" viewBox="-12 -12 124 124" role="img" aria-label={label}>
@@ -87,15 +84,13 @@
   {/if}
   {#if mine}
     <path class="mine" d={smoothPath(mine)} />
-    {#if !live}
-      {@const a = arrow(mine)}
-      <circle class="mine-start" cx={mine[0].x} cy={mine[0].y} r="3" />
-      {#if a}<path
-          class="mine-head"
-          d="M-4 -4.5 L5 0 L-4 4.5 Z"
-          transform="translate({a.x} {a.y}) rotate({a.angle})"
-        />{/if}
-    {/if}
+    {@const a = arrow(mine)}
+    <circle class="mine-start" cx={mine[0].x} cy={mine[0].y} r="3" />
+    {#if a}<path
+        class="mine-head"
+        d="M-4 -4.5 L5 0 L-4 4.5 Z"
+        transform="translate({a.x} {a.y}) rotate({a.angle})"
+      />{/if}
   {/if}
 </svg>
 

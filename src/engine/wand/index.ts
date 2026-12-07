@@ -5,7 +5,7 @@ import { createWandReader } from './read.ts';
 import { parseWandSet } from './set.ts';
 
 export { createWandReader, dtw, resample } from './read.ts';
-export { pathFromMotion, upFromGravity } from './motion.ts';
+export { beamInWorld, pathFromOrientation } from './motion.ts';
 export { parseWandSet } from './set.ts';
 export type * from './types.ts';
 
