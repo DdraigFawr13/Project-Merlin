@@ -24,7 +24,7 @@ export function practiseSwing(path: readonly PathPoint[], reader = defaultWandRe
   const reading = reader.read(path);
   const gesture = gestureOf(reading.word, reader);
   if (!reading.cast || !gesture) {
-    const tiny = path.length > 1 && reading.spanDeg < reader.set.recognise.minSpanDeg;
+    const tiny = path.length > 1 && reading.spanCm < reader.set.recognise.minSpanCm;
     return {
       reading,
       gesture: null,

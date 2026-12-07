@@ -2,7 +2,7 @@
 // reader it never sees story state, the clock or randomness; times come in with the samples.
 import type { FaultInput, WordCast } from '../casting/types.ts';
 
-/** A point of the wand tip's path as the player sees it: x right, y up, in degrees of swing. */
+/** A point of the wand tip's path as the player sees it: x right, y up, in centimetres. */
 export interface PathPoint {
   x: number;
   y: number;
@@ -39,7 +39,9 @@ export interface Gesture {
 
 export interface WandSet {
   rulesVersion: number;
-  recognise: { points: number; band: number; maxDistance: number; minSpanDeg: number };
+  /** How long the wand is, from the hand to the tip, in cm. */
+  wandLengthCm: number;
+  recognise: { points: number; band: number; maxDistance: number; minSpanCm: number };
   grading: {
     pathFree: number;
     pathPerUnit: number;
@@ -47,8 +49,8 @@ export interface WandSet {
     shakeFree: number;
     shakePerUnit: number;
     shakeMax: number;
-    goodSpanDeg: number;
-    smallPerDeg: number;
+    goodSpanCm: number;
+    smallPerCm: number;
     smallMax: number;
     timePerShare: number;
     timeMax: number;
@@ -64,8 +66,8 @@ export interface WandReading {
   word: string | null;
   /** DTW mean distance to the best gesture. */
   distance: number;
-  /** Swing size, the larger of width and height, in degrees. */
-  spanDeg: number;
+  /** Swing size, the larger of width and height, in centimetres. */
+  spanCm: number;
   /** The word cast for the casting engine, or null when unreadable. */
   cast: WordCast | null;
   /** Each faults' cost, for screens (same as cast.faults). */

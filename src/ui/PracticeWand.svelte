@@ -5,8 +5,8 @@
   // shows results (GAME-02). No gyroscope? Drag on the pad instead.
   import { onDestroy } from 'svelte';
   import { band as bandOf } from '../engine/casting/index.ts';
-  import { defaultWandSet, pathFromOrientation } from '../engine/wand/index.ts';
-  import type { Gesture, OrientationSample, PathPoint } from '../engine/wand/index.ts';
+  import { defaultWandSet, pathFromOrientation, tipTracker } from '../engine/wand/index.ts';
+  import type { Gesture, PathPoint } from '../engine/wand/index.ts';
   import { castSwings, practiseSwing } from '../game/wand.ts';
   import type { SwingResult, WandSpell } from '../game/wand.ts';
   import { wandFaultName, wandMentor } from '../mentor/wand.ts';
@@ -40,39 +40,94 @@
   let parts: SwingResult[] = $state.raw([]);
   let spell = $state.raw<WandSpell | null>(null);
 
-  /** Where the phone aims between swings, from where it aimed after the last one: a live check that
-   * the wand maps the right way round. Re-centres when it leaves the pad. */
-  let anchor: OrientationSample | null = null;
-  let aim: { x: number; y: number } | null = $state.raw(null);
-  const sensor = createWandSensor(() => {
-    if (sensor.recording()) {
-      live = pathFromOrientation(sensor.peek());
-      return;
+  /** The wand's length: the phone is its handle, and the trail is where its tip goes (D-021). */
+  const L = defaultWandSet.wandLengthCm;
+  /** Centimetres of tip travel from the pad's centre to its edge. */
+  const SPAN = 15;
+  /** How much of the way to the newest reading the drawing moves each step: steadies the hand's
+   * tremor and the sensor's noise on screen. Grading reads the swing as it was. */
+  const EASE = 0.45;
+
+  // The sensor fires faster than the screen draws, so the screen catches up once a frame.
+  const sensor = createWandSensor(() => (fresh = true));
+  let fresh = false;
+  let frameId = 0;
+  function frame() {
+    frameId = requestAnimationFrame(frame);
+    if (!fresh) return;
+    fresh = false;
+    if (sensor.recording()) follow();
+    else point();
+  }
+  function startFrames() {
+    cancelAnimationFrame(frameId);
+    frameId = requestAnimationFrame(frame);
+  }
+
+  // While swinging: the tip's trail, from the pad's centre, each new sample eased in.
+  let swingTip: ReturnType<typeof tipTracker> | null = null;
+  let seen = 0;
+  let trail: PathPoint[] = [];
+  /** Where the trail starts on the pad: where the dot was, kept near the middle so the swing fits. */
+  let from = { x: 0, y: 0 };
+  function follow() {
+    const samples = sensor.peek();
+    if (samples.length === 0) return;
+    if (!swingTip) {
+      swingTip = tipTracker(samples[0], L);
+      seen = 0;
+      trail = [];
     }
+    for (; seen < samples.length; seen++) {
+      const p = swingTip(samples[seen]);
+      const q = trail[trail.length - 1];
+      trail.push(
+        q ? { x: q.x + (p.x - q.x) * EASE, y: q.y + (p.y - q.y) * EASE, t: samples[seen].t } : { ...p, t: 0 },
+      );
+    }
+    live = trail.slice();
+  }
+
+  /** Where the tip points between swings: a live check that the wand maps the right way round. At
+   * the pad's edge the dot stays on the edge and the centre follows the wand, rather than jumping. */
+  let aimTip: ReturnType<typeof tipTracker> | null = null;
+  let shift = { x: 0, y: 0 };
+  let aim: { x: number; y: number } | null = $state.raw(null);
+  function point() {
     const now = sensor.now();
     if (!now) return;
-    if (!anchor) anchor = now;
-    const p = pathFromOrientation([anchor, now])[1];
-    if (Math.abs(p.x) > SPAN || Math.abs(p.y) > SPAN) {
-      anchor = now;
-      aim = { x: 0, y: 0 };
-    } else aim = { x: p.x, y: p.y };
-  });
-  /** Degrees from the pad's centre to its edge while swinging. */
-  const SPAN = 45;
+    let p = aimTip?.(now);
+    if (!aimTip || !p || p.away > 0.5) {
+      aimTip = tipTracker(now, L);
+      shift = { x: 0, y: 0 };
+      p = aimTip(now);
+      aim = null;
+    }
+    const edge = (v: number) => Math.max(-SPAN, Math.min(SPAN, v));
+    const x = p.x - shift.x;
+    const y = p.y - shift.y;
+    shift = { x: shift.x + x - edge(x), y: shift.y + y - edge(y) };
+    const to = { x: edge(x), y: edge(y) };
+    aim = aim ? { x: aim.x + (to.x - aim.x) * EASE, y: aim.y + (to.y - aim.y) * EASE } : to;
+  }
   /** A live point in pad units (0-100): a swing starts at the centre; a drag sits under the finger. */
   const onPad = (p: { x: number; y: number }) =>
     mode === 'drag'
-      ? `${((p.x / 90) * 100).toFixed(1)},${((-p.y / 90) * 100).toFixed(1)}`
-      : `${(50 + (p.x / SPAN) * 50).toFixed(1)},${(50 - (p.y / SPAN) * 50).toFixed(1)}`;
-  onDestroy(() => sensor.close());
+      ? `${((p.x / (2 * SPAN)) * 100).toFixed(1)},${((-p.y / (2 * SPAN)) * 100).toFixed(1)}`
+      : `${(50 + ((from.x + p.x) / SPAN) * 50).toFixed(1)},${(50 - ((from.y + p.y) / SPAN) * 50).toFixed(1)}`;
+  onDestroy(() => {
+    cancelAnimationFrame(frameId);
+    sensor.close();
+  });
 
   async function ready() {
     asking = true;
     mode = await sensor.ready();
     asking = false;
+    if (mode === 'motion') startFrames();
   }
   function useDrag() {
+    cancelAnimationFrame(frameId);
     sensor.close();
     mode = 'drag';
   }
@@ -96,21 +151,25 @@
     if (swinging) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     begin();
+    const near = (v: number) => Math.max(-SPAN / 2, Math.min(SPAN / 2, v));
+    from = aim ? { x: near(aim.x), y: near(aim.y) } : { x: 0, y: 0 };
+    swingTip = null;
     sensor.start();
   }
   function holdUp() {
     if (!swinging || mode !== 'motion') return;
-    finish(pathFromOrientation(sensor.stop()));
-    anchor = sensor.now();
+    finish(pathFromOrientation(sensor.stop(), L));
+    swingTip = null;
+    aimTip = null;
   }
 
-  // Drag: the pad is the sky; its width is 90 degrees of swing.
+  // Drag: the pad is the canvas the tip draws on, 30 cm across.
   let pad: SVGSVGElement | undefined = $state();
   function at(e: PointerEvent): PathPoint {
     const r = pad!.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / r.width) * 90,
-      y: (-(e.clientY - r.top) / r.width) * 90,
+      x: ((e.clientX - r.left) / r.width) * 2 * SPAN,
+      y: (-(e.clientY - r.top) / r.width) * 2 * SPAN,
       t: e.timeStamp,
     };
   }
@@ -194,8 +253,9 @@
   {#if mode === null || mode === 'denied'}
     <section class="ready">
       <p>
-        Hold the phone like a wand: screen up, top pointing ahead, and move it from the elbow. Magus feels the
-        motion on the phone; nothing is sent anywhere.
+        Hold the phone as the handle of a wand: screen up, top pointing ahead. Picture the wand running on 30
+        cm from the top edge, and turn your wrist to draw with its tip. Magus feels the motion on the phone;
+        nothing is sent anywhere.
       </p>
       {#if mode === 'denied'}
         <p class="warn">

@@ -1,6 +1,6 @@
 // Built swings for wand tests: a gesture's path swung by a seeded "hand" (size, tilt, jitter,
-// shake, time), turned into the orientation samples a phone would give, held flat like a wand or
-// upright. Tests only; the engine never sees randomness (GAME-01).
+// shake, time), turned into the orientation samples a phone would give, the tip of a wand held level
+// or raised. Tests only; the engine never sees randomness (GAME-01).
 import { resample } from '../../src/engine/wand/index.ts';
 import { canvasOf } from '../../src/engine/wand/motion.ts';
 import type { Gesture, OrientationSample } from '../../src/engine/wand/index.ts';
@@ -29,18 +29,20 @@ const rotZ = (d: number): M3 => {
 };
 
 export interface Hand {
-  /** Swing size in degrees (the larger side). */
-  spanDeg?: number;
+  /** Swing size at the wand's tip in cm (the larger side). */
+  spanCm?: number;
   /** Tilt of the whole gesture in degrees. */
   tilt?: number;
-  /** Per-sample jitter in degrees. */
+  /** Per-sample jitter at the tip in cm. */
   jitter?: number;
-  /** Smooth wobble amplitude in degrees, and its periods per swing. */
+  /** Smooth wobble amplitude at the tip in cm, and its periods per swing. */
   wobble?: number;
   waves?: number;
   durationMs?: number;
-  /** flat: screen up, top ahead (the wand hold); upright: screen to the player. */
-  hold?: 'flat' | 'upright';
+  /** level: screen up, the wand pointing straight ahead; raised: the wand pointing 35 degrees up. */
+  hold?: 'level' | 'raised';
+  /** Wand length in cm. */
+  lengthCm?: number;
 }
 
 export interface Swing {
@@ -48,7 +50,6 @@ export interface Swing {
   samples: OrientationSample[];
 }
 
-/** Z-X'-Y' angles of a rotation matrix R = Rz(alpha) Rx(beta) Ry(gamma), in degrees. */
 /** The smallest rotation taking direction a onto direction b (Rodrigues). */
 function turnTo(a: number[], b: number[]): M3 {
   const n = (v: number[]) => {
@@ -82,13 +83,14 @@ export function eulerOf(r: M3): { alpha: number; beta: number; gamma: number } {
 export function swingPath(points: readonly (readonly [number, number])[], hand: Hand = {}, seed = 1): Swing {
   const r = rng(seed);
   const {
-    spanDeg = 60,
+    spanCm = 15,
     tilt = 0,
     jitter = 0,
     wobble = 0,
     waves = 6,
     durationMs = 1200,
-    hold = 'flat',
+    hold = 'level',
+    lengthCm = 30,
   } = hand;
   const n = Math.max(8, Math.round((durationMs / 1000) * 60));
   // Even speed along the path, eased at both ends like a real swing.
@@ -103,28 +105,23 @@ export function swingPath(points: readonly (readonly [number, number])[], hand: 
     const u = k / n;
     const eased = u * u * (3 - 2 * u);
     const p = even[Math.min(399, Math.round(eased * 399))];
-    let x = ((p.x - 50) / 100) * spanDeg;
-    let y = ((p.y - 50) / 100) * spanDeg;
+    let x = ((p.x - 50) / 100) * spanCm;
+    let y = ((p.y - 50) / 100) * spanCm;
     [x, y] = [x * c - y * s, x * s + y * c];
     x += wobble * Math.sin(phase + 2 * Math.PI * waves * u) + jitter * (r() - 0.5) * 2;
     y += wobble * Math.cos(phase + 2 * Math.PI * waves * u) + jitter * (r() - 0.5) * 2;
     return { x, y, t: (durationMs * k) / n };
   });
-  // Phone orientation: the base hold (flat and tipped 45 degrees so the beam is level, or upright
-  // with the beam 45 degrees up), facing a seeded heading. Each point turns the phone by the
-  // smallest rotation that aims the beam at that point of the canvas, as a wrist would.
-  const base = mul(rotZ(r() * 360), rotX(hold === 'flat' ? 45 : 90));
-  const first = eulerOf(base);
-  const cv = canvasOf(first);
-  const ahead = [cv.ahead.x, cv.ahead.y, cv.ahead.z];
+  // Phone orientation: the base hold, facing a seeded heading. Each point turns the phone by the
+  // smallest rotation that brings the wand's tip to that point, as a wrist would.
+  const base = mul(rotZ(r() * 360), rotX(hold === 'level' ? 0 : 35));
+  const cv = canvasOf(eulerOf(base));
+  const v = (a: { x: number; y: number; z: number }) => [a.x, a.y, a.z];
+  const [ahead, right, up] = [v(cv.ahead), v(cv.right), v(cv.up)];
   const samples: OrientationSample[] = path.map((p) => {
-    const [tx, ty] = [
-      Math.tan(((p.x - path[0].x) * Math.PI) / 180),
-      Math.tan(((p.y - path[0].y) * Math.PI) / 180),
-    ];
-    const d = [0, 1, 2].map(
-      (i) => ahead[i] + tx * [cv.right.x, cv.right.y, cv.right.z][i] + ty * [cv.up.x, cv.up.y, cv.up.z][i],
-    );
+    const [tx, ty] = [(p.x - path[0].x) / lengthCm, (p.y - path[0].y) / lengthCm];
+    const tz = Math.sqrt(Math.max(0, 1 - tx * tx - ty * ty));
+    const d = [0, 1, 2].map((i) => tz * ahead[i] + tx * right[i] + ty * up[i]);
     return { t: p.t, ...eulerOf(mul(turnTo(ahead, d), base)) };
   });
   return { samples };

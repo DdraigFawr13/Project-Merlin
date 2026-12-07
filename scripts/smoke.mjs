@@ -163,10 +163,10 @@ if (process.env.SMOKE_SHOTS) {
 }
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: /Practice wand/ }).click();
-// A phone held still like a wand (screen up, tipped 45 degrees so its beam is level, facing
-// north-east): orientation arrives, so Ready wand finds it. Then an Orbit, clockwise from the top,
-// 30 degrees in radius: each sample turns the phone by the smallest rotation that aims its beam at
-// that point of the circle, and reports the Z-X'-Y' angles DeviceOrientationEvent would.
+// A phone held still as a wand's handle (screen up, top edge level, facing north-east): orientation
+// arrives, so Ready wand finds it. Then an Orbit, clockwise from the top, its 30 cm wand's tip
+// circling 6 cm in radius: each sample turns the phone by the smallest rotation that brings the
+// tip to that point, and reports the Z-X'-Y' angles DeviceOrientationEvent would.
 await page.evaluate(() => {
   const D = Math.PI / 180;
   const mul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
@@ -180,9 +180,9 @@ await page.evaluate(() => {
     [Math.sin(d * D), Math.cos(d * D), 0],
     [0, 0, 1],
   ];
-  const base = mul(rz(-45), rx(45));
+  const base = rz(-45);
   const apply = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
-  const ahead = apply(base, [0, Math.SQRT1_2, -Math.SQRT1_2]);
+  const ahead = apply(base, [0, 1, 0]);
   const right = [ahead[1], -ahead[0], 0].map((q) => q / Math.hypot(ahead[0], ahead[1]));
   const up = [0, 0, 1];
   const turnTo = (a, b) => {
@@ -216,13 +216,14 @@ await page.evaluate(() => {
       const t0 = performance.now();
       const id = setInterval(() => {
         const u = Math.min(1, (performance.now() - t0) / ms);
-        const tx = Math.tan(30 * Math.sin(2 * Math.PI * u) * D);
-        const ty = Math.tan((30 * Math.cos(2 * Math.PI * u) - 30) * D);
+        const tx = (6 * Math.sin(2 * Math.PI * u)) / 30;
+        const ty = (6 * Math.cos(2 * Math.PI * u) - 6) / 30;
+        const tz = Math.sqrt(1 - tx * tx - ty * ty);
         fire(
           mul(
             turnTo(
               ahead,
-              [0, 1, 2].map((i) => ahead[i] + tx * right[i] + ty * up[i]),
+              [0, 1, 2].map((i) => tz * ahead[i] + tx * right[i] + ty * up[i]),
             ),
             base,
           ),

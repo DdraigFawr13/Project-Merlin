@@ -150,7 +150,7 @@ export function createWandReader(set: WandSet): WandReader {
       const none: WandReading = {
         word: null,
         distance: Infinity,
-        spanDeg: 0,
+        spanCm: 0,
         cast: null,
         faults: [],
         trail: [],
@@ -158,12 +158,12 @@ export function createWandReader(set: WandSet): WandReader {
       };
       if (path.length < 2) return none;
       const b = box(path);
-      const spanDeg = b.size;
+      const spanCm = b.size;
       const shown = path.map((p) => ({
         x: 50 + ((p.x - b.cx) / (b.size || 1)) * 100,
         y: 50 + ((p.y - b.cy) / (b.size || 1)) * 100,
       }));
-      if (spanDeg < set.recognise.minSpanDeg) return { ...none, spanDeg, trail: shown };
+      if (spanCm < set.recognise.minSpanCm) return { ...none, spanCm, trail: shown };
       const mine = fit(resample(path, n));
       let best = -1;
       let match = { mean: Infinity, pairs: [] as [number, number][] };
@@ -175,7 +175,7 @@ export function createWandReader(set: WandSet): WandReader {
         }
       });
       if (best < 0 || match.mean > set.recognise.maxDistance)
-        return { ...none, distance: match.mean, spanDeg, trail: shown };
+        return { ...none, distance: match.mean, spanCm, trail: shown };
       const g: Gesture = set.gestures[best];
       const tpl = templates[best];
       const gr = set.grading;
@@ -194,9 +194,9 @@ export function createWandReader(set: WandSet): WandReader {
         const worst = phaseDeviation.indexOf(Math.max(...phaseDeviation));
         faults.push({ code: 'wand-path', cost: pathCost, segment: worst });
       }
-      const shakeCost = clampCost((shake(path, spanDeg) - gr.shakeFree) * gr.shakePerUnit, gr.shakeMax);
+      const shakeCost = clampCost((shake(path, spanCm) - gr.shakeFree) * gr.shakePerUnit, gr.shakeMax);
       if (shakeCost > 0) faults.push({ code: 'wand-shake', cost: shakeCost });
-      const smallCost = clampCost((gr.goodSpanDeg - spanDeg) * gr.smallPerDeg, gr.smallMax);
+      const smallCost = clampCost((gr.goodSpanCm - spanCm) * gr.smallPerCm, gr.smallMax);
       if (smallCost > 0) faults.push({ code: 'wand-small', cost: smallCost });
       const ms = path[path.length - 1].t - path[0].t;
       const [lo, hi] = g.durationMs;
@@ -209,7 +209,7 @@ export function createWandReader(set: WandSet): WandReader {
       return {
         word: g.word,
         distance: match.mean,
-        spanDeg,
+        spanCm,
         cast: { word: g.word, grade, faults: kept },
         faults: kept,
         trail: shown,

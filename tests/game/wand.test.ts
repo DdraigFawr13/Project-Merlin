@@ -5,10 +5,11 @@ import { parseWandMentor, wandMentor } from '../../src/mentor/wand.ts';
 import { swing, swingPath } from '../wand/synth.ts';
 import type { Hand } from '../wand/synth.ts';
 
+const L = defaultWandSet.wandLengthCm;
 const g = (w: string) => defaultWandSet.gestures.find((x) => x.word === w)!;
 const swung = (w: string, hand: Hand = {}) => {
-  const s = swing(g(w), { spanDeg: 60, durationMs: (g(w).durationMs[0] + g(w).durationMs[1]) / 2, ...hand });
-  return practiseSwing(pathFromOrientation(s.samples));
+  const s = swing(g(w), { spanCm: 15, durationMs: (g(w).durationMs[0] + g(w).durationMs[1]) / 2, ...hand });
+  return practiseSwing(pathFromOrientation(s.samples, L));
 };
 
 describe('practice wand', () => {
@@ -29,15 +30,15 @@ describe('practice wand', () => {
         [0, 80],
         [50, 100],
       ],
-      { spanDeg: 60, durationMs: 1600 },
+      { spanCm: 15, durationMs: 1600 },
     );
-    const r = practiseSwing(pathFromOrientation(bent.samples));
+    const r = practiseSwing(pathFromOrientation(bent.samples, L));
     expect(r.line.key).toBe('wand-path');
     expect(r.line.text).toContain('close of your Wall');
   });
 
   it('tells a swing that barely moved apart from one it could not read', () => {
-    expect(swung('ignis', { spanDeg: 3 }).line.key).toBe('tiny');
+    expect(swung('ignis', { spanCm: 0.8 }).line.key).toBe('tiny');
     const scribble = swingPath(
       [
         [0, 0],
@@ -48,9 +49,9 @@ describe('practice wand', () => {
         [0, 30],
         [90, 60],
       ],
-      { spanDeg: 60 },
+      { spanCm: 15 },
     );
-    expect(practiseSwing(pathFromOrientation(scribble.samples)).line.key).toBe('unreadable');
+    expect(practiseSwing(pathFromOrientation(scribble.samples, L)).line.key).toBe('unreadable');
   });
 
   it('casts heart then vessel then Magna through the casting engine', () => {
