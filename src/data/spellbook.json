@@ -1,0 +1,19 @@
+{
+  "note": "The spell book in the Library (P6.S1, D-024): what each word means, in Maren's voice. Every line is a draft for Morgan to change (draft: true until Morgan has seen them).",
+  "draft": true,
+  "intro": "Every word you can cast, and every spell they make. Tap a rune to watch it drawn.",
+  "words": {
+    "ignis": "Fire. The first word every apprentice learns, and the first to burn them.",
+    "aqua": "Water. It puts out what Ignis starts and carries whatever you give it.",
+    "lux": "Light. It shows what is there and burns what hides from it.",
+    "sphaera": "A sphere. The vessel closes round the heart and is thrown as one.",
+    "unda": "A wave. An open vessel that rolls the heart forward over everything in front of you.",
+    "murus": "A wall. A closed vessel that stands where you draw it and holds.",
+    "magna": "Great. A mark that doubles a spell's strength and triples its cost."
+  },
+  "slots": {
+    "element": "Hearts",
+    "form": "Vessels",
+    "power": "Marks"
+  }
+}

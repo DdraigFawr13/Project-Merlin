@@ -1,12 +1,17 @@
 <script lang="ts">
   // One header for every screen (P5.S2, D-023): Back on the left, where you are on the right, then
   // the screen's title. Screens pass their own title; nothing here knows about the game.
-  let { onback, title, where = '' }: { onback: () => void; title: string; where?: string } = $props();
+  let {
+    onback,
+    title,
+    where = '',
+    backLabel = 'Back to the title screen',
+  }: { onback: () => void; title: string; where?: string; backLabel?: string } = $props();
 </script>
 
 <header>
   <div class="bar">
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
+    <button type="button" class="back" onclick={onback} aria-label={backLabel}>‹ Back</button>
     {#if where}<p class="where">{where}</p>{/if}
   </div>
   <h1>{title}</h1>

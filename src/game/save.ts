@@ -5,8 +5,11 @@
 import type { DuskSetting } from './dusk.ts';
 import { newProgress } from './progress.ts';
 import type { Progress } from './progress.ts';
+import { checkTower, newTower, towerFor } from './tower.ts';
+import type { Tower } from './tower.ts';
 
-export const SAVE_VERSION = 1;
+/** 2: the tower (P6.S1, D-024). */
+export const SAVE_VERSION = 2;
 import { SAVE_KEY } from './save-key.ts';
 export { SAVE_KEY };
 export const SET_ASIDE_KEY = 'ember-archive/save-unreadable';
@@ -15,10 +18,18 @@ export interface SaveData {
   version: number;
   progress: Progress;
   dusk: DuskSetting | null;
+  tower: Tower;
 }
 
 /** Upgrades by the version they upgrade from: upgrades[1] turns a version 1 save into version 2. */
-export const upgrades: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
+export const upgrades: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {
+  // Version 2 adds the tower, with ember dust for quest steps already finished.
+  1: (old) => {
+    const quests = (old.progress as Progress | undefined)?.quests;
+    const finished = Array.isArray(quests) ? quests.filter((q) => typeof q === 'string') : [];
+    return { ...old, version: 2, tower: towerFor(finished) };
+  },
+};
 
 /** The part of localStorage a save uses, so tests can pass a plain map. */
 export interface SaveStore {
@@ -30,7 +41,7 @@ export type Loaded =
   { ok: true; save: SaveData; upgradedFrom: number | null } | { ok: false; problem: string };
 
 export function freshSave(): SaveData {
-  return { version: SAVE_VERSION, progress: newProgress(), dusk: null };
+  return { version: SAVE_VERSION, progress: newProgress(), dusk: null, tower: newTower() };
 }
 
 const isCount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -78,11 +89,11 @@ export function parseSave(text: string | null): Loaded {
     raw = up(raw);
   }
   const save = raw as unknown as SaveData;
-  const problem = checkProgress(save.progress) ?? checkDusk(save.dusk ?? null);
+  const problem = checkProgress(save.progress) ?? checkDusk(save.dusk ?? null) ?? checkTower(save.tower);
   if (problem) return { ok: false, problem: `the save is damaged (${problem})` };
   return {
     ok: true,
-    save: { version: SAVE_VERSION, progress: save.progress, dusk: save.dusk ?? null },
+    save: { version: SAVE_VERSION, progress: save.progress, dusk: save.dusk ?? null, tower: save.tower },
     upgradedFrom: from === SAVE_VERSION ? null : from,
   };
 }
