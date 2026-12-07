@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { defaultLexicon, resolveCast } from '../../src/engine/casting/index.ts';
-import { defaultVoiceSet as set, hear, learn, parseVoiceSet } from '../../src/engine/voice/index.ts';
+import {
+  compareTakes,
+  defaultVoiceSet as set,
+  hear,
+  learn,
+  parseVoiceSet,
+} from '../../src/engine/voice/index.ts';
 import type { VoicePrint } from '../../src/engine/voice/index.ts';
 import { speak } from '../../src/game/voice.ts';
 import { say, WORDS } from './synth.ts';
@@ -178,5 +184,53 @@ describe('voice data', () => {
     expect(() => parseVoiceSet({ ...raw, words: [{ id: 'ignis', say: 'IG-nis', syllables: [] }] })).toThrow(
       /syllables/,
     );
+  });
+});
+
+describe('voice over time (P4.S3)', () => {
+  it('lays each heard word over the take it matched, frame by frame', () => {
+    const h = hear(say(['ignis', 'sphaera', 'magna'], { seed: 3, pitch: 121 }), prints, set);
+    expect(h.view).not.toBeNull();
+    expect(h.level.length).toBeGreaterThan(h.view![1]);
+    for (const w of h.words) {
+      const frames = w.to - w.from + 1;
+      expect(w.trace.level).toHaveLength(frames);
+      expect(w.trace.taught).toHaveLength(frames);
+      expect(w.trace.fit).toHaveLength(frames);
+      expect(w.trace.taught.every((v) => typeof v === 'number')).toBe(true);
+      expect(w.syllables.map((x) => x.text)).toEqual(set.words.find((x) => x.id === w.word)!.syllables);
+    }
+  });
+
+  it('scores syllables on the clarity scale and names the worst one as the fault', () => {
+    const clean = hear(say(['ignis', 'sphaera'], { seed: 3 }), prints, set);
+    expect(clean.words.flatMap((w) => w.syllables).every((x) => x.score === 100)).toBe(true);
+    const off = hear(say(['ignis', 'sphaera'], { seed: 9, shift: 1.1 }), prints, set);
+    const w = off.words[0];
+    const lowest = Math.min(...w.syllables.map((x) => x.score));
+    expect(lowest).toBeLessThan(100);
+    expect(w.syllables[w.worstSyllable].score).toBe(lowest);
+  });
+
+  it("shows how a word's two takes match, and says none for a print without levels", () => {
+    const m = compareTakes(prints[0], prints, set);
+    expect(m).not.toBeNull();
+    expect(m!.trace.level).toHaveLength(prints[0].takes[0].length);
+    expect(m!.score).toBeGreaterThan(80);
+    const { levels: _, ...old } = prints[0];
+    expect(compareTakes(old, prints, set)).toBeNull();
+    expect(
+      hear(
+        say(['ignis', 'sphaera'], { seed: 3 }),
+        prints.map(({ levels: _l, ...p }) => p),
+        set,
+      ).words[0].trace.taught[0],
+    ).toBeNull();
+  });
+
+  it('draws the voice even when nothing could be heard as words', () => {
+    const h = hear(say(['ignis', 'sphaera'], { seed: 9, shift: 1.3 }), prints, set);
+    expect(h.problem).toBe('unclear');
+    expect(h.view).not.toBeNull();
   });
 });

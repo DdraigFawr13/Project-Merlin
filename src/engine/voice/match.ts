@@ -12,17 +12,23 @@ export function distance(a: readonly number[], b: readonly number[]): number {
   return Math.sqrt(s);
 }
 
-/**
- * DTW of `input` against `ref`. Returns the cost per input frame along the best path, and for
- * each ref frame the mean cost of the input frames matched to it.
- */
-export function dtw(
-  input: readonly (readonly number[])[],
-  ref: readonly (readonly number[])[],
-): { mean: number; perRef: number[] } {
+export interface Alignment {
+  /** Cost per step along the best path. */
+  mean: number;
+  /** For each ref frame, the mean cost of the input frames matched to it. */
+  perRef: number[];
+  /** For each input frame, the ref frame it was matched to (the first, where it met several). */
+  refAt: number[];
+  /** For each input frame, the cost of that match. */
+  costAt: number[];
+}
+
+/** DTW of `input` against `ref`, with the best path laid out both ways. */
+export function dtw(input: readonly (readonly number[])[], ref: readonly (readonly number[])[]): Alignment {
   const n = input.length;
   const m = ref.length;
-  if (n === 0 || m === 0) return { mean: Infinity, perRef: new Array(m).fill(Infinity) };
+  if (n === 0 || m === 0)
+    return { mean: Infinity, perRef: new Array(m).fill(Infinity), refAt: [], costAt: [] };
   const d = input.map((a) => ref.map((b) => distance(a, b)));
   const acc = d.map((row) => row.map(() => Infinity));
   const from: number[][] = d.map((row) => row.map(() => -1));
@@ -47,11 +53,16 @@ export function dtw(
   }
   const sums = new Array(m).fill(0);
   const counts = new Array(m).fill(0);
+  const refAt = new Array<number>(n).fill(0);
+  const costAt = new Array<number>(n).fill(0);
   let steps = 0;
   for (let i = n - 1, j = m - 1; i >= 0 && j >= 0;) {
     sums[j] += d[i][j];
     counts[j]++;
     steps++;
+    // Walking back, the last write for an input frame is its earliest ref frame.
+    refAt[i] = j;
+    costAt[i] = d[i][j];
     const k = from[i][j];
     if (k === 0) {
       i--;
@@ -60,7 +71,7 @@ export function dtw(
     else if (k === 2) j--;
     else break;
   }
-  return { mean: acc[n - 1][m - 1] / steps, perRef: sums.map((s, j) => s / counts[j]) };
+  return { mean: acc[n - 1][m - 1] / steps, perRef: sums.map((s, j) => s / counts[j]), refAt, costAt };
 }
 
 export interface Ref {

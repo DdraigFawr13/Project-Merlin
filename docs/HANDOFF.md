@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-07 (P4.S1 voice casting sample, P4.S2 wand casting sample). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-07 (P4.S3 voice over time, P4.S1 voice and P4.S2 wand casting samples). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -17,16 +17,15 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ First deploy approved (round `first-deploy-1`) and set up to GitHub Pages.
 - ▶ Morgan plays the slice on the phone; tune D-011, D-013, D-014 on real play. ✔ P2.S1 stricter grading, stroke guides, Show rune toggle, app named Magus (D-015, D-016). ✔ P2.S2 rune circles (D-017). ✔ P2.S3 Starlit Vellum look and cleaner guides (D-018). ✔ P2.S4 smooth curves, new icon, wobble grading (D-019). ✔ P2.S5 every rune guide animated.
 - ✔ P3 heart and vessel (D-020): ✔ S1 harsher grading and lost-point marks ([PR 18](https://github.com/DdraigFawr13/Project-Merlin/pull/18)) · ✔ S2 heart-and-vessel casting ([PR 19](https://github.com/DdraigFawr13/Project-Merlin/pull/19)) · ✔ S3 grammar faults and Maren's lines.
-- ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021).
+- ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S3 voice over time: live trace, taught overlay, syllable scores · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021).
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-07 P4.S3 voice over time (D-022 note): live voice trace while teaching or speaking; after a cast your voice over time with the taught take laid over it, scores per word and syllable; after teaching, your two takes overlaid with a match score. Prints keep loudness per frame, never audio. Display only, no grading change. Screenshots in project files `p4s3/`.
 - 2026-12-07 P4.S1 voice casting sample (D-022, Proposed): Practice voice on the title screen. Teach each word twice in your own voice; speak a spell and it is split into words on the phone (MFCC and one-pass DTW against your voice prints), graded on clarity, pace, pauses and a clean finish, cast through the same engine, Maren names one fault. No audio kept or sent (`docs/security/voice-microphone.md`). Morgan picked every recommendation on round `questions-voice-1`: keep matching the player's own voice. Fake-microphone run and screenshots in project files `p4s1/`.
 - 2026-12-07 P4.S2 wand casting sample ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021, Proposed): Practice wand on the title screen. Ready wand asks for motion (iOS), hold to swing, the trail is drawn over the ideal motion with the lost third marked, Maren names one fault, and swings cast through `resolveCast` as one spell. Seven one-stroke motions in `src/data/wand.json`, DTW reader in `src/engine/wand/`, Maren's wand lines in `src/data/mentor-wand.json`. Drag fallback without a gyroscope. Taste calls on round `questions-wand-1` (open). Screenshots in project files `p4s2/`.
 - 2026-12-07 P3.S3 (D-020): parts out of order cost 20 and still cast (`spell-order`), a heart off the vessel's centre costs up to 10, a closed vessel (Sphaera, Murus) left open costs up to 15 with the gap no longer also charged as shape; Maren's lines and names for each. P3 is built; numbers Proposed until Morgan plays it. Screenshot in project files `p3s3/`.
-- 2026-12-07 P3.S2 (D-020): staged cast pad (heart small in the middle, vessel around it, marks shrink into notches), new Unda arc and Murus diamond vessels, spell circle drawn from the player's own ink; Murus in the lexicon and Practice, not taught in the Prologue. Screenshots in project files `p3s2/`.
-- 2026-12-07 P3.S1 (D-020): a spell's grade is half the mean and half the weakest rune, and Strong needs every rune at 90 or more (grade stops at 89); lost points marked on the player's own ink after the replay, tap a badge for Maren's line; "Points lost" list per rune. Numbers Proposed, tune on Morgan's play.
 
 ## Next
 
@@ -57,4 +56,3 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - 2026-12-06 D-015 stricter grading, stroke guides, Show rune toggle (Morgan's play feedback); D-016 app named Magus.
 - 2026-12-06 D-010 to D-014 Accepted on Morgan's form answers; Maren warmer; rune shapes for play-testing only.
 - 2026-12-06 D-014 mage sheet, dusk ritual and first save (method accepted; numbers, text and location Proposed).
-- 2026-12-06 D-013 Prologue, fight and partly known words (method accepted; text and numbers Proposed).

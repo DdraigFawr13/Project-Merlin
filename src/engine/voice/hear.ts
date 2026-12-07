@@ -1,23 +1,79 @@
-// Teach and hear (P4.S1, D-021 Proposed). The player teaches each word in their own voice; a cast
+// Teach and hear (P4.S1, D-022). The player teaches each word in their own voice; a cast
 // is split into words against those voice prints, each word graded on how closely it matches the
 // player's own takes (clarity), its pace, the silence before it and a clean finish, then handed to
 // the casting engine as graded words. All on the phone; deterministic for the same samples.
 import type { FaultInput, WordCast } from '../casting/types.ts';
 import { analyse, speechSpan } from './features.ts';
 import { connected, dtw } from './match.ts';
-import type { Ref } from './match.ts';
-import type { Features, HeardWord, Recording, VoicePrint, VoiceProblem, VoiceSet } from './types.ts';
+import type { Alignment, Ref } from './match.ts';
+import type {
+  Features,
+  HeardWord,
+  Recording,
+  SyllableMatch,
+  VoicePrint,
+  VoiceProblem,
+  VoiceSet,
+  VoiceTrace,
+} from './types.ts';
 
 const round = (v: number) => Math.round(v * 100) / 100;
+const tenth = (v: number) => Math.round(v * 10) / 10;
 
-/** Frames of the speech in a take, with two frames of margin, or null when there is no speech. */
-function trimmed(f: Features, minFrames: number): number[][] | null {
+/** Frames and loudness of the speech in a take, with two frames of margin, or null when there is no speech. */
+function trimmed(f: Features, minFrames: number): { frames: number[][]; levels: number[] } | null {
   const span = speechSpan(f.speech);
   if (!span || span[1] - span[0] + 1 < minFrames) return null;
   const from = Math.max(0, span[0] - 2);
   const to = Math.min(f.frames.length - 1, span[1] + 2);
-  return f.frames.slice(from, to + 1).map((fr) => fr.map(round));
+  return {
+    frames: f.frames.slice(from, to + 1).map((fr) => fr.map(round)),
+    levels: f.level.slice(from, to + 1).map(tenth),
+  };
 }
+
+const clamp = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)));
+
+/** Grade points a match ratio costs as clarity. */
+function clarityCost(ratio: number, set: VoiceSet): number {
+  return clamp((ratio - set.clarity.freeRatio) * set.clarity.perRatio, set.clarity.max);
+}
+
+/** Each syllable's match from the cost per taught frame, the frames split by syllable letters (an approximation). */
+export function syllableMatches(
+  perRef: readonly number[],
+  base: number,
+  syllables: readonly string[],
+  set: VoiceSet,
+): SyllableMatch[] {
+  const letters = syllables.reduce((n, x) => n + x.length, 0);
+  let edge = 0;
+  return syllables.map((text) => {
+    const a = Math.round((edge / letters) * perRef.length);
+    edge += text.length;
+    const b = Math.max(a + 1, Math.round((edge / letters) * perRef.length));
+    const part = perRef.slice(a, b);
+    const mean = part.reduce((t, v) => t + v, 0) / part.length;
+    return { text, score: 100 - clarityCost(mean / base, set) };
+  });
+}
+
+/** One voice laid over a taught take along their alignment. */
+function traceOf(
+  level: readonly number[],
+  al: Alignment,
+  taught: readonly number[] | undefined,
+  base: number,
+): VoiceTrace {
+  return {
+    level: level.map(tenth),
+    taught: al.refAt.map((j) => (taught ? (taught[j] ?? null) : null)),
+    fit: al.costAt.map((c) => round(c / base)),
+  };
+}
+
+const syllablesOf = (word: string, set: VoiceSet) =>
+  set.words.find((w) => w.id === word)?.syllables ?? [word];
 
 export type Learned = { ok: true; print: VoicePrint } | { ok: false; problem: 'silent'; take: number };
 
@@ -25,10 +81,12 @@ export type Learned = { ok: true; print: VoicePrint } | { ok: false; problem: 's
 export function learn(word: string, takes: readonly Recording[], set: VoiceSet): Learned {
   const minFrames = Math.ceil(set.minWordMs / set.hopMs);
   const frames: number[][][] = [];
+  const levels: number[][] = [];
   for (const [i, rec] of takes.entries()) {
     const t = trimmed(analyse(rec, set), minFrames);
     if (!t) return { ok: false, problem: 'silent', take: i };
-    frames.push(t);
+    frames.push(t.frames);
+    levels.push(t.levels);
   }
   let sum = 0;
   let pairs = 0;
@@ -38,7 +96,7 @@ export function learn(word: string, takes: readonly Recording[], set: VoiceSet):
         sum += dtw(frames[a], frames[b]).mean;
         pairs++;
       }
-  return { ok: true, print: { word, takes: frames, baseline: pairs ? round(sum / pairs) : 0 } };
+  return { ok: true, print: { word, takes: frames, baseline: pairs ? round(sum / pairs) : 0, levels } };
 }
 
 /** The player's typical take-to-take difference: the median of the prints' baselines. */
@@ -47,7 +105,38 @@ function typical(prints: readonly VoicePrint[], least: number): number {
   return Math.max(least, b[Math.floor(b.length / 2)]);
 }
 
+/** How a word's takes compare: the second laid over the first, per syllable and as a whole. */
+export interface TakesMatch {
+  trace: VoiceTrace;
+  syllables: SyllableMatch[];
+  /** 0 to 100 on the clarity scale: how closely the takes agree, against the player's typical difference. */
+  score: number;
+}
+
+/** Lay a print's second take over its first (P4.S3). Null for a print with one take or no levels. */
+export function compareTakes(
+  print: VoicePrint,
+  prints: readonly VoicePrint[],
+  set: VoiceSet,
+): TakesMatch | null {
+  if (print.takes.length < 2 || !print.levels || print.levels.length < 2) return null;
+  const base = typical(
+    prints.some((p) => p.word === print.word) ? prints : [...prints, print],
+    set.minTypical,
+  );
+  const al = dtw(print.takes[0], print.takes[1]);
+  const back = dtw(print.takes[1], print.takes[0]);
+  return {
+    trace: traceOf(print.levels[0], al, print.levels[1], base),
+    syllables: syllableMatches(back.perRef, base, syllablesOf(print.word, set), set),
+    score: 100 - clarityCost(al.mean / base, set),
+  };
+}
+
 export interface Heard {
+  /** Loudness in dB of every frame of the cast, and the frames worth drawing (the speech with a margin). */
+  level: number[];
+  view: [number, number] | null;
   /** Why nothing could be cast, or null. */
   problem: VoiceProblem | null;
   /** With problem "unclear": the word that could not be made out. */
@@ -59,10 +148,21 @@ export interface Heard {
 
 /** Hear a cast: split it into the player's taught words and grade each one. */
 export function hear(rec: Recording, prints: readonly VoicePrint[], set: VoiceSet): Heard {
-  const none = (problem: VoiceProblem): Heard => ({ problem, unclearIndex: null, words: [], cast: [] });
-  if (prints.length === 0) return none('no-prints');
   const f = analyse(rec, set);
+  const level = f.level.map(tenth);
   const span = speechSpan(f.speech);
+  const view: [number, number] | null = span
+    ? [Math.max(0, span[0] - 10), Math.min(f.frames.length - 1, span[1] + 10)]
+    : null;
+  const none = (problem: VoiceProblem): Heard => ({
+    level,
+    view,
+    problem,
+    unclearIndex: null,
+    words: [],
+    cast: [],
+  });
+  if (prints.length === 0) return none('no-prints');
   const minFrames = Math.ceil(set.minWordMs / set.hopMs);
   if (!span || span[1] - span[0] + 1 < minFrames) return none('silent');
 
@@ -77,7 +177,7 @@ export function hear(rec: Recording, prints: readonly VoicePrint[], set: VoiceSe
     (s) => s.to - s.from + 1 >= minFrames,
   );
   // Speech that matches no taught word well enough to be a word at all.
-  if (segments.length === 0) return { problem: 'unclear', unclearIndex: 0, words: [], cast: [] };
+  if (segments.length === 0) return { ...none('unclear'), unclearIndex: 0 };
 
   const words: HeardWord[] = [];
   let lastSpeech = -1;
@@ -94,24 +194,10 @@ export function hear(rec: Recording, prints: readonly VoicePrint[], set: VoiceSe
     const at = from + s.from + Math.max(0, first);
     const gapMs = lastSpeech < 0 ? 0 : Math.max(0, at - lastSpeech - 1) * set.hopMs;
     lastSpeech = from + s.from + (last < 0 ? s.to - s.from : last);
-    // Which syllable matched worst: the print's frames split by syllable letters (an approximation).
-    const { perRef } = dtw(input.slice(s.from, s.to + 1), ref.frames);
-    const syl = set.words.find((w) => w.id === ref.word)?.syllables ?? [ref.word];
-    const letters = syl.reduce((n, x) => n + x.length, 0);
-    let worst = 0;
-    let worstCost = -Infinity;
-    let edge = 0;
-    for (const [k, x] of syl.entries()) {
-      const a = Math.round((edge / letters) * perRef.length);
-      edge += x.length;
-      const b = Math.max(a + 1, Math.round((edge / letters) * perRef.length));
-      const part = perRef.slice(a, b);
-      const mean = part.reduce((t, v) => t + v, 0) / part.length;
-      if (mean > worstCost) {
-        worstCost = mean;
-        worst = k;
-      }
-    }
+    // How each syllable matched, and the word laid over the take it matched best.
+    const al = dtw(input.slice(s.from, s.to + 1), ref.frames);
+    const syllables = syllableMatches(al.perRef, base, syllablesOf(ref.word, set), set);
+    const worst = syllables.reduce((w, x, k) => (x.score < syllables[w].score ? k : w), 0);
     words.push({
       word: ref.word,
       from: from + s.from,
@@ -120,6 +206,8 @@ export function hear(rec: Recording, prints: readonly VoicePrint[], set: VoiceSe
       pace: round(spoken / Math.max(1, refSpeech)),
       gapMs,
       worstSyllable: worst,
+      syllables,
+      trace: traceOf(f.level.slice(from + s.from, from + s.to + 1), al, print.levels?.[ref.take], base),
     });
   }
 
@@ -129,24 +217,22 @@ export function hear(rec: Recording, prints: readonly VoicePrint[], set: VoiceSe
   for (let i = span[0]; i <= span[1]; i++) {
     run = f.speech[i] && !covered(i) ? run + 1 : 0;
     if (run >= minFrames) {
-      return { problem: 'unclear', unclearIndex: words.filter((w) => w.to < i).length, words, cast: [] };
+      return { ...none('unclear'), unclearIndex: words.filter((w) => w.to < i).length, words };
     }
   }
   const unclear = words.findIndex((w) => w.ratio > set.clarity.rejectRatio);
-  if (unclear >= 0) return { problem: 'unclear', unclearIndex: unclear, words, cast: [] };
+  if (unclear >= 0) return { ...none('unclear'), unclearIndex: unclear, words };
 
   const endGapMs = (f.frames.length - 1 - lastSpeech) * set.hopMs;
   const cast = words.map((w, i) => grade(w, i === words.length - 1 ? endGapMs : Infinity, set));
-  return { problem: null, unclearIndex: null, words, cast };
+  return { level, view, problem: null, unclearIndex: null, words, cast };
 }
-
-const clamp = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)));
 
 /** Grade one heard word. `endGapMs` is the silence after it when it is the last word. */
 export function grade(w: HeardWord, endGapMs: number, set: VoiceSet): WordCast {
   const faults: FaultInput[] = [];
-  const { clarity, pace, hesitation, cutOff } = set;
-  const unclear = clamp((w.ratio - clarity.freeRatio) * clarity.perRatio, clarity.max);
+  const { pace, hesitation, cutOff } = set;
+  const unclear = clarityCost(w.ratio, set);
   if (unclear > 0) faults.push({ code: 'voice-clarity', cost: unclear, segment: w.worstSyllable });
   if (w.pace < pace.rushedBelow) {
     const c = clamp((pace.rushedBelow - w.pace) * pace.perUnit, pace.max);

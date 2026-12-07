@@ -25,3 +25,6 @@ Finished HANDOFF entries, moved here monthly (CTX-02).
 - 2026-12-05 D-001 to D-005 from the pitch: PWA first, Latin spell words, four classes, authored beats plus narrator, no hardware at launch.
 - 2026-12-06 D-011 rune recogniser method (accepted); shapes, thresholds and costs (Proposed).
 - 2026-12-06 D-010 casting engine interface (accepted) and tuning numbers (Proposed).
+- 2026-12-07 P3.S1 (D-020): a spell's grade is half the mean and half the weakest rune, and Strong needs every rune at 90 or more (grade stops at 89); lost points marked on the player's own ink after the replay, tap a badge for Maren's line; "Points lost" list per rune. Numbers Proposed, tune on Morgan's play.
+- 2026-12-07 P3.S2 (D-020): staged cast pad (heart small in the middle, vessel around it, marks shrink into notches), new Unda arc and Murus diamond vessels, spell circle drawn from the player's own ink; Murus in the lexicon and Practice, not taught in the Prologue. Screenshots in project files `p3s2/`.
+- 2026-12-06 D-013 Prologue, fight and partly known words (method accepted; text and numbers Proposed).

@@ -6,8 +6,8 @@ import { parseVoiceSet } from './voiceset.ts';
 
 export { analyse, speechFrames, speechSpan } from './features.ts';
 export { connected, dtw } from './match.ts';
-export { hear, learn, grade } from './hear.ts';
-export type { Heard, Learned } from './hear.ts';
+export { compareTakes, hear, learn, grade, syllableMatches } from './hear.ts';
+export type { Heard, Learned, TakesMatch } from './hear.ts';
 export { parseVoiceSet } from './voiceset.ts';
 export type * from './types.ts';
 
