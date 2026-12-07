@@ -11,6 +11,7 @@ describe('lexicon', () => {
       'murus',
       'sphaera',
       'unda',
+      'ventus',
     ]);
     expect(defaultLexicon.words.get('magna')).toMatchObject({ slot: 'power', costMultiplier: 3 });
   });

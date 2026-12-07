@@ -6,7 +6,7 @@ import { coarsePlace, judgeDusk, keepDusk } from '../game/dusk.ts';
 import type { DuskSetting, DuskVerdict, Now } from '../game/dusk.ts';
 import { recordPractice, recordQuest, recordSpell } from '../game/progress.ts';
 import type { Progress } from '../game/progress.ts';
-import { questDust, rebuild } from '../game/tower.ts';
+import { finishLesson, questDust, rebuild } from '../game/tower.ts';
 import type { Rebuilt, Tower } from '../game/tower.ts';
 import { freshSave, loadSave, setAsideAndStartFresh, writeSave } from '../game/save.ts';
 import type { SaveData, SaveStore } from '../game/save.ts';
@@ -66,6 +66,11 @@ class Sheet {
     // Dust first: it pays only while the step is not yet among the finished quests.
     const tower = questDust(this.tower, id, this.progress.quests);
     this.#set(recordQuest(this.progress, id), this.save.dusk, tower);
+  }
+  /** A lesson's word is learned and its XP paid, once. */
+  learn(word: string) {
+    const r = finishLesson(this.tower, this.progress, word);
+    this.#set(r.progress, this.save.dusk, r.tower);
   }
   /** Spend ember dust on the next room; a refusal changes nothing. */
   rebuild(id: string): Rebuilt {

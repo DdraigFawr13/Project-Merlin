@@ -1,6 +1,6 @@
 {
   "rulesVersion": 1,
-  "note": "The tower (P6.S1, D-024): the Ember Archive rebuilt room by room with ember dust. Rooms are in story order; the first is open from the start. Costs, quest dust, names and every line are proposed defaults for Morgan to change (draft: true until Morgan has seen them).",
+  "note": "The tower (P6.S1, D-024): the Ember Archive rebuilt room by room with ember dust. Rooms are in story order; the first is open from the start. Costs, quest dust, names and every line are proposed defaults for Morgan to change (draft: true until Morgan has seen them). P6.S2: lessons teach a word in a room; a lesson's word is hidden everywhere until learned.",
   "draft": true,
   "start": { "dust": 0, "rooms": ["library"] },
   "questDust": {
@@ -8,6 +8,19 @@
     "prologue:water-and-ash": 5,
     "prologue:ash-wraith": 20
   },
+  "lessons": [
+    {
+      "word": "ventus",
+      "room": "library",
+      "traces": 3,
+      "atLeast": "sound",
+      "xp": 20,
+      "intro": "Wind is the one element you cannot see, so its rune is drawn as what it does. Two gusts: the long one first, then the short one under it, both left to right. Watch me once, then trace it three times, Sound or better.",
+      "good": "That one held. {left} more.",
+      "again": "Not yet. Sound or better counts; that was {band}.",
+      "done": "Ventus is yours. It is in the spell book now, and in the Training yard."
+    }
+  ],
   "rooms": [
     {
       "id": "library",

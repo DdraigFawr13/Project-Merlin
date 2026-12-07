@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import towerData from '../../src/data/tower.json';
 import {
+  counts,
+  finishLesson,
+  isKnown,
+  learn,
+  lessonFor,
   newTower,
   parseTower,
   questDust,
@@ -21,7 +26,7 @@ describe('tower rules', () => {
       'alchemy',
       'forge',
     ]);
-    expect(newTower()).toEqual({ dust: 0, rooms: ['library'] });
+    expect(newTower()).toEqual({ dust: 0, rooms: ['library'], learned: [] });
   });
 
   it('refuses rules that break the room order or leave the first room locked', () => {
@@ -34,7 +39,7 @@ describe('tower rules', () => {
 
 describe('rebuilding rooms', () => {
   it('rebuilds only the next room, and only with enough dust', () => {
-    const t = { dust: 40, rooms: ['library'] };
+    const t = { dust: 40, rooms: ['library'], learned: [] };
     expect(roomState(t, 'library')).toBe('built');
     expect(roomState(t, 'hearth-hall')).toBe('next');
     expect(roomState(t, 'observatory')).toBe('later');
@@ -43,7 +48,7 @@ describe('rebuilding rooms', () => {
     expect(rebuild({ ...t, dust: 29 }, 'hearth-hall')).toEqual({ ok: false, why: 'dust' });
     expect(rebuild(t, 'hearth-hall')).toEqual({
       ok: true,
-      tower: { dust: 10, rooms: ['library', 'hearth-hall'] },
+      tower: { dust: 10, rooms: ['library', 'hearth-hall'], learned: [] },
     });
   });
 });
@@ -76,5 +81,38 @@ describe('save version 2', () => {
   it('refuses a version 2 save with a damaged tower', () => {
     const save = { version: 2, progress: newProgress(), dusk: null, tower: { dust: -1, rooms: [] } };
     expect(parseSave(JSON.stringify(save))).toMatchObject({ ok: false, problem: /ember dust/ });
+  });
+});
+
+describe('lessons', () => {
+  it('hides Ventus until its lesson is done, and leaves other words known', () => {
+    const t = newTower();
+    expect(isKnown(t, 'ventus')).toBe(false);
+    expect(isKnown(t, 'ignis')).toBe(true);
+    const learnt = learn(t, 'ventus');
+    expect(isKnown(learnt, 'ventus')).toBe(true);
+    expect(learn(learnt, 'ventus')).toBe(learnt);
+  });
+
+  it('counts Sound and Strong traces toward the Ventus lesson, not Weak', () => {
+    const l = lessonFor('ventus')!;
+    expect([counts(l, 'strong'), counts(l, 'sound'), counts(l, 'weak'), counts(l, 'fizzle')]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("pays a lesson's XP once, when the word is learned", () => {
+    const first = finishLesson(newTower(), newProgress(), 'ventus');
+    expect(first.tower.learned).toEqual(['ventus']);
+    expect(first.progress.xp).toBe(lessonFor('ventus')!.xp);
+    expect(finishLesson(first.tower, first.progress, 'ventus').progress.xp).toBe(first.progress.xp);
+  });
+
+  it('reads a P6.S1 save, which has no learned words, as knowing none', () => {
+    const save = { version: 2, progress: newProgress(), dusk: null, tower: { dust: 3, rooms: ['library'] } };
+    expect(parseSave(JSON.stringify(save))).toMatchObject({ ok: true, save: { tower: { learned: [] } } });
   });
 });
