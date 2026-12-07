@@ -26,7 +26,7 @@ describe('tower rules', () => {
       'alchemy',
       'forge',
     ]);
-    expect(newTower()).toEqual({ dust: 0, rooms: ['library'], learned: [] });
+    expect(newTower()).toEqual({ dust: 0, rooms: ['library'], learned: [], chores: { day: null, done: [] } });
   });
 
   it('refuses rules that break the room order or leave the first room locked', () => {
@@ -39,7 +39,7 @@ describe('tower rules', () => {
 
 describe('rebuilding rooms', () => {
   it('rebuilds only the next room, and only with enough dust', () => {
-    const t = { dust: 40, rooms: ['library'], learned: [] };
+    const t = { ...newTower(), dust: 40 };
     expect(roomState(t, 'library')).toBe('built');
     expect(roomState(t, 'hearth-hall')).toBe('next');
     expect(roomState(t, 'observatory')).toBe('later');
@@ -48,7 +48,7 @@ describe('rebuilding rooms', () => {
     expect(rebuild({ ...t, dust: 29 }, 'hearth-hall')).toEqual({ ok: false, why: 'dust' });
     expect(rebuild(t, 'hearth-hall')).toEqual({
       ok: true,
-      tower: { dust: 10, rooms: ['library', 'hearth-hall'], learned: [] },
+      tower: { ...t, dust: 10, rooms: ['library', 'hearth-hall'] },
     });
   });
 });
