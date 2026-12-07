@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 // The mentor only describes results (GAME-03): it reads no clock or randomness and imports no UI.
-const sources = import.meta.glob<string>(['../../src/mentor/*.ts', '../../src/game/practice.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+const sources = import.meta.glob<string>(
+  ['../../src/mentor/*.ts', '../../src/game/practice.ts', '../../src/game/wand.ts'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
 
 describe('mentor is pure', () => {
   it('has source files to check', () => {

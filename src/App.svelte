@@ -17,6 +17,12 @@
       open: () => import('./ui/Practice.svelte'),
     },
     {
+      label: 'Practice wand',
+      note: 'Swing the phone; a sample of wand casting',
+      slice: 'P4.S2',
+      open: () => import('./ui/PracticeWand.svelte'),
+    },
+    {
       label: 'Mage sheet',
       note: 'Precision, XP, mastery and Lux at dusk',
       slice: 'P1.S6',

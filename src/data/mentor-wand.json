@@ -1,0 +1,27 @@
+{
+  "note": "Maren's lines for wand casting (P4.S2 sample, D-020). One line per fault code the wand reader emits (src/engine/wand/read.ts), plus clean, unreadable, tiny and the spell-level lines. Placeholders: {motion} the gesture's own name (Orbit), {word} the spell word (Sphaera), {phase} opening, middle or close, {min} and {max} the gesture's time band in seconds, {cost} the points the named fault cost, {spell} the whole spell's name. Kept apart from mentor.json so rune lines and wand lines can change on their own. Wording Proposed until Morgan swings the wand; the diagnosis comes from the reader, never from these lines (GAME-03). names: short labels for the points list.",
+  "phases": ["opening", "middle", "close"],
+  "lines": {
+    "clean": "Clean. Your {motion} for {word} was true from start to finish. Well done.",
+    "spell-clean": "Clean. Every motion of {spell} was true. That is how a wand should sing.",
+    "unreadable": "I couldn't follow that swing. Hold the button, make the whole motion in one go, then let go.",
+    "tiny": "Your wand barely moved. Swing from the elbow, not the fingers: a motion as wide as your shoulders.",
+    "wand-path": "The {phase} of your {motion} strayed from its line. Slow it a little and follow the guide's path.",
+    "wand-shake": "Your wand shook through the {motion}. Steady your wrist and swing it in one smooth pull.",
+    "wand-small": "A small swing makes a small spell. Make your {motion} bigger, from the elbow.",
+    "wand-fast": "Too hasty. Give your {motion} at least {min} seconds and let the wand travel.",
+    "wand-slow": "You lingered. Finish your {motion} within {max} seconds; a swing should flow.",
+    "spell-order": "Your {motion} came out of turn. Swing the heart first, then the vessel, then any mark. The spell still answered.",
+    "grammar": "Those motions make no spell. A spell needs one heart, an element, and one vessel, a form. Swing the heart first, then the vessel.",
+    "unknown-word": "One of those motions is a word you don't know yet. Leave it out and swing again.",
+    "unknown": "Something in that swing was off. Look at the trail with me and swing again."
+  },
+  "names": {
+    "wand-path": "Off the path",
+    "wand-shake": "Shaky",
+    "wand-small": "Too small",
+    "wand-fast": "Too fast",
+    "wand-slow": "Too slow",
+    "spell-order": "Out of turn"
+  }
+}
