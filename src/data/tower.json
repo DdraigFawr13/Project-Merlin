@@ -128,7 +128,7 @@
       "traces": 3,
       "atLeast": "sound",
       "xp": 20,
-      "intro": "Dark is the other half of Lux, and the order keeps them both. Its rune is the void that swallows light: one stroke from the right edge, spiralling clockwise inward, twice round, into the middle. Watch me once, then trace it three times, Sound or better.",
+      "intro": "Dark is the other half of Lux, and the order keeps them both. Its rune is Lux turned over: the horizon first, then the sun's arc sinking below it. Watch me once, then trace it three times, Sound or better.",
       "good": "Quiet and clean. {left} more.",
       "again": "Not yet. Sound or better counts; that was {band}.",
       "done": "Umbra is yours. It is in the spell book now, and in the Training yard."
