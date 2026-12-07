@@ -2,7 +2,9 @@
 // save); this file only holds the current save, reads the clock for the rules (GAME-01: time is
 // injected, here at the edge) and writes every change to the phone's storage.
 import type { Band, CastResult } from '../engine/casting/index.ts';
-import { coarsePlace, judgeDusk, keepDusk } from '../game/dusk.ts';
+import { coarsePlace, judgeDusk, keepDusk, localDay } from '../game/dusk.ts';
+import { doChore } from '../game/chores.ts';
+import type { Chore, ChoreVerdict } from '../game/chores.ts';
 import type { DuskSetting, DuskVerdict, Now } from '../game/dusk.ts';
 import { recordPractice, recordQuest, recordSpell } from '../game/progress.ts';
 import type { Progress } from '../game/progress.ts';
@@ -66,6 +68,20 @@ class Sheet {
     // Dust first: it pays only while the step is not yet among the finished quests.
     const tower = questDust(this.tower, id, this.progress.quests);
     this.#set(recordQuest(this.progress, id), this.save.dusk, tower);
+  }
+  /** The player's local day, for today's chores. */
+  today(): string {
+    return localDay(now());
+  }
+  /** A spell cast for a chore: the cast is recorded, and the chore is done if the spell fits. */
+  chore(
+    chore: Chore,
+    result: CastResult,
+    runeGrades: readonly number[],
+  ): { verdict: ChoreVerdict; dust: number } {
+    const r = doChore(this.tower, this.today(), chore, result);
+    this.#set(recordSpell(this.progress, result, runeGrades), this.save.dusk, r.tower);
+    return { verdict: r.verdict, dust: r.dust };
   }
   /** A lesson's word is learned and its XP paid, once. */
   learn(word: string) {

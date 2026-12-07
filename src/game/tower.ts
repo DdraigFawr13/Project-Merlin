@@ -48,6 +48,8 @@ export interface Tower {
   rooms: string[];
   /** Words learned in lessons (P6.S2). */
   learned: string[];
+  /** Chores done on the last day one was done (P6.S3); a new day starts empty. */
+  chores: { day: string | null; done: string[] };
 }
 
 const BANDS: readonly Band[] = ['fizzle', 'weak', 'sound', 'strong'];
@@ -91,7 +93,12 @@ export function parseTower(raw: unknown): TowerRules {
 export const towerRules = parseTower(towerData);
 
 export function newTower(rules = towerRules): Tower {
-  return { dust: rules.start.dust, rooms: [...rules.start.rooms], learned: [] };
+  return {
+    dust: rules.start.dust,
+    rooms: [...rules.start.rooms],
+    learned: [],
+    chores: { day: null, done: [] },
+  };
 }
 
 /** Check a saved tower; null when it is sound. */
@@ -104,9 +111,9 @@ export function checkTower(t: Tower | undefined): string | null {
   return null;
 }
 
-/** A saved tower with every field: saves from P6.S1 have no learned words yet. */
+/** A saved tower with every field: saves from P6.S1 have no learned words or chores yet. */
 export function fillTower(t: Tower): Tower {
-  return { ...t, learned: t.learned ?? [] };
+  return { ...t, learned: t.learned ?? [], chores: t.chores ?? { day: null, done: [] } };
 }
 
 // ---- Lessons (P6.S2) -------------------------------------------------------------------------

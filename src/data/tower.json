@@ -1,12 +1,76 @@
 {
   "rulesVersion": 1,
-  "note": "The tower (P6.S1, D-024): the Ember Archive rebuilt room by room with ember dust. Rooms are in story order; the first is open from the start. Costs, quest dust, names and every line are proposed defaults for Morgan to change (draft: true until Morgan has seen them). P6.S2: lessons teach a word in a room; a lesson's word is hidden everywhere until learned.",
+  "note": "The tower (P6.S1, D-024): the Ember Archive rebuilt room by room with ember dust. Rooms are in story order; the first is open from the start. Costs, quest dust, names and every line are proposed defaults for Morgan to change (draft: true until Morgan has seen them). P6.S3: daily chores, rolled from the day (any element or vessel where none is named). P6.S2: lessons teach a word in a room; a lesson's word is hidden everywhere until learned.",
   "draft": true,
   "start": { "dust": 0, "rooms": ["library"] },
   "questDust": {
     "prologue:cold-hearth": 5,
     "prologue:water-and-ash": 5,
     "prologue:ash-wraith": 20
+  },
+  "chores": {
+    "perDay": 3,
+    "dustByBand": { "fizzle": 0, "weak": 2, "sound": 4, "strong": 6 },
+    "lines": {
+      "done": "Done. +{dust} ember dust.",
+      "wrong": "That held, but this chore asks for {ask}.",
+      "fizzled": "It did not hold. Try again; the chore waits.",
+      "already": "Already done today. New chores come tomorrow."
+    },
+    "list": [
+      {
+        "id": "braziers",
+        "title": "Light the braziers",
+        "text": "Three braziers line the tower stair, cold since winter. Light them.",
+        "element": "lux"
+      },
+      {
+        "id": "frost",
+        "title": "Clear the frost",
+        "text": "Frost has crept across the Library windows overnight. Roll warmth over the glass.",
+        "element": "ignis",
+        "form": "unda"
+      },
+      {
+        "id": "cistern",
+        "title": "Fill the cistern",
+        "text": "The cistern under the hall is low. Give it water.",
+        "element": "aqua"
+      },
+      {
+        "id": "hearth",
+        "title": "Bank the great hearth",
+        "text": "The hearth burns low. Give it one round, steady flame to last the night.",
+        "element": "ignis",
+        "form": "sphaera"
+      },
+      {
+        "id": "door",
+        "title": "Ward the north door",
+        "text": "The north door hangs off one hinge and the wind gets in. Set a wall across it.",
+        "form": "murus"
+      },
+      {
+        "id": "lamps",
+        "title": "Light the reading lamps",
+        "text": "The reading desks are dark. Hang a small light over each.",
+        "element": "lux",
+        "form": "sphaera"
+      },
+      {
+        "id": "shelves",
+        "title": "Blow the ash from the shelves",
+        "text": "Ash still lies on the high shelves. Send a wave of wind along them.",
+        "element": "ventus",
+        "form": "unda"
+      },
+      {
+        "id": "smoke",
+        "title": "Clear the smoke",
+        "text": "Smoke hangs under the rafters of the hall. Move it out.",
+        "element": "ventus"
+      }
+    ]
   },
   "lessons": [
     {

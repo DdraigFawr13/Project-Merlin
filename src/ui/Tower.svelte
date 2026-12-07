@@ -5,7 +5,9 @@
   import { isKnown, roomState, towerRules } from '../game/tower.ts';
   import type { Rebuilt, RoomState } from '../game/tower.ts';
   import ScreenHeader from './ScreenHeader.svelte';
+  import ChoreCast from './ChoreCast.svelte';
   import Lesson from './Lesson.svelte';
+  import { askFor, choresFor, doneOn } from '../game/chores.ts';
   import SpellBook from './SpellBook.svelte';
   import TowerPicture from './TowerPicture.svelte';
   import { sheet } from './sheet.svelte.ts';
@@ -19,6 +21,12 @@
   /** The word whose lesson is open, if any. */
   let lessonWord: string | null = $state(null);
   const lesson = $derived(towerRules.lessons.find((l) => l.word === lessonWord) ?? null);
+  /** Today's chores, rolled from the local day; read again on return from a chore. */
+  const day = sheet.today();
+  const chores = $derived(choresFor(day, tower));
+  const done = $derived(doneOn(tower, day));
+  let choreId: string | null = $state(null);
+  const chore = $derived(chores.find((c) => c.id === choreId) ?? null);
   const name = (word: string) => word[0].toUpperCase() + word.slice(1);
   let refused: { id: string; why: Exclude<Rebuilt, { ok: true }>['why'] } | null = $state(null);
   let fresh: string | null = $state(null);
@@ -47,7 +55,17 @@
   }
 </script>
 
-{#if lesson}
+{#if chore}
+  <main class="screen">
+    <ScreenHeader
+      onback={() => (choreId = null)}
+      backLabel="Back to the tower"
+      title={chore.title}
+      where="Today's chore"
+    />
+    <ChoreCast {chore} ondone={() => (choreId = null)} />
+  </main>
+{:else if lesson}
   <main class="screen">
     <ScreenHeader
       onback={() => (lessonWord = null)}
@@ -81,6 +99,32 @@
       The Ember Archive, room by room. Quests and chores bring ember dust; spend it to rebuild.
     </p>
 
+    <section class="chores" aria-labelledby="chores-h">
+      <div class="head">
+        <h2 id="chores-h">Today's chores</h2>
+        <span class="count">{done.length} of {chores.length} done</span>
+      </div>
+      <ul>
+        {#each chores as c (c.id)}
+          <li>
+            <button
+              type="button"
+              class="chore"
+              class:done={done.includes(c.id)}
+              onclick={() => (choreId = c.id)}
+            >
+              <span class="tick" aria-hidden="true">{done.includes(c.id) ? '✓' : ''}</span>
+              <span class="what">
+                <span class="title">{c.title}</span>
+                <span class="ask">{done.includes(c.id) ? 'Done today' : askFor(c)}</span>
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+      <p class="holds">New chores each day. A missed day costs nothing.</p>
+    </section>
+
     <ul class="rooms">
       {#each rooms as room, i (room.id)}
         {@const state = roomState(tower, room.id)}
@@ -108,7 +152,9 @@
               Rebuild for {room.cost} ember dust
             </button>
             {#if tower.dust < room.cost}
-              <p class="note">You have {tower.dust}. Finish quests to earn {room.cost - tower.dust} more.</p>
+              <p class="note">
+                You have {tower.dust}. Chores and quests bring the other {room.cost - tower.dust}.
+              </p>
             {/if}
             {#if refused?.id === room.id}<p class="note" role="alert">
                 Not yet: {whyText[refused.why]}.
@@ -139,6 +185,59 @@
     padding: 0;
     display: grid;
     gap: 10px;
+  }
+  .chores {
+    display: grid;
+    gap: 8px;
+  }
+  .chores ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .count {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .chore {
+    width: 100%;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    padding: 10px 12px;
+  }
+  .chore .what {
+    display: grid;
+    gap: 2px;
+  }
+  .chore .title {
+    font: 600 17px var(--serif);
+  }
+  .chore .ask {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .tick {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--ring);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    color: var(--bg);
+  }
+  .chore.done .tick {
+    background: var(--good);
+    border-color: var(--good);
+  }
+  .chore.done .title {
+    color: var(--muted);
   }
   .room {
     display: grid;

@@ -447,6 +447,27 @@ if (process.env.SMOKE_SHOTS)
 await page.getByRole('button', { name: 'Open the spell book' }).click();
 const bookWordsAfter = await page.locator('.words li').count();
 await page.getByRole('button', { name: 'Back to the tower' }).click();
+// P6.S3: do the first of today's chores. Which chores come depends on the day, so read what it
+// asks for and cast that (any heart is Ignis, any vessel is Sphaera).
+const firstChore = page.locator('.chore').first();
+const choreAsk = (await firstChore.locator('.ask').textContent()) ?? '';
+const askMatch = choreAsk.match(/^(?:any heart|(\w+))(?: in (\w+)|, any vessel)$/);
+const choreHeart = (askMatch?.[1] ?? 'Ignis').toLowerCase();
+const choreVessel = (askMatch?.[2] ?? 'Sphaera').toLowerCase();
+await firstChore.click();
+await castRunes(choreHeart, choreVessel);
+const choreLine = await page
+  .locator('.line.result')
+  .textContent({ timeout: 5000 })
+  .catch(() => '');
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(1600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/chore-done.png`, fullPage: true });
+await page.getByRole('button', { name: 'Back to the tower' }).first().click();
+const choresDone = await page.locator('.chores .count').textContent();
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/tower-chores.png`, fullPage: true });
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: 'Settings' }).click();
 await page.getByRole('switch', { name: 'Sound' }).uncheck();
@@ -499,12 +520,16 @@ if (!ventusHidden) fail('training yard: Ventus is offered before its lesson');
 if (!ventusLearned) fail('tower: three traced Ventus runes did not finish the lesson');
 if (bookWordsAfter !== 8)
   fail(`tower: after the lesson the spell book should list 8 words, found ${bookWordsAfter}`);
+if (!askMatch) fail(`tower: could not read the chore's ask "${choreAsk}"`);
+if (!/^Done\. \+\d+ ember dust\.$/.test(choreLine ?? ''))
+  fail(`tower: casting ${choreHeart} in ${choreVessel} for "${choreAsk}" gave "${choreLine}"`);
+if (choresDone !== '1 of 3 done') fail(`tower: after one chore the count reads "${choresDone}"`);
 if (bookWords !== 7) fail(`tower: the spell book should list 7 words, found ${bookWords}`);
 if (towerWidth > 390 || bookWidth > 390)
   fail(`tower: horizontal scroll at 390 px (tower ${towerWidth}, spell book ${bookWidth})`);
 if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
 if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, settings are kept, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, a daily chore pays dust, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);
