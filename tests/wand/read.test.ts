@@ -4,16 +4,15 @@ import {
   defaultWandReader,
   defaultWandSet,
   parseWandSet,
-  pathFromMotion,
-  upFromGravity,
+  beamInWorld,
+  pathFromOrientation,
 } from '../../src/engine/wand/index.ts';
 import type { PathPoint } from '../../src/engine/wand/index.ts';
 import { rng, swing, swingPath } from './synth.ts';
 import type { Hand } from './synth.ts';
 
 const gestures = defaultWandSet.gestures;
-const read = (s: ReturnType<typeof swing>) =>
-  defaultWandReader.read(pathFromMotion(s.samples, upFromGravity(s.gravity)));
+const read = (s: ReturnType<typeof swing>) => defaultWandReader.read(pathFromOrientation(s.samples));
 
 function hand(r: () => number, kind: 'careful' | 'casual'): Hand {
   const casual = kind === 'casual';
@@ -38,7 +37,7 @@ describe('motion to path', () => {
         ],
         { spanDeg: 60, hold },
       );
-      const p = pathFromMotion(right.samples, upFromGravity(right.gravity));
+      const p = pathFromOrientation(right.samples);
       expect(p[p.length - 1].x).toBeCloseTo(60, 0);
       expect(Math.abs(p[p.length - 1].y)).toBeLessThan(1);
       const upward = swingPath(
@@ -48,14 +47,29 @@ describe('motion to path', () => {
         ],
         { spanDeg: 50, hold },
       );
-      const q = pathFromMotion(upward.samples, upFromGravity(upward.gravity));
+      const q = pathFromOrientation(upward.samples);
       expect(q[q.length - 1].y).toBeCloseTo(50, 0);
     }
   });
 
-  it('takes up as the side the screen or top faces, whatever sign the platform gives gravity', () => {
-    expect(upFromGravity({ x: 0, y: 0, z: -9.8 }).z).toBeCloseTo(1);
-    expect(upFromGravity({ x: 0, y: 9.8, z: 0 }).y).toBeCloseTo(1);
+  it('aims the beam between the top edge and the back: level for a wand tipped 45 degrees', () => {
+    const b = beamInWorld({ alpha: 0, beta: 45, gamma: 0 });
+    expect(b.y).toBeCloseTo(1);
+    expect(b.z).toBeCloseTo(0);
+    // Turning the phone left about up (alpha grows) swings the beam to the west, which is left.
+    expect(beamInWorld({ alpha: 20, beta: 45, gamma: 0 }).x).toBeLessThan(0);
+  });
+
+  it('draws the same swing whichever way the player faces', () => {
+    const at = (alpha: number) =>
+      pathFromOrientation([
+        { t: 0, alpha, beta: 45, gamma: 0 },
+        { t: 16, alpha: alpha - 20, beta: 55, gamma: 0 },
+      ])[1];
+    expect(at(170).x).toBeCloseTo(at(0).x);
+    expect(at(-120).y).toBeCloseTo(at(0).y);
+    expect(at(0).x).toBeGreaterThan(19);
+    expect(at(0).y).toBeGreaterThan(9);
   });
 });
 
