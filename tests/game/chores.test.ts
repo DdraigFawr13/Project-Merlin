@@ -6,11 +6,16 @@ import {
   askFor,
   choreRules,
   choresFor,
+  creatureOf,
   doChore,
   doneOn,
   judgeChore,
   parseChores,
+  fightFor,
+  winCreature,
 } from '../../src/game/chores.ts';
+import { potency } from '../../src/engine/casting/rules.ts';
+import { fightTurn, prologue, startFight } from '../../src/game/prologue.ts';
 import { learn, newTower } from '../../src/game/tower.ts';
 import { hashSeed, pick, seeded } from '../../src/game/seed.ts';
 
@@ -93,5 +98,66 @@ describe('doing a chore', () => {
     expect(doneOn(first.tower, '2026-12-08')).toEqual([]);
     const wrong = doChore(t, '2026-12-07', chore('frost'), cast('strong'));
     expect(wrong).toMatchObject({ verdict: 'wrong', dust: 0, tower: t });
+  });
+});
+
+describe('creature chores (P6.S4)', () => {
+  const days = Array.from({ length: 60 }, (_, i) => `2027-01-${String((i % 31) + 1).padStart(2, '0')}-${i}`);
+  const mite = choreRules.creatures.find((c) => c.id === 'ash-mite')!;
+  const miteChore = { id: 'creature:ash-mite', title: mite.title, text: mite.text, creature: 'ash-mite' };
+
+  it('takes the last chore on some days, never more than one, and leaves the other picks alone', () => {
+    const t = newTower();
+    const lists = days.map((d) => choresFor(d, t));
+    const withCreature = lists.filter((l) => l.some((c) => c.creature));
+    expect(withCreature.length).toBeGreaterThan(0);
+    expect(withCreature.length).toBeLessThan(days.length);
+    for (const l of withCreature) {
+      expect(l.filter((c) => c.creature)).toHaveLength(1);
+      expect(l[l.length - 1].creature).toBe('ash-mite');
+    }
+    const noCreatures = { ...choreRules, creatures: [] };
+    days.forEach((d, i) => expect(lists[i].slice(0, -1)).toEqual(choresFor(d, t, noCreatures).slice(0, -1)));
+  });
+
+  it('refuses a creature with a bad affinity word', () => {
+    const creatures = [{ ...mite, enemy: { ...mite.enemy, affinity: { nebula: 2 } } }];
+    expect(() =>
+      parseChores({ ...towerData.chores, creatures }, new Set(defaultLexicon.words.keys())),
+    ).toThrow(/nebula/);
+  });
+
+  it("fights with the Prologue player and the mite's own numbers and lines", () => {
+    const data = fightFor(mite);
+    expect(data.player).toEqual(prologue.player);
+    const hit = { ...cast('sound', 'aqua'), potency: 18 };
+    const s = fightTurn(startFight(data), { kind: 'cast', result: hit }, data);
+    expect(s.enemyHp).toBe(mite.enemy.hp - 18);
+    expect(s.hp).toBe(prologue.player.hp - 2);
+    expect(s.log[0]).toBe('aqua sphaera strikes the mite for 18.');
+  });
+
+  it('falls to two Sound Aqua spheres, and takes more turns with Lux or Ignis (numbers proposed)', () => {
+    const hit = (element: string, grade: number) =>
+      Math.round(
+        potency({ base: 10, power: 1, grade, perks: 0, affinity: mite.enemy.affinity[element] ?? 1 }),
+      );
+    const turns = (dmg: number) => Math.ceil(mite.enemy.hp / dmg);
+    expect(turns(hit('aqua', 80))).toBe(2);
+    expect(turns(hit('aqua', 65))).toBe(3);
+    expect(turns(hit('lux', 80))).toBeGreaterThan(3);
+    expect(turns(hit('ignis', 80))).toBeGreaterThan(turns(hit('lux', 80)));
+  });
+
+  it('pays the finishing band plus the bonus, once a day', () => {
+    expect(creatureOf(miteChore)).toBe(mite);
+    const won = winCreature(newTower(), '2026-12-07', miteChore, 'sound');
+    expect(won).toMatchObject({ verdict: 'done', dust: choreRules.dustByBand.sound + mite.bonusDust });
+    expect(doneOn(won.tower, '2026-12-07')).toEqual(['creature:ash-mite']);
+    expect(winCreature(won.tower, '2026-12-07', miteChore, 'strong')).toMatchObject({
+      verdict: 'already',
+      dust: 0,
+    });
+    expect(askFor(miteChore)).toBe('a fight: Ash mite');
   });
 });

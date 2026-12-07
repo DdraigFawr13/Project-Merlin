@@ -3,7 +3,7 @@
 // injected, here at the edge) and writes every change to the phone's storage.
 import type { Band, CastResult } from '../engine/casting/index.ts';
 import { coarsePlace, judgeDusk, keepDusk, localDay } from '../game/dusk.ts';
-import { doChore } from '../game/chores.ts';
+import { doChore, winCreature } from '../game/chores.ts';
 import type { Chore, ChoreVerdict } from '../game/chores.ts';
 import type { DuskSetting, DuskVerdict, Now } from '../game/dusk.ts';
 import { recordPractice, recordQuest, recordSpell } from '../game/progress.ts';
@@ -81,6 +81,12 @@ class Sheet {
   ): { verdict: ChoreVerdict; dust: number } {
     const r = doChore(this.tower, this.today(), chore, result);
     this.#set(recordSpell(this.progress, result, runeGrades), this.save.dusk, r.tower);
+    return { verdict: r.verdict, dust: r.dust };
+  }
+  /** A creature chore won: paid by the finishing cast's band plus its bonus, once a day. */
+  creatureWon(chore: Chore, finishing: Band): { verdict: 'done' | 'already'; dust: number } {
+    const r = winCreature(this.tower, this.today(), chore, finishing);
+    if (r.verdict === 'done') this.#set(this.progress, this.save.dusk, r.tower);
     return { verdict: r.verdict, dust: r.dust };
   }
   /** A lesson's word is learned and its XP paid, once. */
