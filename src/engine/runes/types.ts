@@ -33,6 +33,8 @@ export interface RuneTemplate {
   hint: string;
   /** False for a rune that looks the same turned (a circle): no slant fault. Default true. */
   slant?: boolean;
+  /** True for a vessel that should close where it began (Sphaera, Murus): a gap is a fault (D-020). */
+  closed?: boolean;
 }
 
 export interface RecogniseConfig {
@@ -72,12 +74,25 @@ export interface GradingConfig {
   slantMax: number;
   /** Largest duration cost: at 0 ms, or at twice the band maximum; linear from the band edge. */
   durationMax: number;
+  /** A closed vessel's gap, start to end, as a fraction of its stroke's length, that costs nothing (D-020). */
+  vesselGapTolerance: number;
+  vesselGapPerUnit: number;
+  vesselGapMax: number;
+}
+
+/** How the parts of a heart-and-vessel spell are graded together (D-020, proposed). */
+export interface ComposeConfig {
+  /** The heart's distance from the vessel's centre, as a fraction of the vessel's radius, that costs nothing. */
+  heartFreeOffset: number;
+  heartPerUnit: number;
+  heartMax: number;
 }
 
 export interface RuneSet {
   rulesVersion: number;
   recognise: RecogniseConfig;
   grading: GradingConfig;
+  compose: ComposeConfig;
   runes: readonly RuneTemplate[];
 }
 

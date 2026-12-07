@@ -72,16 +72,38 @@ describe('resolveCast', () => {
   });
 
   it.each([
-    ['form before element', ['sphaera', 'ignis']],
     ['no form', ['ignis']],
     ['no element', ['sphaera', 'magna']],
     ['two elements', ['ignis', 'aqua', 'sphaera']],
-    ['power before form', ['ignis', 'magna', 'sphaera']],
+    ['two vessels', ['ignis', 'sphaera', 'unda']],
     ['no words', []],
   ])('fizzles on bad grammar: %s', (_, ids) => {
     const r = resolveCast({ words: at(95, ...ids) }, lex);
     expect(r).toMatchObject({ spell: null, fizzled: true, fizzleReason: 'grammar', potency: 0 });
     expect(r.critical).toBe(false);
+  });
+
+  it.each([
+    ['vessel before heart', ['sphaera', 'ignis'], 0, 'sphaera'],
+    ['mark before vessel', ['ignis', 'magna', 'sphaera'], 1, 'magna'],
+  ])('grades parts out of turn as a spell-order fault, and still casts: %s (D-020)', (_, ids, at0, word) => {
+    const r = resolveCast({ words: at(95, ...ids) }, lex);
+    expect(lex.orderCost).toBe(20);
+    expect(r).toMatchObject({ fizzled: false, grade: 75, band: 'sound' });
+    expect(r.spell?.name).toBe(ids.includes('magna') ? 'Ignis Sphaera Magna' : 'Ignis Sphaera');
+    expect(r.primaryFault).toEqual({ code: 'spell-order', cost: 20, wordIndex: at0, word });
+  });
+
+  it('takes a spell fault from the method’s grader off the spell’s grade (D-020)', () => {
+    const r = resolveCast(
+      { words: at(95, 'ignis', 'sphaera'), faults: [{ code: 'heart-off-centre', cost: 7, wordIndex: 0 }] },
+      lex,
+    );
+    expect(r.grade).toBe(88);
+    expect(r.primaryFault).toEqual({ code: 'heart-off-centre', cost: 7, wordIndex: 0, word: 'ignis' });
+    expect(() =>
+      resolveCast({ words: at(95, 'ignis', 'sphaera'), faults: [{ code: 'x', cost: 1, wordIndex: 2 }] }, lex),
+    ).toThrow(/names no word/);
   });
 
   it('fizzles on a word the caster does not know, at half mana', () => {

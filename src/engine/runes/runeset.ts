@@ -1,5 +1,5 @@
 // Loads and checks the rune data (GAME-04: runes are JSON data, not code).
-import type { GradingConfig, Point, RecogniseConfig, RuneSet, RuneTemplate } from './types.ts';
+import type { ComposeConfig, GradingConfig, Point, RecogniseConfig, RuneSet, RuneTemplate } from './types.ts';
 
 type Obj = Record<string, unknown>;
 
@@ -22,7 +22,7 @@ function point(v: unknown, where: string): Point {
 
 function template(v: unknown, i: number): RuneTemplate {
   if (!isObj(v)) throw new Error(`runes: rune ${i} is not an object`);
-  const { word, name, strokes, durationMs, hint, slant } = v;
+  const { word, name, strokes, durationMs, hint, slant, closed } = v;
   if (typeof word !== 'string' || word === '') throw new Error(`runes: rune ${i} needs a word`);
   const where = `rune "${word}"`;
   if (typeof name !== 'string' || name === '') throw new Error(`runes: ${where} needs a name`);
@@ -45,6 +45,9 @@ function template(v: unknown, i: number): RuneTemplate {
     throw new Error(`runes: ${where} slant must be true or false`);
   const t: RuneTemplate = { word, name, hint, strokes: parsed, durationMs: [durationMs[0], durationMs[1]] };
   if (slant === false) t.slant = false;
+  if (closed !== undefined && typeof closed !== 'boolean')
+    throw new Error(`runes: ${where} closed must be true or false`);
+  if (closed === true) t.closed = true;
   return t;
 }
 
@@ -79,8 +82,18 @@ export function parseRuneSet(raw: unknown): RuneSet {
     'slantPerDegree',
     'slantMax',
     'durationMax',
+    'vesselGapTolerance',
+    'vesselGapPerUnit',
+    'vesselGapMax',
   ] as const;
   const grading = Object.fromEntries(keys.map((k) => [k, num(g, k, 'grading')])) as unknown as GradingConfig;
+  const c = raw.compose;
+  if (!isObj(c)) throw new Error('runes: needs compose settings');
+  const compose: ComposeConfig = {
+    heartFreeOffset: num(c, 'heartFreeOffset', 'compose'),
+    heartPerUnit: num(c, 'heartPerUnit', 'compose'),
+    heartMax: num(c, 'heartMax', 'compose'),
+  };
   if (!Array.isArray(raw.runes)) throw new Error('runes: runes must be an array');
   const runes = raw.runes.map(template);
   const seen = new Set<string>();
@@ -88,5 +101,5 @@ export function parseRuneSet(raw: unknown): RuneSet {
     if (seen.has(t.word)) throw new Error(`runes: rune "${t.word}" is listed twice`);
     seen.add(t.word);
   }
-  return { rulesVersion: raw.rulesVersion as number, recognise, grading, runes };
+  return { rulesVersion: raw.rulesVersion as number, recognise, grading, compose, runes };
 }

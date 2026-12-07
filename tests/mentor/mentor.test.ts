@@ -36,6 +36,7 @@ describe('mentor lines (data)', () => {
       'stroke-wobble',
       'too-fast',
       'too-slow',
+      'vessel-open',
     ]);
     for (const code of graderCodes) expect(defaultMentor.lines[code]).toBeTruthy();
   });

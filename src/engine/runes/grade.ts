@@ -124,7 +124,9 @@ export function gradeStrokes(
     if (cost > 0) faults.push({ code: 'stroke-shape', cost });
   } else {
     const k = g.strokePoints;
-    const drawn = strokesInFrame(strokes, k);
+    // A closed vessel left open is shaped as if closed with a straight line: the gap is graded
+    // once, as vessel-open, not again as a stretched shape (D-020).
+    const drawn = strokesInFrame(template.closed ? strokes.map((s) => [...s, s[0]]) : strokes, k);
     const ideal = strokesInFrame(template.strokes, k);
     const reversedIdeal = ideal.map((s) => [...s].reverse());
     // For each drawn stroke i and template stroke j: distance forwards and backwards.
@@ -220,6 +222,16 @@ export function gradeStrokes(
         Math.max(0, Math.round((wobble(shaky[i]) - smooth[j] - g.wobbleTolerance) * g.wobblePerUnit)),
       );
       if (shake > 0) faults.push({ code: 'stroke-wobble', cost: shake, segment: j, drawn: i });
+      // A closed vessel left open: the gap from start to end, beyond the tolerance (D-020).
+      if (template.closed) {
+        const s = strokes[i];
+        const gap = Math.sqrt(sqDist(s[0], s[s.length - 1])) / (pathLength(s) || 1);
+        const open = Math.min(
+          g.vesselGapMax,
+          Math.max(0, Math.round((gap - g.vesselGapTolerance) * g.vesselGapPerUnit)),
+        );
+        if (open > 0) faults.push({ code: 'vessel-open', cost: open, segment: j, drawn: i });
+      }
     });
   }
 

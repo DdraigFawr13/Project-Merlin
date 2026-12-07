@@ -54,5 +54,7 @@ export function parseLexicon(raw: unknown): Lexicon {
   if (spellGrade.weakestWeight > 1) throw new Error('lexicon: spellGrade.weakestWeight must be 0 to 1');
   if (spellGrade.strongNeedsEach > 100)
     throw new Error('lexicon: spellGrade.strongNeedsEach must be 0 to 100');
-  return { rulesVersion: data.rulesVersion as number, words, partlyKnownCost, spellGrade };
+  const orderCost = data.orderCost === undefined ? 0 : num(data, 'orderCost', 'lexicon');
+  if (orderCost > 100) throw new Error('lexicon: orderCost must be 0 to 100');
+  return { rulesVersion: data.rulesVersion as number, words, partlyKnownCost, spellGrade, orderCost };
 }

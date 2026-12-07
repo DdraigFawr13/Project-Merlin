@@ -2,7 +2,7 @@
 // The player's own vessel sets the spell's frame: its bounding box is laid onto its template's,
 // so the template's ring centre (50, 50) is where the heart belongs and the notches on the ring
 // are where marks settle. Pure geometry: no clock, no randomness, no story state.
-import type { Point, RuneTemplate } from './types.ts';
+import type { ComposeConfig, Point, RuneTemplate } from './types.ts';
 
 /** Maps the player's pixels into the vessel template's 0-100 box, and back. */
 export interface VesselFrame {
@@ -74,4 +74,19 @@ export function settleMark(
   return frame
     ? { from: centre(b), to: frame.toPx(at), scale: units / frame.k }
     : { from: centre(b), to: at, scale: units };
+}
+
+/**
+ * A heart drawn off the vessel's centre (D-020): the distance from the centre of the heart's box
+ * to the ring's centre (50, 50), as a fraction of the ring's radius (40 units), beyond the free
+ * offset. Returns the points it costs, 0 for a heart in the middle.
+ */
+export function heartOffCentre(
+  heart: readonly (readonly Point[])[],
+  frame: VesselFrame,
+  c: ComposeConfig,
+): number {
+  const h = centre(boxOf(heart.map((s) => s.map(frame.toBox))));
+  const off = Math.hypot(h.x - 50, h.y - 50) / 40;
+  return Math.min(c.heartMax, Math.max(0, Math.round((off - c.heartFreeOffset) * c.heartPerUnit)));
 }

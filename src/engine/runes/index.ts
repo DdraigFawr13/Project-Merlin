@@ -9,7 +9,7 @@ export { createReader, readCast } from './read.ts';
 export type { RuneReader } from './read.ts';
 export { parseRuneSet } from './runeset.ts';
 export { gradeStrokes } from './grade.ts';
-export { boxOf, notch, settleMark, vesselFrame, MARK_SIZE } from './compose.ts';
+export { boxOf, heartOffCentre, notch, settleMark, vesselFrame, MARK_SIZE } from './compose.ts';
 export type { VesselFrame } from './compose.ts';
 export type * from './types.ts';
 

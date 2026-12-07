@@ -3,9 +3,9 @@
 // and the UI only shows what it returns (GAME-02). Pure: no clock, no randomness (GAME-01).
 import prologueData from '../data/prologue.json';
 import { defaultLexicon, resolveCast } from '../engine/casting/index.ts';
-import type { CastContext, CastResult, Spell } from '../engine/casting/index.ts';
+import type { CastContext, CastResult, Spell, SpellFaultInput } from '../engine/casting/index.ts';
 import { defaultReader } from '../engine/runes/index.ts';
-import { settleMark, vesselFrame } from '../engine/runes/index.ts';
+import { defaultRuneSet, heartOffCentre, settleMark, vesselFrame } from '../engine/runes/index.ts';
 import type { Point, RuneReader, RuneReading, RuneTemplate, RuneTrace } from '../engine/runes/index.ts';
 import { buildReplay, defaultMentor, say } from '../mentor/index.ts';
 import type { MentorLine, Replay } from '../mentor/index.ts';
@@ -221,6 +221,16 @@ export function spellInk(runes: readonly TracedRune[]): SpellInk[] | null {
   });
 }
 
+/** How the traced parts sit together (D-020): a heart off the vessel's centre costs points. */
+export function compositionFaults(runes: readonly TracedRune[]): SpellFaultInput[] {
+  const heart = runes.findIndex((r) => roleOf(r.template.word) === 'heart');
+  const vessel = runes.find((r) => roleOf(r.template.word) === 'vessel');
+  if (heart < 0 || !vessel) return [];
+  const frame = vesselFrame(inked(vessel), vessel.template);
+  const cost = heartOffCentre(inked(runes[heart]), frame, defaultRuneSet.compose);
+  return cost > 0 ? [{ code: 'heart-off-centre', cost, wordIndex: heart }] : [];
+}
+
 /**
  * Resolve runes read one after another as one spell, with Maren's one line and the replay.
  * `bonusFor` gives the spell's mastery bonus (P1.S6): once the words name a spell that casts, it
@@ -232,7 +242,7 @@ export function castSpell(
   bonusFor?: (spell: Spell) => number,
 ): SpellOutcome {
   if (runes.length === 0) throw new Error('prologue: a spell needs at least one rune');
-  const cast = { words: runes.map((r) => r.reading.cast!) };
+  const cast = { words: runes.map((r) => r.reading.cast!), faults: compositionFaults(runes) };
   let result = resolveCast(cast, defaultLexicon, ctx);
   const bonus = result.spell && !result.fizzled && bonusFor ? bonusFor(result.spell) : 0;
   if (bonus > 0) result = resolveCast(cast, defaultLexicon, { ...ctx, perks: [...(ctx.perks ?? []), bonus] });
