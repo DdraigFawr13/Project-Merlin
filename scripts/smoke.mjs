@@ -58,7 +58,11 @@ await pad.waitFor({ timeout: 5000 });
 // drawing on screen, pick the next rune and expect its first stroke to be drawing again.
 const templates = JSON.parse(readFileSync('src/data/runes.json', 'utf8')).runes;
 const stillGuides = [];
-for (const r of [...templates.slice(1), templates[0]]) {
+// P6.S2: Ventus is taught in the Library, so the Training yard hides it until then.
+const shownRunes = (await page.getByRole('radio').allTextContents()).map((t) => t.trim());
+const ventusHidden = !shownRunes.includes('Ventus');
+const shownTemplates = templates.filter((r) => shownRunes.includes(r.name));
+for (const r of [...shownTemplates.slice(1), shownTemplates[0]]) {
   await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   await page.getByRole('radio', { name: r.name }).click();
   const drawing = await page.evaluate(
@@ -408,6 +412,41 @@ if (process.env.SMOKE_SHOTS)
   await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/spell-book.png`, fullPage: true });
 const bookWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 await page.getByRole('button', { name: 'Back to the tower' }).click();
+// P6.S2: learn Ventus in the Library with three good traces; it then joins the spell book.
+await page.getByRole('button', { name: 'Learn Ventus with Maren' }).click();
+const lessonPad = page.getByRole('img', { name: 'Trace the rune here' });
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/ventus-lesson.png`, fullPage: true });
+for (let n = 0; n < 3; n++) {
+  await lessonPad.scrollIntoViewIfNeeded();
+  const lb = await lessonPad.boundingBox();
+  const lat = (x, y) => [
+    lb.x + lb.width * (0.15 + (0.7 * x) / 100),
+    lb.y + lb.height * (0.15 + (0.7 * y) / 100),
+  ];
+  for (const stroke of templates.find((r) => r.word === 'ventus').strokes) {
+    await page.mouse.move(...lat(...stroke[0]));
+    await page.mouse.down();
+    for (const [x, y] of stroke.slice(1))
+      await page.mouse.move(...lat(x, y), { steps: Math.max(2, Math.ceil(40 / stroke.length)) });
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+  }
+  await page.getByRole('button', { name: 'Cast' }).click();
+  if (n < 2) await page.getByRole('button', { name: 'Trace again' }).click({ timeout: 5000 });
+}
+const ventusLearned = await page
+  .getByText('Ventus is yours')
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false);
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/ventus-learned.png`, fullPage: true });
+await page.getByRole('button', { name: 'Open the spell book' }).click();
+const bookWordsAfter = await page.locator('.words li').count();
+await page.getByRole('button', { name: 'Back to the tower' }).click();
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: 'Settings' }).click();
 await page.getByRole('switch', { name: 'Sound' }).uncheck();
@@ -456,12 +495,16 @@ if (!resumedWraith) fail('title: Continue did not open the Prologue at the Ash W
 if (towerDust !== 'Ember dust: 10') fail(`tower: two finished scenes should pay 10 dust, got "${towerDust}"`);
 if (libraryBuilt !== 'Rebuilt') fail(`tower: the Library should start rebuilt, got "${libraryBuilt}"`);
 if (!hearthHallShut) fail('tower: Rebuild the Hearth hall is open with 10 of 30 dust');
+if (!ventusHidden) fail('training yard: Ventus is offered before its lesson');
+if (!ventusLearned) fail('tower: three traced Ventus runes did not finish the lesson');
+if (bookWordsAfter !== 8)
+  fail(`tower: after the lesson the spell book should list 8 words, found ${bookWordsAfter}`);
 if (bookWords !== 7) fail(`tower: the spell book should list 7 words, found ${bookWords}`);
 if (towerWidth > 390 || bookWidth > 390)
   fail(`tower: horizontal scroll at 390 px (tower ${towerWidth}, spell book ${bookWidth})`);
 if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
 if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, settings are kept, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);

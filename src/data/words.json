@@ -3,11 +3,12 @@
   "partlyKnownCost": 15,
   "orderCost": 20,
   "spellGrade": { "weakestWeight": 0.5, "strongNeedsEach": 90 },
-  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3. partlyKnownCost: grade points a partly known word loses (D-013, proposed). spellGrade: the weakest word counts for half the spell's grade, and Strong needs every word at 90 or more (D-020, proposed). Murus (ward) added for heart and vessel (P3.S2); its numbers are proposed and it is not taught in the Prologue yet. orderCost: grade points a spell loses when its parts come out of order, heart then vessel then marks (D-020, proposed); a missing heart or vessel, or a repeated part, still fizzles.",
+  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3. partlyKnownCost: grade points a partly known word loses (D-013, proposed). spellGrade: the weakest word counts for half the spell's grade, and Strong needs every word at 90 or more (D-020, proposed). Murus (ward) added for heart and vessel (P3.S2); its numbers are proposed and it is not taught in the Prologue yet. orderCost: grade points a spell loses when its parts come out of order, heart then vessel then marks (D-020, proposed); a missing heart or vessel, or a repeated part, still fizzles. Ventus (wind) added in P6.S2 (D-024), taught in the Library; its mana is proposed.",
   "words": [
     { "id": "ignis", "name": "Ignis", "slot": "element", "mana": 2 },
     { "id": "aqua", "name": "Aqua", "slot": "element", "mana": 2 },
     { "id": "lux", "name": "Lux", "slot": "element", "mana": 2 },
+    { "id": "ventus", "name": "Ventus", "slot": "element", "mana": 2 },
     { "id": "sphaera", "name": "Sphaera", "slot": "form", "mana": 3, "base": 10 },
     { "id": "unda", "name": "Unda", "slot": "form", "mana": 4, "base": 8 },
     { "id": "murus", "name": "Murus", "slot": "form", "mana": 3, "base": 6 },

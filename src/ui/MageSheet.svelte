@@ -11,6 +11,7 @@
   import type { SpellOutcome } from '../game/prologue.ts';
   import type { Rank } from '../game/progress.ts';
   import { fill, levelOf, masteryBonus, masteryTable, precision, progressRules } from '../game/progress.ts';
+  import { isKnown } from '../game/tower.ts';
   import CastPad from './CastPad.svelte';
   import { now, sheet } from './sheet.svelte.ts';
 
@@ -30,7 +31,9 @@
   const p = $derived(sheet.progress);
   const prec = $derived(precision(p));
   const lvl = $derived(levelOf(p.xp));
-  const spells = $derived(masteryTable(p, defaultLexicon));
+  const spells = $derived(
+    masteryTable(p, defaultLexicon).filter((s) => isKnown(sheet.tower, s.key.split('-')[0])),
+  );
   const win = $derived(duskWindow(sheet.save.dusk, t));
   const keptToday = $derived(p.dusk.lastDay === localDay(t));
   const isOpen = $derived(win !== null && t.ms >= win.opens && t.ms <= win.closes);

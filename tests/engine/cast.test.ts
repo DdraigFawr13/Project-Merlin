@@ -191,7 +191,7 @@ describe('resolveCast', () => {
   });
 
   it('rejects words outside the lexicon and grades outside 0 to 100', () => {
-    expect(() => resolveCast({ words: at(80, 'ventus', 'sphaera') }, lex)).toThrow(/not in the lexicon/);
+    expect(() => resolveCast({ words: at(80, 'glacies', 'sphaera') }, lex)).toThrow(/not in the lexicon/);
     expect(() => resolveCast({ words: at(101, 'lux', 'sphaera') }, lex)).toThrow(/0 to 100/);
     expect(() => resolveCast({ words: at(Number.NaN, 'lux', 'sphaera') }, lex)).toThrow(/0 to 100/);
   });

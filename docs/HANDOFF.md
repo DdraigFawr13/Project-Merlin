@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-07 (P6.S1 tower and Library; D-024). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-07 (P6.S2 Ventus; D-024). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -19,19 +19,19 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ P3 heart and vessel (D-020): ✔ S1 harsher grading and lost-point marks ([PR 18](https://github.com/DdraigFawr13/Project-Merlin/pull/18)) · ✔ S2 heart-and-vessel casting ([PR 19](https://github.com/DdraigFawr13/Project-Merlin/pull/19)) · ✔ S3 grammar faults and Maren's lines.
 - ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S3 voice over time: live trace, taught overlay, syllable scores · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021), fixed in PR 24 and reworked as a 30 cm wand's tip in PR 26.
 - ▶ P5 polish and depth (Morgan's ask, D-023): ✔ S1 round `questions-polish-depth-1` and small fixes ([PR 28](https://github.com/DdraigFawr13/Project-Merlin/pull/28)) · ✔ S2 title hub, Training yard, shared header, transitions, settings ([PR 29](https://github.com/DdraigFawr13/Project-Merlin/pull/29)) · ✔ S3 cast moment, sound, vibration ([PR 30](https://github.com/DdraigFawr13/Project-Merlin/pull/30)) · ○ S3b Maren's welcome (text with Morgan).
-- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book · ○ S2 Ventus taught in the Library · ○ S3 daily chores and ember dust · ○ S4 creature chores · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
+- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book ([PR 31](https://github.com/DdraigFawr13/Project-Merlin/pull/31)) · ✔ S2 Ventus taught in the Library · ○ S3 daily chores and ember dust · ○ S4 creature chores · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-07 P6.S2 Ventus (D-024): a new element rune (two gusts, our design) and word (2 mana, proposed); `tower.json` lessons teach a word in a room (three traces at Sound or better, 20 XP); a lesson's word is hidden in the Training yard, spell book and mage sheet until learned (`tower.learned`, read as empty from P6.S1 saves). Maren's lesson lines are draft. Screenshots in project files `p6/ventus-*.png`.
 - 2026-12-07 P6.S1 the tower (D-024, round `questions-tower-1` answered): title entry The tower; the Archive drawn in code with a window per room, lit once rebuilt (placeholder art); rooms in story order with ember dust costs (`src/data/tower.json`); Prologue quest steps pay dust once (30 in all); the Library opens the spell book (words with rune, meaning and mana, spells with rank; `src/data/spellbook.json`). Save version 2 adds `tower`, with dust paid back for quests already done. Room and book text is draft for Morgan. Screenshots in project files `p6/`.
 - 2026-12-07 P5.S3 cast moment (D-023): the grade counts up in 0.52 s, a lit seal blooms, and each band plays its own synthesised chime (Web Audio, no files) and vibration (`src/ui/feel.ts`); all follow Settings and reduced motion. Maren's welcome cards split to S3b: her new lines go to Morgan first.
 - 2026-12-07 P5.S2 polish shell (D-023): the title is a hub (Continue the Prologue at its first unfinished scene, Training yard, Mage sheet, a gear for Settings); Practice runes, voice and wand sit in one Training yard behind a Runes/Voice/Wand switch; every screen shares `ScreenHeader`; screens fade and rise in 0.22 s (off with reduced motion); Settings keeps sound, vibration and reduced motion apart from the save (`magus/settings`) and starts a fresh save after a confirm. Screenshots in project files `p5s1/p5s2-shell.png`.
-- 2026-12-07 P4.S2c wand as a real wand ([PR 26](https://github.com/DdraigFawr13/Project-Merlin/pull/26), D-021): after Morgan's play, the phone is the handle of a 30 cm wand and the trail is its tip, in cm; motions about a quarter quicker and Gather shorter; live dot and trail drawn once a frame and eased, and the dot no longer jumps back at the pad's edge. Needs Morgan's phone check. Screenshots in project files `p4s2/wand-tip-*.png`.
 
 ## Next
 
-1. Build P6.S2 Ventus, then S3 chores (`docs/specs/tower.md`). Morgan reviews the draft room, spell book and welcome text; P5.S3b builds the welcome once approved.
+1. Build P6.S3 daily chores, then S4 creature chores (`docs/specs/tower.md`). Morgan reviews the draft room, spell book and welcome text; P5.S3b builds the welcome once approved.
 2. Morgan swings Practice wand (as a 30 cm wand's tip) and speaks in Practice voice on the phone (both rounds answered); tune D-021 and D-022 numbers on that (built swings and voices are not evidence).
 3. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
 4. Morgan plays heart and vessel (D-020, built in P3.S1 to S3) on the phone; tune its numbers, the Unda and Murus glyphs and Maren's new lines on those findings. Murus is not taught in the Prologue yet and has no ward effect: decide with Morgan when its use is planned.

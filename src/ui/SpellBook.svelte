@@ -7,18 +7,23 @@
   import type { Slot } from '../engine/casting/index.ts';
   import { defaultRuneSet } from '../engine/runes/index.ts';
   import { masteryTable } from '../game/progress.ts';
+  import { isKnown } from '../game/tower.ts';
   import RuneGuide from './RuneGuide.svelte';
   import { sheet } from './sheet.svelte.ts';
 
   const meaning = book.words as Record<string, string>;
-  const groups = (['element', 'form', 'power'] as const satisfies readonly Slot[]).map((slot) => ({
-    slot,
-    title: book.slots[slot],
-    words: [...defaultLexicon.words.values()]
-      .filter((w) => w.slot === slot)
-      .map((w) => ({ w, rune: defaultRuneSet.runes.find((r) => r.word === w.id) })),
-  }));
-  const spells = $derived(masteryTable(sheet.progress, defaultLexicon));
+  const groups = $derived(
+    (['element', 'form', 'power'] as const satisfies readonly Slot[]).map((slot) => ({
+      slot,
+      title: book.slots[slot],
+      words: [...defaultLexicon.words.values()]
+        .filter((w) => w.slot === slot && isKnown(sheet.tower, w.id))
+        .map((w) => ({ w, rune: defaultRuneSet.runes.find((r) => r.word === w.id) })),
+    })),
+  );
+  const spells = $derived(
+    masteryTable(sheet.progress, defaultLexicon).filter((s) => isKnown(sheet.tower, s.key.split('-')[0])),
+  );
   /** Which rune to draw again, by word id, and a counter that restarts its drawing. */
   let replay: Record<string, number> = $state({});
 </script>

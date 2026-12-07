@@ -112,6 +112,9 @@ describe('mastery', () => {
       'Lux Sphaera',
       'Lux Unda',
       'Lux Murus',
+      'Ventus Sphaera',
+      'Ventus Unda',
+      'Ventus Murus',
     ]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "rulesVersion": 6,
-  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015). P3.S2 (D-020): the forms are vessels, traced as the ring around the heart: Sphaera a circle, Unda an open arc over the top, Murus a diamond (rules version 5). P3.S3: a closed vessel (closed: true) loses points when left open (vesselGap*), and a heart off the vessel's centre loses points (compose.heart*), all proposed (rules version 6).",
+  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015). P3.S2 (D-020): the forms are vessels, traced as the ring around the heart: Sphaera a circle, Unda an open arc over the top, Murus a diamond (rules version 5). P3.S3: a closed vessel (closed: true) loses points when left open (vesselGap*), and a heart off the vessel's centre loses points (compose.heart*), all proposed (rules version 6). P6.S2 (D-024): Ventus (wind), two waves left to right, taught in the Library; its glyph and numbers are proposed.",
   "recognise": {
     "points": 32,
     "maxDistance": 0.025,
@@ -122,6 +122,60 @@
       ],
       "durationMs": [600, 3500],
       "hint": "Sunrise: the horizon left to right, then the sun's arc rising from the left over to the right."
+    },
+    {
+      "word": "ventus",
+      "name": "Ventus",
+      "strokes": [
+        [
+          [14.0, 40.0],
+          [17.0, 36.6],
+          [20.0, 33.6],
+          [23.0, 31.7],
+          [26.0, 31.0],
+          [29.0, 31.7],
+          [32.0, 33.6],
+          [35.0, 36.6],
+          [38.0, 40.0],
+          [41.0, 43.4],
+          [44.0, 46.4],
+          [47.0, 48.3],
+          [50.0, 49.0],
+          [53.0, 48.3],
+          [56.0, 46.4],
+          [59.0, 43.4],
+          [62.0, 40.0],
+          [65.0, 36.6],
+          [68.0, 33.6],
+          [71.0, 31.7],
+          [74.0, 31.0],
+          [77.0, 31.7],
+          [80.0, 33.6],
+          [83.0, 36.6],
+          [86.0, 40.0]
+        ],
+        [
+          [28.0, 64.0],
+          [30.8, 61.3],
+          [33.5, 59.1],
+          [36.2, 57.5],
+          [39.0, 57.0],
+          [41.8, 57.5],
+          [44.5, 59.1],
+          [47.2, 61.3],
+          [50.0, 64.0],
+          [52.8, 66.7],
+          [55.5, 68.9],
+          [58.2, 70.5],
+          [61.0, 71.0],
+          [63.8, 70.5],
+          [66.5, 68.9],
+          [69.2, 66.7],
+          [72.0, 64.0]
+        ]
+      ],
+      "durationMs": [600, 3500],
+      "hint": "Gust: the long wind first, left to right, up, down and up again, then the short wind under it, left to right, up and down."
     },
     {
       "word": "sphaera",

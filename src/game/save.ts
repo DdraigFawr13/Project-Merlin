@@ -5,7 +5,7 @@
 import type { DuskSetting } from './dusk.ts';
 import { newProgress } from './progress.ts';
 import type { Progress } from './progress.ts';
-import { checkTower, newTower, towerFor } from './tower.ts';
+import { checkTower, fillTower, newTower, towerFor } from './tower.ts';
 import type { Tower } from './tower.ts';
 
 /** 2: the tower (P6.S1, D-024). */
@@ -93,7 +93,12 @@ export function parseSave(text: string | null): Loaded {
   if (problem) return { ok: false, problem: `the save is damaged (${problem})` };
   return {
     ok: true,
-    save: { version: SAVE_VERSION, progress: save.progress, dusk: save.dusk ?? null, tower: save.tower },
+    save: {
+      version: SAVE_VERSION,
+      progress: save.progress,
+      dusk: save.dusk ?? null,
+      tower: fillTower(save.tower),
+    },
     upgradedFrom: from === SAVE_VERSION ? null : from,
   };
 }

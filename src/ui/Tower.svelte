@@ -2,9 +2,10 @@
   // The tower (P6.S1, D-024): the Ember Archive drawn with a window per room, lit once rebuilt;
   // ember dust; and each room's card. The Library opens the spell book. Rebuild rules live in
   // src/game/tower.ts; this screen shows the result of each tap (GAME-02).
-  import { roomState, towerRules } from '../game/tower.ts';
+  import { isKnown, roomState, towerRules } from '../game/tower.ts';
   import type { Rebuilt, RoomState } from '../game/tower.ts';
   import ScreenHeader from './ScreenHeader.svelte';
+  import Lesson from './Lesson.svelte';
   import SpellBook from './SpellBook.svelte';
   import TowerPicture from './TowerPicture.svelte';
   import { sheet } from './sheet.svelte.ts';
@@ -15,6 +16,10 @@
   const tower = $derived(sheet.tower);
   let picked: string | null = $state(null);
   let book = $state(false);
+  /** The word whose lesson is open, if any. */
+  let lessonWord: string | null = $state(null);
+  const lesson = $derived(towerRules.lessons.find((l) => l.word === lessonWord) ?? null);
+  const name = (word: string) => word[0].toUpperCase() + word.slice(1);
   let refused: { id: string; why: Exclude<Rebuilt, { ok: true }>['why'] } | null = $state(null);
   let fresh: string | null = $state(null);
 
@@ -42,7 +47,23 @@
   }
 </script>
 
-{#if book}
+{#if lesson}
+  <main class="screen">
+    <ScreenHeader
+      onback={() => (lessonWord = null)}
+      backLabel="Back to the tower"
+      title="Learn {name(lesson.word)}"
+      where="Library"
+    />
+    <Lesson
+      {lesson}
+      onbook={() => {
+        lessonWord = null;
+        book = true;
+      }}
+    />
+  </main>
+{:else if book}
   <main class="screen">
     <ScreenHeader
       onback={() => (book = false)}
@@ -72,6 +93,11 @@
           <p class="holds">{room.holds}</p>
           {#if room.id === 'library' && state === 'built'}
             <button type="button" class="primary" onclick={() => (book = true)}>Open the spell book</button>
+            {#each towerRules.lessons.filter((l) => l.room === room.id && !isKnown(tower, l.word)) as l (l.word)}
+              <button type="button" onclick={() => (lessonWord = l.word)}>
+                Learn {name(l.word)} with Maren
+              </button>
+            {/each}
           {:else if state === 'next'}
             <button
               type="button"

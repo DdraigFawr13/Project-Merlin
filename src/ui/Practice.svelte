@@ -13,9 +13,23 @@
   import PointsList from './PointsList.svelte';
   import SpellSeal from './SpellSeal.svelte';
   import { sheet } from './sheet.svelte.ts';
+  import { isKnown } from '../game/tower.ts';
+  import { untrack } from 'svelte';
 
-  const runes = defaultRuneSet.runes;
-  let chosen: RuneTemplate = $state.raw(runes[0]);
+  let {
+    words = null,
+    onresult,
+  }: {
+    /** Only these runes (a lesson); by default every rune the player knows (P6.S2). */
+    words?: readonly string[] | null;
+    /** Told about each graded trace, after the sheet records it. */
+    onresult?: (r: PracticeResult) => void;
+  } = $props();
+
+  const runes = $derived(
+    defaultRuneSet.runes.filter((r) => (words ? words.includes(r.word) : isKnown(sheet.tower, r.word))),
+  );
+  let chosen: RuneTemplate = $state.raw(untrack(() => runes[0]));
   let strokes: TracePoint[][] = $state.raw([]);
   let live: TracePoint[] | null = null;
   let result: PracticeResult | null = $state.raw(null);
@@ -44,6 +58,7 @@
   function cast() {
     result = practise({ strokes }, chosen);
     if (result.grade !== null && result.band) sheet.practised(result.grade, result.band);
+    onresult?.(result);
   }
   function clear() {
     strokes = [];
@@ -59,19 +74,19 @@
 </script>
 
 <section class="practice" aria-label="Practice runes">
-  <div class="runes" role="radiogroup" aria-label="Rune to practise">
-    {#each runes as r (r.word)}
-      <button
-        type="button"
-        role="radio"
-        aria-checked={chosen.word === r.word}
-        class:on={chosen.word === r.word}
-        onclick={() => pick(r)}
-      >
-        {r.name}
-      </button>
-    {/each}
-  </div>
+  {#if runes.length > 1}<div class="runes" role="radiogroup" aria-label="Rune to practise">
+      {#each runes as r (r.word)}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={chosen.word === r.word}
+          class:on={chosen.word === r.word}
+          onclick={() => pick(r)}
+        >
+          {r.name}
+        </button>
+      {/each}
+    </div>{/if}
 
   <section class="brief">
     <button
