@@ -26,11 +26,11 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - 2026-12-07 P4.S2c wand as a real wand ([PR 26](https://github.com/DdraigFawr13/Project-Merlin/pull/26), D-021): after Morgan's play, the phone is the handle of a 30 cm wand and the trail is its tip, in cm; motions about a quarter quicker and Gather shorter; live dot and trail drawn once a frame and eased, and the dot no longer jumps back at the pad's edge. Needs Morgan's phone check. Screenshots in project files `p4s2/wand-tip-*.png`.
 - 2026-12-07 P4.S2b wand fix ([PR 24](https://github.com/DdraigFawr13/Project-Merlin/pull/24), D-021): on Morgan's Pixel the trail did not follow the phone. The wand now reads DeviceOrientationEvent angles instead of integrating gyroscope rates, projects the beam onto a canvas square to its first aim, shows a live aim dot between swings and draws the live trail at a fixed scale. Needs Morgan's phone check.
 - 2026-12-07 P4.S1 voice casting sample (D-022, Proposed): Practice voice on the title screen. Teach each word twice in your own voice; speak a spell and it is split into words on the phone (MFCC and one-pass DTW against your voice prints), graded on clarity, pace, pauses and a clean finish, cast through the same engine, Maren names one fault. No audio kept or sent (`docs/security/voice-microphone.md`). Morgan picked every recommendation on round `questions-voice-1`: keep matching the player's own voice. Fake-microphone run and screenshots in project files `p4s1/`.
-- 2026-12-07 P4.S2 wand casting sample ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021, Proposed): Practice wand on the title screen. Ready wand asks for motion (iOS), hold to swing, the trail is drawn over the ideal motion with the lost third marked, Maren names one fault, and swings cast through `resolveCast` as one spell. Seven one-stroke motions in `src/data/wand.json`, DTW reader in `src/engine/wand/`, Maren's wand lines in `src/data/mentor-wand.json`. Drag fallback without a gyroscope. Taste calls on round `questions-wand-1` (open). Screenshots in project files `p4s2/`.
+- 2026-12-07 P4.S2 wand casting sample ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021): Practice wand on the title screen. Ready wand asks for motion (iOS), hold to swing, the trail is drawn over the ideal motion with the lost third marked, Maren names one fault, and swings cast through `resolveCast` as one spell. Seven one-stroke motions in `src/data/wand.json`, DTW reader in `src/engine/wand/`, Maren's wand lines in `src/data/mentor-wand.json`. Drag fallback without a gyroscope. Morgan picked every recommendation on round `questions-wand-1`: these motions, hold to swing, strictness as proposed. Screenshots in project files `p4s2/`.
 
 ## Next
 
-1. Morgan swings Practice wand and speaks in Practice voice on the phone, and answers round `questions-wand-1` (voice round answered); tune D-021 and D-022 on that (built swings and voices are not evidence).
+1. Morgan swings Practice wand (as a 30 cm wand's tip) and speaks in Practice voice on the phone (both rounds answered); tune D-021 and D-022 numbers on that (built swings and voices are not evidence).
 2. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
 3. Morgan plays heart and vessel (D-020, built in P3.S1 to S3) on the phone; tune its numbers, the Unda and Murus glyphs and Maren's new lines on those findings. Murus is not taught in the Prologue yet and has no ward effect: decide with Morgan when its use is planned.
 4. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
@@ -39,7 +39,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 - Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, closed; `questions-wand-1`, open; `questions-voice-1`, closed).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, closed; `questions-wand-1`, closed; `questions-voice-1`, closed).
 
 ## Open questions
 
@@ -49,6 +49,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Decisions since the last plan update
 
+- 2026-12-07 D-021 wand casting sample accepted for direction on round `questions-wand-1` (seven motions, hold to swing, strictness as proposed); numbers Proposed.
 - 2026-12-07 D-022 voice casting sample accepted for direction on round `questions-voice-1` (own voice prints, two takes, tap and stop on a pause); numbers Proposed.
 - 2026-12-07 D-021 wand casting sample: seven motions, DTW reader, Practice only (Proposed).
 - 2026-12-06 D-020 spell grammar: heart and vessel, one grammar for every method, harsher grading, marks on the ink (Morgan's round).
