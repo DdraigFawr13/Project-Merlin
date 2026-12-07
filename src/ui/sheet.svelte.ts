@@ -6,6 +6,8 @@ import { coarsePlace, judgeDusk, keepDusk } from '../game/dusk.ts';
 import type { DuskSetting, DuskVerdict, Now } from '../game/dusk.ts';
 import { recordPractice, recordQuest, recordSpell } from '../game/progress.ts';
 import type { Progress } from '../game/progress.ts';
+import { questDust, rebuild } from '../game/tower.ts';
+import type { Rebuilt, Tower } from '../game/tower.ts';
 import { freshSave, loadSave, setAsideAndStartFresh, writeSave } from '../game/save.ts';
 import type { SaveData, SaveStore } from '../game/save.ts';
 
@@ -36,8 +38,8 @@ class Sheet {
     else this.problem = loaded.problem;
   }
 
-  #set(progress: Progress, dusk: DuskSetting | null = this.save.dusk) {
-    this.save = { ...this.save, progress, dusk };
+  #set(progress: Progress, dusk: DuskSetting | null = this.save.dusk, tower: Tower = this.save.tower) {
+    this.save = { ...this.save, progress, dusk, tower };
     if (this.problem) return;
     try {
       writeSave(this.#store, this.save);
@@ -56,8 +58,20 @@ class Sheet {
   cast(result: CastResult, runeGrades: readonly number[]) {
     this.#set(recordSpell(this.progress, result, runeGrades));
   }
+  get tower(): Tower {
+    return this.save.tower;
+  }
+
   quest(id: string) {
-    this.#set(recordQuest(this.progress, id));
+    // Dust first: it pays only while the step is not yet among the finished quests.
+    const tower = questDust(this.tower, id, this.progress.quests);
+    this.#set(recordQuest(this.progress, id), this.save.dusk, tower);
+  }
+  /** Spend ember dust on the next room; a refusal changes nothing. */
+  rebuild(id: string): Rebuilt {
+    const r = rebuild(this.tower, id);
+    if (r.ok) this.#set(this.progress, this.save.dusk, r.tower);
+    return r;
   }
   /** A spell cast on the dusk screen: records the cast, then keeps the ritual if it counts. */
   duskCast(result: CastResult, runeGrades: readonly number[]): DuskVerdict {

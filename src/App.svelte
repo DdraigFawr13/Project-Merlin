@@ -51,6 +51,12 @@
 
   const entries: { id: string; label: string; note: string; open: Loader }[] = [
     {
+      id: 'tower',
+      label: 'The tower',
+      note: 'Rebuild the Archive; the spell book is in the Library',
+      open: () => import('./ui/Tower.svelte'),
+    },
+    {
       id: 'yard',
       label: 'Training yard',
       note: 'Runes, voice and wand; Maren names one fault',

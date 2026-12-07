@@ -388,6 +388,27 @@ const resumedWraith = await page
   .then(() => true)
   .catch(() => false);
 await page.getByRole('button', { name: /Back to the title/ }).click();
+// P6.S1: the tower shows the dust the two finished scenes paid, the Library rebuilt, and its spell
+// book lists every word with its rune.
+await page.getByRole('button', { name: /The tower/ }).click();
+const towerDust = await page
+  .locator('.where')
+  .textContent({ timeout: 5000 })
+  .catch(() => '');
+const libraryBuilt = await page.locator('#room-library .chip').textContent();
+const hearthHallShut = await page.getByRole('button', { name: /Rebuild for 30 ember dust/ }).isDisabled();
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600); // let the screen fade in
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/tower.png`, fullPage: true });
+const towerWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+await page.getByRole('button', { name: 'Open the spell book' }).click();
+const bookWords = await page.locator('.words li').count();
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600); // let the screen fade in
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/spell-book.png`, fullPage: true });
+const bookWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+await page.getByRole('button', { name: 'Back to the tower' }).click();
+await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: 'Settings' }).click();
 await page.getByRole('switch', { name: 'Sound' }).uncheck();
 await page.reload();
@@ -432,9 +453,15 @@ if (precisionAfterReload !== precisionBeforeReload)
 if (!/Scene 3 of 3/.test(continueAt ?? ''))
   fail(`title: Continue should name scene 3 of 3, got "${continueAt}"`);
 if (!resumedWraith) fail('title: Continue did not open the Prologue at the Ash Wraith');
+if (towerDust !== 'Ember dust: 10') fail(`tower: two finished scenes should pay 10 dust, got "${towerDust}"`);
+if (libraryBuilt !== 'Rebuilt') fail(`tower: the Library should start rebuilt, got "${libraryBuilt}"`);
+if (!hearthHallShut) fail('tower: Rebuild the Hearth hall is open with 10 of 30 dust');
+if (bookWords !== 7) fail(`tower: the spell book should list 7 words, found ${bookWords}`);
+if (towerWidth > 390 || bookWidth > 390)
+  fail(`tower: horizontal scroll at 390 px (tower ${towerWidth}, spell book ${bookWidth})`);
 if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
 if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, settings are kept, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);

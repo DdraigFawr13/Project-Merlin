@@ -1,0 +1,53 @@
+{
+  "rulesVersion": 1,
+  "note": "The tower (P6.S1, D-024): the Ember Archive rebuilt room by room with ember dust. Rooms are in story order; the first is open from the start. Costs, quest dust, names and every line are proposed defaults for Morgan to change (draft: true until Morgan has seen them).",
+  "draft": true,
+  "start": { "dust": 0, "rooms": ["library"] },
+  "questDust": {
+    "prologue:cold-hearth": 5,
+    "prologue:water-and-ash": 5,
+    "prologue:ash-wraith": 20
+  },
+  "rooms": [
+    {
+      "id": "library",
+      "name": "Library",
+      "cost": 0,
+      "holds": "The spell book, and Maren's lessons.",
+      "dark": "Shelves of ash and a few books that did not burn.",
+      "lit": "The shelves are swept and the spell book lies open on the reading desk."
+    },
+    {
+      "id": "hearth-hall",
+      "name": "Hearth hall",
+      "cost": 30,
+      "holds": "The great hearth you lit, a place to rest, and new quests.",
+      "dark": "The hearth is warm again, but the hall around it is still rubble.",
+      "lit": "Benches by the fire, and a board where the town pins its troubles."
+    },
+    {
+      "id": "observatory",
+      "name": "Observatory",
+      "cost": 60,
+      "holds": "Lux at dusk, under the open sky.",
+      "dark": "A cracked dome at the top of the stairs, open to the snow.",
+      "lit": "The dome is whole and the brass rings turn with the stars."
+    },
+    {
+      "id": "alchemy",
+      "name": "Alchemy bench",
+      "cost": 100,
+      "holds": "Draughts brewed from what your chores bring in.",
+      "dark": "Broken glass and a cold burner.",
+      "lit": "Clean glass, a steady burner and jars with new labels."
+    },
+    {
+      "id": "forge",
+      "name": "Forge",
+      "cost": 150,
+      "holds": "Wands, rings and robes, made and mended.",
+      "dark": "An anvil under a fallen beam.",
+      "lit": "The anvil rings and the bellows breathe."
+    }
+  ]
+}
