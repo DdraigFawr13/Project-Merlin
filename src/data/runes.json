@@ -1,6 +1,6 @@
 {
-  "rulesVersion": 5,
-  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015). P3.S2 (D-020): the forms are vessels, traced as the ring around the heart: Sphaera a circle, Unda an open arc over the top, Murus a diamond (rules version 5).",
+  "rulesVersion": 6,
+  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015). P3.S2 (D-020): the forms are vessels, traced as the ring around the heart: Sphaera a circle, Unda an open arc over the top, Murus a diamond (rules version 5). P3.S3: a closed vessel (closed: true) loses points when left open (vesselGap*), and a heart off the vessel's centre loses points (compose.heart*), all proposed (rules version 6).",
   "recognise": {
     "points": 32,
     "maxDistance": 0.025,
@@ -22,7 +22,10 @@
     "slantTolerance": 4,
     "slantPerDegree": 1.5,
     "slantMax": 20,
-    "durationMax": 15
+    "durationMax": 15,
+    "vesselGapTolerance": 0.1,
+    "vesselGapPerUnit": 100,
+    "vesselGapMax": 15
   },
   "runes": [
     {
@@ -162,7 +165,8 @@
       ],
       "durationMs": [400, 2500],
       "hint": "Sphere vessel: one circle, starting at the top and going clockwise.",
-      "slant": false
+      "slant": false,
+      "closed": true
     },
     {
       "word": "unda",
@@ -212,7 +216,8 @@
         ]
       ],
       "durationMs": [500, 3000],
-      "hint": "Ward vessel: a diamond, from the top corner clockwise: right, bottom, left and back to the top."
+      "hint": "Ward vessel: a diamond, from the top corner clockwise: right, bottom, left and back to the top.",
+      "closed": true
     },
     {
       "word": "magna",
@@ -229,5 +234,10 @@
       "durationMs": [400, 2500],
       "hint": "Crown: one stroke from the bottom left, up to the first peak, down to the middle, up to the second peak and down."
     }
-  ]
+  ],
+  "compose": {
+    "heartFreeOffset": 0.15,
+    "heartPerUnit": 30,
+    "heartMax": 10
+  }
 }

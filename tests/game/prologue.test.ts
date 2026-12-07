@@ -78,7 +78,7 @@ describe('casting a spell rune by rune', () => {
   });
 
   it('names bad grammar before any rune fault', () => {
-    const o = castSpell([traced('sphaera'), traced('aqua')], fightCtx);
+    const o = castSpell([traced('aqua'), traced('sphaera'), traced('unda')], fightCtx);
     expect(o.result.fizzleReason).toBe('grammar');
     expect(o.line.key).toBe('grammar');
   });
@@ -233,5 +233,50 @@ describe('heart and vessel ink (D-020)', () => {
     expect(traced('murus').template.word).toBe('murus');
     expect(rune('unda').strokes[0].at(0)!.y).toBeGreaterThan(60); // starts low on the left
     expect(rune('murus').strokes[0]).toHaveLength(5); // a closed diamond, top corner to top corner
+  });
+});
+
+describe('grammar faults in the circle (D-020)', () => {
+  const heartAt = (word: string, dx: number): TracedRune => {
+    const t = rune(word);
+    const s = t.strokes.map((st) =>
+      st.map((p) => ({ x: 50 + dx + (p.x - 50) * 0.4, y: 50 + (p.y - 50) * 0.4 })),
+    );
+    const r = readRune(draw(s, { durationMs: mid(t) }));
+    if (!r.rune) throw new Error(`${word} unreadable`);
+    return r.rune;
+  };
+
+  it('charges a heart drawn off the vessel’s centre, more the further off, up to the cap', () => {
+    const near = castSpell([heartAt('aqua', 2), traced('sphaera')], fightCtx);
+    expect(near.result.faults.some((f) => f.code === 'heart-off-centre')).toBe(false);
+    const off = castSpell([heartAt('aqua', 10), traced('sphaera')], fightCtx);
+    // 10 units off a 40-unit ring is 0.25 of its radius: (0.25 - 0.15) x 30 = 3 points.
+    expect(off.result.primaryFault).toMatchObject({ code: 'heart-off-centre', cost: 3, wordIndex: 0 });
+    expect(off.result.grade).toBe(97);
+    const far = castSpell([heartAt('aqua', 30), traced('sphaera')], fightCtx);
+    expect(far.result.primaryFault).toMatchObject({ code: 'heart-off-centre', cost: set.compose.heartMax });
+    expect(far.line.key).toBe('heart-off-centre');
+    expect(far.result.fizzled).toBe(false);
+  });
+
+  it('grades a vessel drawn before its heart, and names it, but still casts', () => {
+    const o = castSpell([traced('sphaera'), traced('aqua')], fightCtx);
+    expect(o.result).toMatchObject({ fizzled: false, spell: { name: 'Aqua Sphaera' } });
+    expect(o.result.primaryFault).toMatchObject({ code: 'spell-order', cost: 20, word: 'sphaera' });
+    expect(o.line.text).toContain('Sphaera came before its turn');
+    expect(o.runeIndex).toBe(0);
+  });
+
+  it('charges a closed vessel left open, never an Unda, which is open by design', () => {
+    const sphaera = rune('sphaera');
+    const gapped = readRune(draw([sphaera.strokes[0].slice(0, 27)], { durationMs: mid(sphaera) })).rune!;
+    expect(gapped.template.word).toBe('sphaera');
+    const open = gapped.reading.cast!.faults!.find((f) => f.code === 'vessel-open');
+    expect(open?.cost).toBeGreaterThan(0);
+    expect(open?.cost).toBeLessThanOrEqual(set.grading.vesselGapMax);
+    const shut = (w: string) => traced(w).reading.cast!.faults ?? [];
+    for (const w of ['sphaera', 'murus', 'unda'])
+      expect(shut(w).some((f) => f.code === 'vessel-open')).toBe(false);
   });
 });

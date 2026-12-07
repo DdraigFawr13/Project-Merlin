@@ -3,27 +3,31 @@
 import type { Cast, CastContext, CastResult, Fault, Lexicon, Spell, Word } from './types.ts';
 import { STRONG_FROM, UNKNOWN_WORD_MANA_FACTOR, band, potency } from './rules.ts';
 
-/** Grammar: Element, Form, optional Target, optional Power, in that order, each at most once. */
+/**
+ * Grammar (D-020): one Element (the heart) and one Form (the vessel), with an optional Target and
+ * Power, each at most once. The same grammar for runes, words and motions. A missing heart or
+ * vessel, or a repeated part, is no spell (fusion comes later). Parts out of the order Element,
+ * Form, Target, Power still make the spell; `outOfTurn` is the first word that came before its
+ * turn, for a graded "spell-order" fault.
+ */
 const ORDER = ['element', 'form', 'target', 'power'] as const;
 
-function parseSpell(words: readonly Word[]): Spell | null {
+function parseSpell(words: readonly Word[]): { spell: Spell; outOfTurn: number } | null {
   const found: Partial<Record<(typeof ORDER)[number], Word>> = {};
-  let last = -1;
   for (const w of words) {
-    const at = ORDER.indexOf(w.slot);
-    if (at <= last) return null; // out of order or repeated slot (fusion comes later)
+    if (found[w.slot]) return null;
     found[w.slot] = w;
-    last = at;
   }
   if (!found.element || !found.form) return null;
+  const sorted = ORDER.filter((s) => found[s]).map((s) => found[s]!);
   const spell: Spell = {
     element: found.element.id,
     form: found.form.id,
-    name: words.map((w) => w.name).join(' '),
+    name: sorted.map((w) => w.name).join(' '),
   };
   if (found.target) spell.target = found.target.id;
   if (found.power) spell.power = found.power.id;
-  return spell;
+  return { spell, outOfTurn: words.findIndex((w, i) => w !== sorted[i]) };
 }
 
 /** Mana depends only on the words used, never on the grade. */
@@ -88,16 +92,36 @@ export function resolveCast(cast: Cast, lexicon: Lexicon, ctx: CastContext = {})
       : wc,
   );
 
-  const faults: Fault[] = graded
-    .flatMap((wc, wordIndex) => (wc.faults ?? []).map((f) => ({ ...f, wordIndex, word: wc.word })))
-    .sort(compareFaults);
+  const parsed = parseSpell(words);
+  const spell = parsed?.spell ?? null;
 
-  const grade = spellGrade(
-    graded.map((wc) => wc.grade),
-    lexicon,
+  // Faults about the spell as a whole cost its grade, not a word's (D-020): parts out of turn, and
+  // whatever the method's grader found about how the parts sit together (a heart off-centre).
+  const spellFaults = [
+    ...(parsed && parsed.outOfTurn >= 0 && lexicon.orderCost > 0
+      ? [{ code: 'spell-order', cost: lexicon.orderCost, wordIndex: parsed.outOfTurn }]
+      : []),
+    ...(cast.faults ?? []).map((f) => {
+      if (!Number.isInteger(f.wordIndex) || f.wordIndex < 0 || f.wordIndex >= words.length)
+        throw new Error(`cast: spell fault "${f.code}" names no word`);
+      return f;
+    }),
+  ];
+
+  const faults: Fault[] = [
+    ...graded.flatMap((wc, wordIndex) => (wc.faults ?? []).map((f) => ({ ...f, wordIndex, word: wc.word }))),
+    ...spellFaults.map((f) => ({ ...f, word: words[f.wordIndex].id })),
+  ].sort(compareFaults);
+
+  const lost = spellFaults.reduce((s, f) => s + f.cost, 0);
+  const grade = Math.max(
+    0,
+    spellGrade(
+      graded.map((wc) => wc.grade),
+      lexicon,
+    ) - lost,
   );
 
-  const spell = parseSpell(words);
   const knows = (id: string) => ctx.known!.has(id) || ctx.partlyKnown?.has(id) === true;
   const unknown = ctx.known ? words.some((w) => !knows(w.id)) : false;
   let mana = manaCost(words);

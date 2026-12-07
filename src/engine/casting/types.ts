@@ -50,6 +50,8 @@ export interface Lexicon {
     /** A spell is Strong only when every word grades at least this; 0 means no limit. */
     strongNeedsEach: number;
   };
+  /** Grade points a spell loses when its parts come out of order, as a "spell-order" fault (D-020, proposed). */
+  orderCost: number;
 }
 
 /** One fault found by a grader (rune, voice or wand) in one word of the cast. */
@@ -78,8 +80,16 @@ export interface Fault extends FaultInput {
   word: string;
 }
 
+/** A fault about the spell as a whole, found by the method's own grader, such as a heart drawn off-centre (D-020). */
+export interface SpellFaultInput extends FaultInput {
+  /** The word the fault is about. */
+  wordIndex: number;
+}
+
 export interface Cast {
   words: readonly WordCast[];
+  /** Faults about how the parts sit together; they cost the spell's grade, not a word's. */
+  faults?: readonly SpellFaultInput[];
 }
 
 export interface CastContext {
