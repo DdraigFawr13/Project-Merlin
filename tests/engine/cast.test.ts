@@ -28,9 +28,32 @@ describe('resolveCast', () => {
     expect(r.spell?.name).toBe('Aqua Unda');
   });
 
-  it('uses the mean of the word grades, rounded', () => {
-    expect(resolveCast({ words: [...at(89, 'lux'), ...at(90, 'sphaera')] }, lex).grade).toBe(90);
-    expect(resolveCast({ words: [...at(70, 'lux'), ...at(81, 'sphaera')] }, lex).grade).toBe(76);
+  it('counts the weakest word for half the grade, rounded (D-020)', () => {
+    expect(lex.spellGrade).toEqual({ weakestWeight: 0.5, strongNeedsEach: 90 });
+    expect(resolveCast({ words: [...at(70, 'lux'), ...at(81, 'sphaera')] }, lex).grade).toBe(73); // (75.5 + 70) / 2
+    // The idea note's example: 92, 88, 61 was a Sound 80 as a mean; now 71, Weak.
+    const r = resolveCast({ words: [...at(92, 'ignis'), ...at(88, 'sphaera'), ...at(61, 'magna')] }, lex);
+    expect(r).toMatchObject({ grade: 71, band: 'weak' });
+  });
+
+  it('is Strong only when every word grades 90 or more (D-020)', () => {
+    expect(resolveCast({ words: [...at(90, 'lux'), ...at(95, 'sphaera')] }, lex)).toMatchObject({
+      grade: 91,
+      band: 'strong',
+      critical: true,
+    });
+    // 89 and 100 would make 92; one word under 90 stops it just under Strong.
+    expect(resolveCast({ words: [...at(89, 'lux'), ...at(100, 'sphaera')] }, lex)).toMatchObject({
+      grade: 89,
+      band: 'sound',
+      critical: false,
+    });
+  });
+
+  it('keeps a plain mean when the lexicon sets no spell grade rule (D-010)', () => {
+    const plain = { ...lex, spellGrade: { weakestWeight: 0, strongNeedsEach: 0 } };
+    expect(resolveCast({ words: [...at(89, 'lux'), ...at(90, 'sphaera')] }, plain).grade).toBe(90);
+    expect(resolveCast({ words: [...at(70, 'lux'), ...at(81, 'sphaera')] }, plain).grade).toBe(76);
   });
 
   it('applies the target affinity of the spell element', () => {
@@ -73,7 +96,8 @@ describe('resolveCast', () => {
     const full = resolveCast({ words: at(90, 'aqua', 'sphaera', 'magna') }, lex);
     const part = resolveCast({ words: at(90, 'aqua', 'sphaera', 'magna') }, lex, { known, partlyKnown });
     expect(lex.partlyKnownCost).toBe(15);
-    expect(part).toMatchObject({ fizzled: false, grade: 85, band: 'sound', mana: full.mana });
+    // (90 + 90 + 75) / 3 = 85 and the weakest 75 make 80.
+    expect(part).toMatchObject({ fizzled: false, grade: 80, band: 'sound', mana: full.mana });
     expect(part.primaryFault).toEqual({ code: 'partly-known', cost: 15, wordIndex: 2, word: 'magna' });
     expect(part.potency).toBeLessThan(full.potency);
   });
@@ -89,7 +113,7 @@ describe('resolveCast', () => {
       lex,
       { partlyKnown: new Set(['unda']) },
     );
-    expect(r.grade).toBe(40); // (80 + max(0, 10 - 15)) / 2
+    expect(r.grade).toBe(20); // mean (80 + max(0, 10 - 15)) / 2 = 40, weakest 0
     expect(r.faults.map((f) => f.code)).toEqual(['shape', 'partly-known']);
   });
 

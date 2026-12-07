@@ -1,7 +1,7 @@
 // The one function that turns a graded cast into an outcome. Preview and commit both call it
 // (GAME-02). Pure and deterministic: no randomness, no clock, no story state (GAME-01).
 import type { Cast, CastContext, CastResult, Fault, Lexicon, Spell, Word } from './types.ts';
-import { UNKNOWN_WORD_MANA_FACTOR, band, potency } from './rules.ts';
+import { STRONG_FROM, UNKNOWN_WORD_MANA_FACTOR, band, potency } from './rules.ts';
 
 /** Grammar: Element, Form, optional Target, optional Power, in that order, each at most once. */
 const ORDER = ['element', 'form', 'target', 'power'] as const;
@@ -53,6 +53,20 @@ function compareFaults(a: Fault, b: Fault): number {
   );
 }
 
+/**
+ * The spell's grade (D-020): the mean of its word grades, with the weakest word counted for
+ * `weakestWeight` of the whole, so one sloppy rune cannot hide behind good ones. Below
+ * `strongNeedsEach` on any word the spell cannot be Strong, so its grade stops just under Strong.
+ */
+export function spellGrade(grades: readonly number[], lexicon: Lexicon): number {
+  if (grades.length === 0) return 0;
+  const { weakestWeight, strongNeedsEach } = lexicon.spellGrade;
+  const mean = grades.reduce((s, g) => s + g, 0) / grades.length;
+  const weakest = Math.min(...grades);
+  const grade = Math.round((1 - weakestWeight) * mean + weakestWeight * weakest);
+  return weakest < strongNeedsEach ? Math.min(grade, STRONG_FROM - 1) : grade;
+}
+
 export function resolveCast(cast: Cast, lexicon: Lexicon, ctx: CastContext = {}): CastResult {
   const words = cast.words.map((wc) => {
     const word = lexicon.words.get(wc.word);
@@ -78,9 +92,10 @@ export function resolveCast(cast: Cast, lexicon: Lexicon, ctx: CastContext = {})
     .flatMap((wc, wordIndex) => (wc.faults ?? []).map((f) => ({ ...f, wordIndex, word: wc.word })))
     .sort(compareFaults);
 
-  // Assumed (D-010): the cast's grade is the mean of its word grades, rounded to a whole number.
-  const grade =
-    graded.length === 0 ? 0 : Math.round(graded.reduce((s, wc) => s + wc.grade, 0) / graded.length);
+  const grade = spellGrade(
+    graded.map((wc) => wc.grade),
+    lexicon,
+  );
 
   const spell = parseSpell(words);
   const knows = (id: string) => ctx.known!.has(id) || ctx.partlyKnown?.has(id) === true;

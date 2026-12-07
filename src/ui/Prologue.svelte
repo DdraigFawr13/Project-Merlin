@@ -12,14 +12,17 @@
   } from '../game/prologue.ts';
   import type { FightState, SpellOutcome } from '../game/prologue.ts';
   import CastPad from './CastPad.svelte';
+  import PointsList from './PointsList.svelte';
   import SpellSeal from './SpellSeal.svelte';
   import ReplayView from './Replay.svelte';
   import { masteryBonus } from '../game/progress.ts';
   import type { Spell } from '../engine/casting/index.ts';
+  import { defaultRuneSet } from '../engine/runes/index.ts';
   import { sheet } from './sheet.svelte.ts';
 
   let { onback }: { onback: () => void } = $props();
 
+  const runeName = (w: string) => defaultRuneSet.runes.find((r) => r.word === w)?.name ?? w;
   const bandLabel = { fizzle: 'Fizzles', weak: 'Weak', sound: 'Sound', strong: 'Strong' } as const;
 
   let index = $state(0);
@@ -97,20 +100,12 @@
     </p>
     <p class="line"><span class="who">Maren:</span> {o.line.text}</p>
     <div class="replay"><ReplayView replay={o.replay} /></div>
-    <details>
-      <summary>Every fault ({o.result.faults.length}), mana and potency</summary>
-      {#if o.result.faults.length > 0}
-        <ul>
-          {#each o.result.faults as f, i (i)}
-            <li>
-              {f.word}: <code>{f.code}</code>{#if f.segment !== undefined}, stroke {f.segment + 1}{/if}
-              <span class="cost">−{f.cost}</span>
-            </li>
-          {/each}
-        </ul>
-      {/if}
+    <PointsList
+      runes={o.words.map((w, i) => ({ name: runeName(w), grade: o.runeGrades[i] }))}
+      faults={o.result.faults}
+    >
       <p class="small">Mana {o.result.mana} · potency {o.result.potency.toFixed(1)}</p>
-    </details>
+    </PointsList>
   </section>
 {/snippet}
 
@@ -321,24 +316,6 @@
   }
   .who {
     color: var(--accent);
-  }
-  details {
-    color: var(--muted);
-    font-size: 15px;
-  }
-  summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-  details ul {
-    margin: 8px 0 0;
-    padding-left: 18px;
-  }
-  .cost {
-    float: right;
-    font-variant-numeric: tabular-nums;
   }
   .small {
     margin-top: 6px;

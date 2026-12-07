@@ -56,5 +56,13 @@ export function parseMentorData(raw: unknown): MentorData {
   ]) {
     if (typeof d.lines[k] !== 'string' || d.lines[k] === '') throw new Error(`mentor: missing line "${k}"`);
   }
-  return { ordinals: d.ordinals, lines: d.lines };
+  const names = d.names ?? {};
+  if (typeof names !== 'object' || Object.values(names).some((v) => typeof v !== 'string' || v === ''))
+    throw new Error('mentor: names must be non-empty text');
+  return { ordinals: d.ordinals, lines: d.lines, names };
+}
+
+/** The short label for a fault in the points list; an unnamed code shows as itself. */
+export function faultName(code: string, data: MentorData): string {
+  return data.names[code] ?? code;
 }

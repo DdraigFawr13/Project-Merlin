@@ -9,6 +9,7 @@
   import ReplayView from './Replay.svelte';
   import RingMarks from './RingMarks.svelte';
   import RuneGuide from './RuneGuide.svelte';
+  import PointsList from './PointsList.svelte';
   import SpellSeal from './SpellSeal.svelte';
   import { sheet } from './sheet.svelte.ts';
 
@@ -132,18 +133,8 @@
         </p>
       {/if}
       <p class="line"><span class="who">Maren:</span> {result.line.text}</p>
-      {#if result.faults.length > 0}
-        <details>
-          <summary>All faults ({result.faults.length})</summary>
-          <ul>
-            {#each result.faults as f, i (i)}
-              <li>
-                <code>{f.code}</code>{#if f.segment !== undefined}, stroke {f.segment + 1}{/if}
-                <span class="cost">−{f.cost}</span>
-              </li>
-            {/each}
-          </ul>
-        </details>
+      {#if result.template && result.grade !== null && result.faults.length > 0}
+        <PointsList runes={[{ name: result.template.name, grade: result.grade }]} faults={result.faults} />
       {/if}
     </section>
   {/if}
@@ -305,24 +296,6 @@
   }
   .who {
     color: var(--accent);
-  }
-  details {
-    color: var(--muted);
-    font-size: 15px;
-  }
-  summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-  ul {
-    margin: 0;
-    padding-left: 18px;
-  }
-  .cost {
-    float: right;
-    font-variant-numeric: tabular-nums;
   }
   .actions {
     display: flex;

@@ -87,8 +87,21 @@ const replayShown = await page.getByRole('img', { name: 'Your trace over the ide
 const idealDrawing = await page.evaluate(
   () => document.querySelector('figure path[pathLength]')?.getAnimations()[0]?.playState === 'running',
 );
+// P3.S1 (D-020): once the replay has played, the out-of-turn stroke is marked on the ink with its
+// cost; a tap on the mark gives Maren's line for it.
+await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+const mark = page.getByRole('button', { name: /^Lost 20 points\. Show Maren's line/ });
+const marked = await mark
+  .waitFor({ timeout: 8000 })
+  .then(() => true)
+  .catch(() => false);
+if (marked) await mark.click();
+const markLine = await page
+  .locator('.tap .said')
+  .first()
+  .textContent()
+  .catch(() => '');
 if (process.env.SMOKE_SHOTS) {
-  await page.waitForTimeout(2500);
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/practice-replay.png`, fullPage: true });
 }
@@ -192,6 +205,8 @@ if (!replayShown) fail('practice: replay not shown');
 if (stillGuides.length)
   fail(`practice: these rune guides did not draw themselves: ${stillGuides.join(', ')}`);
 if (!idealDrawing) fail('practice: the replay ideal did not draw itself');
+if (!marked) fail('practice: the out-of-turn stroke was not marked with its 20 points');
+if (!/out of turn/.test(markLine ?? '')) fail(`practice: tapping the mark gave "${markLine}"`);
 if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidth ${practiceWidth})`);
 if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
@@ -204,6 +219,6 @@ if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload')
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, prologue shows a rune guide and lights the hearth and hits the Wraith, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);

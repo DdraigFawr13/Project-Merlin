@@ -41,6 +41,6 @@ export function practise(trace: RuneTrace, intended?: RuneTemplate, reader = def
     band: band(result.grade),
     faults: result.faults,
     line: say({ template, fault, drawnStrokes, intended }, defaultMentor),
-    replay: buildReplay(trace, template, fault),
+    replay: buildReplay(trace, template, fault, result.faults, defaultMentor),
   };
 }

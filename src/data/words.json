@@ -1,7 +1,8 @@
 {
-  "rulesVersion": 2,
+  "rulesVersion": 3,
   "partlyKnownCost": 15,
-  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3. partlyKnownCost: grade points a partly known word loses (D-013, proposed).",
+  "spellGrade": { "weakestWeight": 0.5, "strongNeedsEach": 90 },
+  "note": "Slice words (docs/specs/first.md). mana, base and potencyMultiplier are proposed defaults to tune (D-010); costMultiplier for Magna is the pitch's x3. partlyKnownCost: grade points a partly known word loses (D-013, proposed). spellGrade: the weakest word counts for half the spell's grade, and Strong needs every word at 90 or more (D-020, proposed).",
   "words": [
     { "id": "ignis", "name": "Ignis", "slot": "element", "mana": 2 },
     { "id": "aqua", "name": "Aqua", "slot": "element", "mana": 2 },

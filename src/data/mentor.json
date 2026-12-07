@@ -1,5 +1,5 @@
 {
-  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5). Wording accepted by Morgan with a little more warmth (form round questions-slice-text-1, D-012); the diagnosis comes from the grader, never from these lines (GAME-03).",
+  "note": "Maren's lines for the mentor (P1.S4). One line per fault code the rune grader emits (src/engine/runes/grade.ts), plus clean, unreadable and misread. Placeholders: {rune} rune name, {stroke} ordinal of the template stroke (first, second, ...), {expected} and {drawn} stroke counts, {min} and {max} the rune's duration band in seconds, {hint} the rune's drawing hint, {intended} the rune the player chose, {cost} the grade points the named fault cost. grammar, unknown-word and partly-known are for whole spells (P1.S5). Wording accepted by Morgan with a little more warmth (form round questions-slice-text-1, D-012); the diagnosis comes from the grader, never from these lines (GAME-03). names: the short label for each fault code in the points list (D-020, proposed).",
   "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"],
   "lines": {
     "clean": "Clean. Your {rune} is true; nothing to correct. Well done.",
@@ -18,5 +18,16 @@
     "grammar": "Those runes make no spell. An element first, then a form, then Magna if you dare. Try again.",
     "unknown-word": "You don't know {rune} yet. A word you have not learnt only sputters. We'll get to it.",
     "partly-known": "You only half know {rune}. Until it is yours it costs you {cost} points of grade. Keep at it."
+  },
+  "names": {
+    "stroke-count": "Wrong number of strokes",
+    "stroke-order": "Stroke out of turn",
+    "stroke-direction": "Stroke drawn backwards",
+    "stroke-shape": "Stroke off its line",
+    "stroke-wobble": "Shaky stroke",
+    "slant": "Rune leans",
+    "too-fast": "Too fast",
+    "too-slow": "Too slow",
+    "partly-known": "Half-learnt word"
   }
 }
