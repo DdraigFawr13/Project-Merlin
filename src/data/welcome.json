@@ -1,0 +1,17 @@
+{
+  "note": "Maren's welcome (P5.S3b, D-023): three cards shown once, before the Prologue, on first launch. Morgan approved the draft on 2026-12-07; card 1's first line was changed after the spell book arrived (D-024).",
+  "cards": [
+    {
+      "title": "What casting is",
+      "text": "A spell is not something you read. It is something you do: you trace its runes with your finger, and the rune does what you drew, no more. Draw it well and it holds. Draw it badly and it fizzles in your hand."
+    },
+    {
+      "title": "How grades work",
+      "text": "Every rune you cast gets a grade out of 100. Ninety and up is Strong, the spell at its full. Seventy-five and up is Sound. Sixty and up is Weak, but it still casts. Below sixty the spell fizzles. After each cast I will tell you the one thing that cost you most. Fix that, and the rest follows."
+    },
+    {
+      "title": "Show rune",
+      "text": "Until your hand knows a rune, turn on Show rune and I will draw it faintly under your finger, with the order and direction of each stroke. Turn it off when you are ready. A rune you can cast without it is a rune you own."
+    }
+  ]
+}
