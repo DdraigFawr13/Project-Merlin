@@ -2,13 +2,21 @@
   // The spell as one circle after the cast (P2.S2, D-017): the first rune's glyph in the middle,
   // the others as small seals on the rim, clockwise from the top. The ring shows the band: lit for
   // Strong or Sound, dim for Weak, cracked for a fizzle. Decoration only: it shows a result.
+  // P3.S2 (D-020): given the player's own ink, the circle is drawn from it instead: their vessel
+  // as the ring's glyph, their heart inside, their marks in their notches.
   import type { Band } from '../engine/casting/index.ts';
   import { defaultRuneSet } from '../engine/runes/index.ts';
-  import { smoothPath } from '../mentor/index.ts';
+  import type { SpellInk } from '../game/prologue.ts';
+  import { pathData, smoothPath } from '../mentor/index.ts';
   import RingMarks from './RingMarks.svelte';
   import type { RingState } from './RingMarks.svelte';
 
-  let { words, band, label }: { words: readonly string[]; band: Band; label: string } = $props();
+  let {
+    words,
+    band,
+    label,
+    ink = null,
+  }: { words: readonly string[]; band: Band; label: string; ink?: readonly SpellInk[] | null } = $props();
 
   const state: RingState = $derived(
     band === 'strong' || band === 'sound' ? 'lit' : band === 'weak' ? 'dim' : 'cracked',
@@ -32,13 +40,19 @@
 
 <svg class="seal {state}" viewBox="-18 -18 136 136" role="img" aria-label={label}>
   <RingMarks {state} />
-  {#each glyphs as g, i (i)}
-    {#if g.seal}<circle class="seal-bg" cx={g.seal.cx} cy={g.seal.cy} r="14" />{/if}
-    <g transform={g.transform}>
-      {#if g.seal}<RingMarks {state} />{/if}
-      {#each g.r.strokes as s, k (k)}<path class="glyph" class:small={!!g.seal} d={smoothPath(s)} />{/each}
-    </g>
-  {/each}
+  {#if ink}
+    {#each ink as part, i (i)}
+      {#each part.strokes as s, k (k)}<path class="glyph ink {part.role}" d={pathData(s)} />{/each}
+    {/each}
+  {:else}
+    {#each glyphs as g, i (i)}
+      {#if g.seal}<circle class="seal-bg" cx={g.seal.cx} cy={g.seal.cy} r="14" />{/if}
+      <g transform={g.transform}>
+        {#if g.seal}<RingMarks {state} />{/if}
+        {#each g.r.strokes as s, k (k)}<path class="glyph" class:small={!!g.seal} d={smoothPath(s)} />{/each}
+      </g>
+    {/each}
+  {/if}
 </svg>
 
 <style>
@@ -57,6 +71,12 @@
   }
   .glyph.small {
     stroke-width: 9;
+  }
+  .glyph.ink {
+    stroke-width: 3.5;
+  }
+  .glyph.ink.mark {
+    stroke-width: 2.5;
   }
   .lit .glyph {
     stroke: var(--accent);

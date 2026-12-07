@@ -90,6 +90,7 @@
   <section class="verdict" aria-live="polite">
     <SpellSeal
       words={o.words}
+      ink={o.ink}
       band={o.result.band}
       label="{o.result.spell?.name ?? 'The spell'} as one circle, {bandLabel[o.result.band]}"
     />

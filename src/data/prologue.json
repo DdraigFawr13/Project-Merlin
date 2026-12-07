@@ -13,7 +13,7 @@
       ],
       "step": {
         "kind": "cast",
-        "prompt": "Cast a spell of fire or light into the hearth: an element rune, then a form rune.",
+        "prompt": "Cast a spell of fire or light into the hearth: an element as the heart, small in the middle, then a form as its vessel around it.",
         "accepts": ["ignis", "lux"],
         "success": [
           "The spell catches in the old ash. The hearth wakes with a low roar and the shadows run up the walls.",
@@ -39,7 +39,7 @@
       ],
       "step": {
         "kind": "cast",
-        "prompt": "Put out the smouldering shelf with a water spell: Aqua, then a form.",
+        "prompt": "Put out the smouldering shelf with a water spell: Aqua as the heart, then a vessel around it.",
         "accepts": ["aqua"],
         "success": [
           "Water hisses across the shelf and the smoke dies.",

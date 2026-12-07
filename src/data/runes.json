@@ -1,6 +1,6 @@
 {
-  "rulesVersion": 4,
-  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015).",
+  "rulesVersion": 5,
+  "note": "Rune glyphs (P2.S2, D-017): own designs in the spirit of rune circles, set inside a ring the game draws; the player traces only the glyph. Points are x, y on a 0-100 box, y down, in drawing order; stroke order and direction matter for grading. Duration bands and grading costs are proposed defaults to tune (D-011, D-015). P3.S2 (D-020): the forms are vessels, traced as the ring around the heart: Sphaera a circle, Unda an open arc over the top, Murus a diamond (rules version 5).",
   "recognise": {
     "points": 32,
     "maxDistance": 0.025,
@@ -161,7 +161,7 @@
         ]
       ],
       "durationMs": [400, 2500],
-      "hint": "Sphere: one circle, starting at the top and going clockwise.",
+      "hint": "Sphere vessel: one circle, starting at the top and going clockwise.",
       "slant": false
     },
     {
@@ -169,47 +169,50 @@
       "name": "Unda",
       "strokes": [
         [
+          [15.4, 70.0],
+          [12.4, 63.7],
+          [10.6, 56.9],
           [10.0, 50.0],
-          [12.3, 45.2],
-          [14.4, 40.7],
-          [16.7, 36.8],
-          [18.9, 33.9],
-          [21.1, 32.0],
-          [23.3, 31.3],
-          [25.6, 32.0],
-          [27.7, 33.9],
-          [30.0, 36.8],
-          [32.3, 40.7],
-          [34.4, 45.2],
-          [36.7, 50.0],
-          [38.9, 54.8],
-          [41.1, 59.3],
-          [43.3, 63.2],
-          [45.6, 66.1],
-          [47.7, 68.0],
-          [50.0, 68.7],
-          [52.3, 68.0],
-          [54.4, 66.1],
-          [56.7, 63.2],
-          [58.9, 59.3],
-          [61.1, 54.8],
-          [63.3, 50.0],
-          [65.6, 45.2],
-          [67.7, 40.7],
-          [70.0, 36.8],
-          [72.3, 33.9],
-          [74.4, 32.0],
-          [76.7, 31.3],
-          [78.9, 32.0],
-          [81.1, 33.9],
-          [83.3, 36.8],
-          [85.6, 40.7],
-          [87.7, 45.2],
-          [90.0, 50.0]
+          [10.6, 43.1],
+          [12.4, 36.3],
+          [15.4, 30.0],
+          [19.4, 24.3],
+          [24.3, 19.4],
+          [30.0, 15.4],
+          [36.3, 12.4],
+          [43.1, 10.6],
+          [50.0, 10.0],
+          [56.9, 10.6],
+          [63.7, 12.4],
+          [70.0, 15.4],
+          [75.7, 19.4],
+          [80.6, 24.3],
+          [84.6, 30.0],
+          [87.6, 36.3],
+          [89.4, 43.1],
+          [90.0, 50.0],
+          [89.4, 56.9],
+          [87.6, 63.7],
+          [84.6, 70.0]
         ]
       ],
       "durationMs": [400, 2500],
-      "hint": "Wave: one and a half waves, left to right, starting upward."
+      "hint": "Wave vessel: one arc from the lower left, up over the top and down to the lower right, open at the bottom."
+    },
+    {
+      "word": "murus",
+      "name": "Murus",
+      "strokes": [
+        [
+          [50.0, 10.0],
+          [90.0, 50.0],
+          [50.0, 90.0],
+          [10.0, 50.0],
+          [50.0, 10.0]
+        ]
+      ],
+      "durationMs": [500, 3000],
+      "hint": "Ward vessel: a diamond, from the top corner clockwise: right, bottom, left and back to the top."
     },
     {
       "word": "magna",

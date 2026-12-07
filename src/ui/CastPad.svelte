@@ -1,11 +1,14 @@
 <script lang="ts">
-  // Cast a spell rune by rune (P1.S5): trace a rune, tap Next rune, trace the next, tap Cast.
-  // Each rune is read when it is added, so an unreadable one is retraced at once. Rules run in
-  // src/game/prologue.ts; this screen only captures touches and hands them over (GAME-02).
+  // Cast a spell part by part (P1.S5, staged in P3.S2 for heart and vessel, D-020): trace the
+  // heart (an element) small in the middle, tap Next part, trace the vessel (a form) as the ring
+  // around it, then any marks (Magna) big over the pad; each mark shrinks into its notch on the
+  // vessel. Every part stays in place on the pad. Each part is read when it is added, so an
+  // unreadable one is retraced at once. Rules run in src/game/prologue.ts; this screen only
+  // captures touches and hands them over (GAME-02).
   import type { CastContext, Spell } from '../engine/casting/index.ts';
-  import { defaultRuneSet } from '../engine/runes/index.ts';
+  import { defaultRuneSet, settleMark, vesselFrame } from '../engine/runes/index.ts';
   import type { TracePoint } from '../engine/runes/index.ts';
-  import { castSpell, readRune } from '../game/prologue.ts';
+  import { castSpell, readRune, roleOf, slotOf } from '../game/prologue.ts';
   import type { SpellOutcome, Teaches, TracedRune } from '../game/prologue.ts';
   import { pathData } from '../mentor/index.ts';
   import { runeGuide } from './guide.svelte.ts';
@@ -30,18 +33,58 @@
   let live: TracePoint[] | null = null;
   let notice = $state('');
   let pad: SVGSVGElement | undefined = $state();
+  /** Marks that have finished shrinking into their notch, by index in `runes`. */
+  let settled: number[] = $state.raw([]);
 
-  // The runes the player knows. With "Show rune" on, the chosen one is laid under the pad to
-  // trace over, numbered in stroke order with arrows for direction (P2.S1).
+  const roles = $derived(runes.map((r) => roleOf(r.template.word)));
+  /** What to trace next: the heart, then its vessel, then marks (D-020). */
+  const stage = $derived(!roles.includes('heart') ? 'heart' : !roles.includes('vessel') ? 'vessel' : 'mark');
+  const stageText = {
+    heart: 'Trace the heart: an element, small in the middle',
+    vessel: 'Trace the vessel: the form, as a ring around the heart',
+    mark: 'Add a mark, traced big, or cast',
+  } as const;
+  const roleName = { heart: 'Heart', vessel: 'Vessel', mark: 'Mark' } as const;
+
+  // The runes the player knows for this stage. With "Show rune" on, the chosen one is laid under
+  // the pad to trace over, numbered in stroke order with arrows for direction (P2.S1); a heart's
+  // guide is drawn small in the middle, where the heart goes.
   const book = $derived(
-    defaultRuneSet.runes.filter((r) => knows.known.includes(r.word) || knows.partlyKnown.includes(r.word)),
+    defaultRuneSet.runes.filter(
+      (r) => (knows.known.includes(r.word) || knows.partlyKnown.includes(r.word)) && roleOf(r.word) === stage,
+    ),
   );
   const shown = $derived(book.find((r) => r.word === runeGuide.word) ?? book[0]);
+  const HEART = 0.4;
+  const guideStrokes = $derived(
+    shown && stage === 'heart'
+      ? shown.strokes.map((s) => s.map((p) => ({ x: 50 + (p.x - 50) * HEART, y: 50 + (p.y - 50) * HEART })))
+      : shown?.strokes,
+  );
   let replayGuide = $state(0);
   function show(word: string) {
     runeGuide.word = word;
     replayGuide++;
   }
+
+  // Where each set mark sits: shrunk into its notch on the player's own vessel, once there is one.
+  const frame = $derived.by(() => {
+    const v = runes.find((r) => roleOf(r.template.word) === 'vessel');
+    return v ? vesselFrame(v.trace.strokes, v.template) : null;
+  });
+  function markStyle(i: number): string {
+    const r = runes[i];
+    if (!frame || roles[i] !== 'mark') return '';
+    const m = settleMark(r.trace.strokes, slotOf(r.template.word), frame);
+    const [f, t, k] = [m.from, settled.includes(i) ? m.to : m.from, settled.includes(i) ? m.scale : 1];
+    return `transform: translate(${t.x}px, ${t.y}px) scale(${k}) translate(${-f.x}px, ${-f.y}px)`;
+  }
+  $effect(() => {
+    const waiting = frame ? roles.flatMap((r, i) => (r === 'mark' && !settled.includes(i) ? [i] : [])) : [];
+    if (waiting.length === 0) return;
+    const id = requestAnimationFrame(() => (settled = [...settled, ...waiting]));
+    return () => cancelAnimationFrame(id);
+  });
 
   function at(e: PointerEvent): TracePoint {
     const r = pad!.getBoundingClientRect();
@@ -62,8 +105,8 @@
   function up() {
     live = null;
   }
-  /** Read the rune on the pad and keep it. False when it was unreadable. */
-  function addRune(): boolean {
+  /** Read the part on the pad and keep it. False when it was unreadable. */
+  function addPart(): boolean {
     if (strokes.length === 0) return true;
     const r = readRune({ strokes });
     strokes = [];
@@ -75,14 +118,16 @@
     return true;
   }
   function cast() {
-    if (!addRune() || runes.length === 0) return;
+    if (!addPart() || runes.length === 0) return;
     const outcome = castSpell(runes, ctx, bonusFor);
     runes = [];
+    settled = [];
     oncast(outcome);
   }
   function clear() {
     strokes = [];
     runes = [];
+    settled = [];
     notice = '';
   }
 </script>
@@ -93,7 +138,7 @@
       <input type="checkbox" role="switch" bind:checked={runeGuide.on} />
       <span>Show rune</span>
     </label>
-    {#if runeGuide.on}
+    {#if runeGuide.on && book.length > 0}
       <div class="book" role="radiogroup" aria-label="Rune to show">
         {#each book as r (r.word)}
           <button
@@ -112,19 +157,25 @@
 
   <p class="spell" aria-live="polite">
     {#if runes.length === 0}
-      <span class="dim">No runes yet</span>
+      <span class="dim">No parts yet</span>
     {:else}
-      {#each runes as r, i (i)}<span class="chip">{r.template.name}</span>{/each}
+      {#each runes as r, i (i)}<span class="chip">
+          <em>{roleName[roles[i]]}</em>
+          {r.template.name}
+        </span>{/each}
     {/if}
   </p>
 
   <div class="pad-wrap">
-    <!-- The ring is drawn for the player; only the glyph inside is traced (D-017). -->
+    <!-- The ring is drawn for the player and fades once the vessel is the ring (D-017, D-020). -->
     <div class="under">
-      <svg viewBox="-14 -14 128 128" aria-hidden="true"><RingMarks /></svg>
-      {#if runeGuide.on && shown}
+      <svg viewBox="-14 -14 128 128" aria-hidden="true">
+        <RingMarks state={stage === 'heart' ? 'idle' : 'dim'} />
+        {#if stage === 'heart'}<circle class="heart-zone" cx="50" cy="50" r={50 * HEART} />{/if}
+      </svg>
+      {#if runeGuide.on && shown && guideStrokes}
         <RuneGuide
-          strokes={shown.strokes}
+          strokes={guideStrokes}
           play={replayGuide}
           faint
           ring={false}
@@ -142,20 +193,26 @@
       role="img"
       aria-label="Trace a rune here"
     >
+      {#each runes as r, i (i)}
+        <g class="part {roles[i]}" style={markStyle(i)}>
+          {#each r.trace.strokes as s, k (k)}<path d={pathData(s)} />{/each}
+        </g>
+      {/each}
       {#each strokes as s, i (i)}
         <path d={pathData(s)} />
       {/each}
-      {#if strokes.length === 0 && !runeGuide.on}<text x="50%" y="50%">
-          {runes.length === 0 ? 'Trace the first rune' : 'Trace the next rune'}
+      {#if strokes.length === 0 && runes.length === 0 && !runeGuide.on}<text x="50%" y="12%">
+          Trace the heart in the middle
         </text>{/if}
     </svg>
   </div>
+  <p class="stage">{stageText[stage]}</p>
 
   {#if notice}<p class="notice"><span class="who">Maren:</span> {notice}</p>{/if}
 
   <div class="actions">
     <button type="button" onclick={clear} disabled={strokes.length === 0 && runes.length === 0}>Clear</button>
-    <button type="button" onclick={addRune} disabled={strokes.length === 0}>Next rune</button>
+    <button type="button" onclick={addPart} disabled={strokes.length === 0}>Next part</button>
     <button
       type="button"
       class="primary"
@@ -243,6 +300,11 @@
     gap: 6px;
     align-items: center;
   }
+  .chip em {
+    color: var(--muted);
+    font: 12px var(--sans);
+    font-style: normal;
+  }
   .chip {
     padding: 2px 12px;
     border-radius: 999px;
@@ -289,6 +351,32 @@
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .pad .part path {
+    stroke: var(--accent);
+    opacity: 0.85;
+  }
+  .pad .part.mark {
+    transform-origin: 0 0;
+    transition: transform 0.6s ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pad .part.mark {
+      transition: none;
+    }
+  }
+  .heart-zone {
+    fill: none;
+    stroke: var(--ring);
+    stroke-width: 0.8;
+    stroke-dasharray: 3 3;
+    stroke-opacity: 0.7;
+  }
+  .stage {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
   }
   .pad text {
     fill: var(--muted);
