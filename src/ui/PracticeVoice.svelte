@@ -3,6 +3,7 @@
   // The rules run in speak() and the voice engine; this screen only listens and shows the result
   // (GAME-02). Sound stays on the phone: only each word's sound pattern is kept, never the audio.
   import { defaultLexicon } from '../engine/casting/index.ts';
+  import GradeCount from './GradeCount.svelte';
   import type { Band, Fault } from '../engine/casting/index.ts';
   import { compareTakes, defaultVoiceSet, learn } from '../engine/voice/index.ts';
   import type { Recording, TakesMatch, VoicePrint } from '../engine/voice/index.ts';
@@ -307,7 +308,9 @@
         <SpellSeal words={spellWords} {band} label="{result.result.spell.name}, {bandLabel[band]}" />
         <p class="grade">
           <span class="name">{result.result.spell.name}</span>
-          <span class="num">{result.result.grade}</span>
+          <span class="num">
+            {#key result}<GradeCount grade={result.result.grade} {band} />{/key}
+          </span>
           <span class="band {band}">{bandLabel[band]}</span>
         </p>
       {/if}

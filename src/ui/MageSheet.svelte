@@ -3,6 +3,7 @@
   // Every number comes from src/game (progress, dusk); this screen only shows them, reads the
   // phone's place when the player asks, and hands dusk casts to the sheet (GAME-02).
   import { defaultLexicon } from '../engine/casting/index.ts';
+  import GradeCount from './GradeCount.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
   import { duskWindow, localDay } from '../game/dusk.ts';
   import type { DuskVerdict } from '../game/dusk.ts';
@@ -187,7 +188,9 @@
       <section class="verdict" aria-live="polite">
         <p class="grade">
           <span class="name">{outcome.result.spell?.name ?? 'No spell'}</span>
-          <span class="num">{outcome.result.grade}</span>
+          <span class="num">
+            {#key outcome}<GradeCount grade={outcome.result.grade} band={outcome.result.band} />{/key}
+          </span>
           <span class="band {outcome.result.band}">{bandLabel[outcome.result.band]}</span>
         </p>
         <p class="line"><span class="who">Maren:</span> {outcome.line.text}</p>
