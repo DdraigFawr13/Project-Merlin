@@ -94,6 +94,15 @@ describe('lessons', () => {
     expect(learn(learnt, 'ventus')).toBe(learnt);
   });
 
+  it('teaches Ventus, Terra and Umbra in the Library, and hides all three at first', () => {
+    expect(towerRules.lessons.map((l) => [l.word, l.room])).toEqual([
+      ['ventus', 'library'],
+      ['terra', 'library'],
+      ['umbra', 'library'],
+    ]);
+    expect(['ventus', 'terra', 'umbra'].map((w) => isKnown(newTower(), w))).toEqual([false, false, false]);
+  });
+
   it('counts Sound and Strong traces toward the Ventus lesson, not Weak', () => {
     const l = lessonFor('ventus')!;
     expect([counts(l, 'strong'), counts(l, 'sound'), counts(l, 'weak'), counts(l, 'fizzle')]).toEqual([

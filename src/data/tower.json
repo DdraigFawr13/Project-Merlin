@@ -65,6 +65,33 @@
         "form": "unda"
       },
       {
+        "id": "cellar-wall",
+        "title": "Shore up the cellar wall",
+        "text": "A cellar wall bulges where the frost got in. Set earth against it before it falls.",
+        "element": "terra",
+        "form": "murus"
+      },
+      {
+        "id": "garden",
+        "title": "Turn the herb beds",
+        "text": "The old herb beds by the gate are packed hard. Roll fresh earth through them.",
+        "element": "terra",
+        "form": "unda"
+      },
+      {
+        "id": "stair-windows",
+        "title": "Shade the stair windows",
+        "text": "The watch on the stair cannot see the stars for the lamplight. Lay dark over the glass.",
+        "element": "umbra"
+      },
+      {
+        "id": "owls",
+        "title": "Quiet the bell tower",
+        "text": "Owls nest in the bell tower and shriek all night. Wrap the tower in one round hush.",
+        "element": "umbra",
+        "form": "sphaera"
+      },
+      {
         "id": "smoke",
         "title": "Clear the smoke",
         "text": "Smoke hangs under the rafters of the hall. Move it out.",
@@ -83,6 +110,28 @@
       "good": "That one held. {left} more.",
       "again": "Not yet. Sound or better counts; that was {band}.",
       "done": "Ventus is yours. It is in the spell book now, and in the Training yard."
+    },
+    {
+      "word": "terra",
+      "room": "library",
+      "traces": 3,
+      "atLeast": "sound",
+      "xp": 20,
+      "intro": "Earth is the patient element. Its rune is a mountain on its ground: up to the peak and down in one stroke, then the ground across it, left to right. Watch me once, then trace it three times, Sound or better.",
+      "good": "Steady. {left} more.",
+      "again": "Not yet. Sound or better counts; that was {band}.",
+      "done": "Terra is yours. It is in the spell book now, and in the Training yard."
+    },
+    {
+      "word": "umbra",
+      "room": "library",
+      "traces": 3,
+      "atLeast": "sound",
+      "xp": 20,
+      "intro": "Dark is the other half of Lux, and the order keeps them both. Its rune is a dark moon: the outer curve first, from the top round the left, then the inner curve to close it. Watch me once, then trace it three times, Sound or better.",
+      "good": "Quiet and clean. {left} more.",
+      "again": "Not yet. Sound or better counts; that was {band}.",
+      "done": "Umbra is yours. It is in the spell book now, and in the Training yard."
     }
   ],
   "rooms": [

@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-07 (P6.S3 daily chores; D-024). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-07 (P6.S5 Terra and Umbra; D-025). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -19,15 +19,15 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ P3 heart and vessel (D-020): ✔ S1 harsher grading and lost-point marks ([PR 18](https://github.com/DdraigFawr13/Project-Merlin/pull/18)) · ✔ S2 heart-and-vessel casting ([PR 19](https://github.com/DdraigFawr13/Project-Merlin/pull/19)) · ✔ S3 grammar faults and Maren's lines.
 - ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S3 voice over time: live trace, taught overlay, syllable scores · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021), fixed in PR 24 and reworked as a 30 cm wand's tip in PR 26.
 - ▶ P5 polish and depth (Morgan's ask, D-023): ✔ S1 round `questions-polish-depth-1` and small fixes ([PR 28](https://github.com/DdraigFawr13/Project-Merlin/pull/28)) · ✔ S2 title hub, Training yard, shared header, transitions, settings ([PR 29](https://github.com/DdraigFawr13/Project-Merlin/pull/29)) · ✔ S3 cast moment, sound, vibration ([PR 30](https://github.com/DdraigFawr13/Project-Merlin/pull/30)) · ○ S3b Maren's welcome (text with Morgan).
-- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book ([PR 31](https://github.com/DdraigFawr13/Project-Merlin/pull/31)) · ✔ S2 Ventus taught in the Library ([PR 32](https://github.com/DdraigFawr13/Project-Merlin/pull/32)) · ✔ S3 daily chores and ember dust · ○ S4 creature chores · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
+- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book ([PR 31](https://github.com/DdraigFawr13/Project-Merlin/pull/31)) · ✔ S2 Ventus taught in the Library ([PR 32](https://github.com/DdraigFawr13/Project-Merlin/pull/32)) · ✔ S3 daily chores and ember dust ([PR 33](https://github.com/DdraigFawr13/Project-Merlin/pull/33)) · ✔ S5 Terra and Umbra (D-025, Morgan's ask) · ○ S4 creature chores · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-07 P6.S5 Terra and Umbra (D-025, Morgan's ask in the thread): two element runes (mountain on its ground; crescent dark moon, our designs), 2 mana each, taught in the Library like Ventus and hidden until learned; four chores use them. Recognition test still passes at 95%+. Screenshots `p6/terra-lesson.png`, `p6/umbra-lesson.png`.
 - 2026-12-07 P6.S3 daily chores (D-024): `src/game/chores.ts` rolls three chores a day from the local day (`src/game/seed.ts`, FNV-1a + mulberry32, GAME-01); a chore asks for an element, a vessel or both and pays 2/4/6 ember dust by band (proposed), once a day; Ventus chores wait until it is learned; chore casts count as measured casts on the sheet. Eight chores in `tower.json`, text draft. Screenshots in project files `p6/chore-done.png`, `p6/tower-chores.png`.
 - 2026-12-07 P6.S2 Ventus (D-024): a new element rune (two gusts, our design) and word (2 mana, proposed); `tower.json` lessons teach a word in a room (three traces at Sound or better, 20 XP); a lesson's word is hidden in the Training yard, spell book and mage sheet until learned (`tower.learned`, read as empty from P6.S1 saves). Maren's lesson lines are draft. Screenshots in project files `p6/ventus-*.png`.
 - 2026-12-07 P6.S1 the tower (D-024, round `questions-tower-1` answered): title entry The tower; the Archive drawn in code with a window per room, lit once rebuilt (placeholder art); rooms in story order with ember dust costs (`src/data/tower.json`); Prologue quest steps pay dust once (30 in all); the Library opens the spell book (words with rune, meaning and mana, spells with rank; `src/data/spellbook.json`). Save version 2 adds `tower`, with dust paid back for quests already done. Room and book text is draft for Morgan. Screenshots in project files `p6/`.
-- 2026-12-07 P5.S3 cast moment (D-023): the grade counts up in 0.52 s, a lit seal blooms, and each band plays its own synthesised chime (Web Audio, no files) and vibration (`src/ui/feel.ts`); all follow Settings and reduced motion. Maren's welcome cards split to S3b: her new lines go to Morgan first.
 
 ## Next
 
@@ -51,10 +51,10 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Decisions since the last plan update
 
+- 2026-12-07 D-025 Terra (earth) and Umbra (dark) join the core elements, taught in the Library (Morgan's ask).
 - 2026-12-07 D-024 the Archive is your tower to rebuild: rooms for ember dust, Library with spell book and Ventus, daily chores (mostly casting, some creatures, later town errands), gear never changes grade, drawn placeholder pictures.
 - 2026-12-07 D-023 polish pass before depth (Morgan's round `questions-polish-depth-1`): hub title, Training yard, shared header, transitions, cast moment, synthesised sound, settings; scenes text first plus a scene picture; any casting method in scenes. Depth pick (the tower) goes to `questions-tower-1`.
 - 2026-12-07 D-021 wand casting sample accepted for direction on round `questions-wand-1` (seven motions, hold to swing, strictness as proposed); numbers Proposed.
 - 2026-12-07 D-022 voice casting sample accepted for direction on round `questions-voice-1` (own voice prints, two takes, tap and stop on a pause); numbers Proposed.
 - 2026-12-07 D-021 wand casting sample: seven motions, DTW reader, Practice only (Proposed).
 - 2026-12-06 D-020 spell grammar: heart and vessel, one grammar for every method, harsher grading, marks on the ink (Morgan's round).
-- 2026-12-06 D-018 Starlit Vellum look and cleaner rune guides (Morgan's taste board).
