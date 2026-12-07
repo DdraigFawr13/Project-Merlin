@@ -22,7 +22,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Just done
 
-- 2026-12-07 P4.S1 voice casting sample (D-022, Proposed): Practice voice on the title screen. Teach each word twice in your own voice; speak a spell and it is split into words on the phone (MFCC and one-pass DTW against your voice prints), graded on clarity, pace, pauses and a clean finish, cast through the same engine, Maren names one fault. No audio kept or sent (`docs/security/voice-microphone.md`). Long-term recogniser is a question on round `questions-voice-1`. Fake-microphone run and screenshots in project files `p4s1/`.
+- 2026-12-07 P4.S1 voice casting sample (D-022, Proposed): Practice voice on the title screen. Teach each word twice in your own voice; speak a spell and it is split into words on the phone (MFCC and one-pass DTW against your voice prints), graded on clarity, pace, pauses and a clean finish, cast through the same engine, Maren names one fault. No audio kept or sent (`docs/security/voice-microphone.md`). Morgan picked every recommendation on round `questions-voice-1`: keep matching the player's own voice. Fake-microphone run and screenshots in project files `p4s1/`.
 - 2026-12-07 P4.S2 wand casting sample ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021, Proposed): Practice wand on the title screen. Ready wand asks for motion (iOS), hold to swing, the trail is drawn over the ideal motion with the lost third marked, Maren names one fault, and swings cast through `resolveCast` as one spell. Seven one-stroke motions in `src/data/wand.json`, DTW reader in `src/engine/wand/`, Maren's wand lines in `src/data/mentor-wand.json`. Drag fallback without a gyroscope. Taste calls on round `questions-wand-1` (open). Screenshots in project files `p4s2/`.
 - 2026-12-07 P3.S3 (D-020): parts out of order cost 20 and still cast (`spell-order`), a heart off the vessel's centre costs up to 10, a closed vessel (Sphaera, Murus) left open costs up to 15 with the gap no longer also charged as shape; Maren's lines and names for each. P3 is built; numbers Proposed until Morgan plays it. Screenshot in project files `p3s3/`.
 - 2026-12-07 P3.S2 (D-020): staged cast pad (heart small in the middle, vessel around it, marks shrink into notches), new Unda arc and Murus diamond vessels, spell circle drawn from the player's own ink; Murus in the lexicon and Practice, not taught in the Prologue. Screenshots in project files `p3s2/`.
@@ -30,7 +30,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Next
 
-1. Morgan swings Practice wand and speaks in Practice voice on the phone, and answers rounds `questions-wand-1` and `questions-voice-1`; tune D-021 and D-022 on that (built swings and voices are not evidence).
+1. Morgan swings Practice wand and speaks in Practice voice on the phone, and answers round `questions-wand-1` (voice round answered); tune D-021 and D-022 on that (built swings and voices are not evidence).
 2. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
 3. Morgan plays heart and vessel (D-020, built in P3.S1 to S3) on the phone; tune its numbers, the Unda and Murus glyphs and Maren's new lines on those findings. Murus is not taught in the Prologue yet and has no ward effect: decide with Morgan when its use is planned.
 4. Plan the next phase from CONCEPT "Scope and roadmap" with `planning-interview` once the slice has been played; include D-011's Later notes (rune art direction, unreadable-rune stakes).
@@ -39,7 +39,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 - Live app (GitHub Pages, from `main`): https://ddraigfawr13.github.io/Project-Merlin/ (deployed commit in `/version.txt`).
 - Ledger (progress page, `ledger` skill; source `docs/ledger.html`): https://claude.ai/artifact/Xu5KxvBmNR2UfMMoixUsdw, republish to the same link after each update.
-- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, closed; `questions-wand-1`, open; `questions-voice-1`, open).
+- Form inbox: https://claude.ai/artifact/RE54SEntigB56Ze5KAXdsG (rounds: `spec-approval-first-1`, closed; `questions-casting-tuning-1`, closed; `questions-slice-text-1`, closed; `first-deploy-1`, closed; `questions-rune-circles-1`, closed; `taste-board-1`, closed; `questions-spell-grammar-1`, closed; `questions-wand-1`, open; `questions-voice-1`, closed).
 
 ## Open questions
 
@@ -49,7 +49,7 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 
 ## Decisions since the last plan update
 
-- 2026-12-07 D-022 voice casting sample: your own voice prints, matched on the phone, Practice only (Proposed).
+- 2026-12-07 D-022 voice casting sample accepted for direction on round `questions-voice-1` (own voice prints, two takes, tap and stop on a pause); numbers Proposed.
 - 2026-12-07 D-021 wand casting sample: seven motions, DTW reader, Practice only (Proposed).
 - 2026-12-06 D-020 spell grammar: heart and vessel, one grammar for every method, harsher grading, marks on the ink (Morgan's round).
 - 2026-12-06 D-018 Starlit Vellum look and cleaner rune guides (Morgan's taste board).
