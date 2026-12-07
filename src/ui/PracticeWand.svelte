@@ -5,8 +5,8 @@
   // shows results (GAME-02). No gyroscope? Drag on the pad instead.
   import { onDestroy } from 'svelte';
   import { band as bandOf } from '../engine/casting/index.ts';
-  import { defaultWandSet, pathFromMotion } from '../engine/wand/index.ts';
-  import type { Gesture, PathPoint } from '../engine/wand/index.ts';
+  import { defaultWandSet, pathFromOrientation } from '../engine/wand/index.ts';
+  import type { Gesture, OrientationSample, PathPoint } from '../engine/wand/index.ts';
   import { castSwings, practiseSwing } from '../game/wand.ts';
   import type { SwingResult, WandSpell } from '../game/wand.ts';
   import { wandFaultName, wandMentor } from '../mentor/wand.ts';
@@ -40,10 +40,31 @@
   let parts: SwingResult[] = $state.raw([]);
   let spell = $state.raw<WandSpell | null>(null);
 
+  /** Where the phone aims between swings, from where it aimed after the last one: a live check that
+   * the wand maps the right way round. Re-centres when it leaves the pad. */
+  let anchor: OrientationSample | null = null;
+  let aim: { x: number; y: number } | null = $state.raw(null);
   const sensor = createWandSensor(() => {
-    const { samples, up } = sensor.peek();
-    live = pathFromMotion(samples, up);
+    if (sensor.recording()) {
+      live = pathFromOrientation(sensor.peek());
+      return;
+    }
+    const now = sensor.now();
+    if (!now) return;
+    if (!anchor) anchor = now;
+    const p = pathFromOrientation([anchor, now])[1];
+    if (Math.abs(p.x) > SPAN || Math.abs(p.y) > SPAN) {
+      anchor = now;
+      aim = { x: 0, y: 0 };
+    } else aim = { x: p.x, y: p.y };
   });
+  /** Degrees from the pad's centre to its edge while swinging. */
+  const SPAN = 45;
+  /** A live point in pad units (0-100): a swing starts at the centre; a drag sits under the finger. */
+  const onPad = (p: { x: number; y: number }) =>
+    mode === 'drag'
+      ? `${((p.x / 90) * 100).toFixed(1)},${((-p.y / 90) * 100).toFixed(1)}`
+      : `${(50 + (p.x / SPAN) * 50).toFixed(1)},${(50 - (p.y / SPAN) * 50).toFixed(1)}`;
   onDestroy(() => sensor.close());
 
   async function ready() {
@@ -79,8 +100,8 @@
   }
   function holdUp() {
     if (!swinging || mode !== 'motion') return;
-    const { samples, up } = sensor.stop();
-    finish(pathFromMotion(samples, up));
+    finish(pathFromOrientation(sensor.stop()));
+    anchor = sensor.now();
   }
 
   // Drag: the pad is the sky; its width is 90 degrees of swing.
@@ -202,9 +223,7 @@
       aria-label={mode === 'drag' ? 'Drag a motion here' : 'Your wand trail'}
     >
       <svg x="6%" y="6%" width="88%" height="88%" aria-hidden="true">
-        {#if swinging}
-          <WandTrail trail={live} live label="" />
-        {:else if last}
+        {#if !swinging && last}
           <WandTrail
             gesture={last.gesture}
             trail={last.reading.trail}
@@ -214,9 +233,18 @@
           />
         {/if}
       </svg>
+      <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {#if swinging && live.length > 1}
+          <polyline class="live" points={live.map(onPad).join(' ')} vector-effect="non-scaling-stroke" />
+        {/if}
+        {#if mode === 'motion' && !swinging && aim}
+          <path class="cross" d="M50 46V54M46 50H54" vector-effect="non-scaling-stroke" />
+          <circle class="aim" cx={50 + (aim.x / SPAN) * 50} cy={50 - (aim.y / SPAN) * 50} r="2.2" />
+        {/if}
+      </svg>
       {#if !swinging && !last}
-        <text x="50%" y="50%">
-          {mode === 'drag' ? `Drag ${chosen.motion} here` : 'Your trail shows here'}
+        <text x="50%" y="58%">
+          {mode === 'drag' ? `Drag ${chosen.motion} here` : 'The dot follows your wand'}
         </text>
       {/if}
     </svg>
@@ -441,6 +469,23 @@
     border-radius: 12px;
     touch-action: none;
     user-select: none;
+  }
+  .overlay {
+    overflow: visible;
+  }
+  .live {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cross {
+    stroke: var(--muted);
+    stroke-width: 1;
+  }
+  .aim {
+    fill: var(--accent);
   }
   .pad text {
     fill: var(--muted);

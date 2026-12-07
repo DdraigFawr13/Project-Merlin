@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultWandSet, pathFromMotion, upFromGravity } from '../../src/engine/wand/index.ts';
+import { defaultWandSet, pathFromOrientation } from '../../src/engine/wand/index.ts';
 import { castSwings, practiseSwing } from '../../src/game/wand.ts';
 import { parseWandMentor, wandMentor } from '../../src/mentor/wand.ts';
 import { swing, swingPath } from '../wand/synth.ts';
@@ -8,7 +8,7 @@ import type { Hand } from '../wand/synth.ts';
 const g = (w: string) => defaultWandSet.gestures.find((x) => x.word === w)!;
 const swung = (w: string, hand: Hand = {}) => {
   const s = swing(g(w), { spanDeg: 60, durationMs: (g(w).durationMs[0] + g(w).durationMs[1]) / 2, ...hand });
-  return practiseSwing(pathFromMotion(s.samples, upFromGravity(s.gravity)));
+  return practiseSwing(pathFromOrientation(s.samples));
 };
 
 describe('practice wand', () => {
@@ -31,7 +31,7 @@ describe('practice wand', () => {
       ],
       { spanDeg: 60, durationMs: 1600 },
     );
-    const r = practiseSwing(pathFromMotion(bent.samples, upFromGravity(bent.gravity)));
+    const r = practiseSwing(pathFromOrientation(bent.samples));
     expect(r.line.key).toBe('wand-path');
     expect(r.line.text).toContain('close of your Wall');
   });
@@ -50,9 +50,7 @@ describe('practice wand', () => {
       ],
       { spanDeg: 60 },
     );
-    expect(practiseSwing(pathFromMotion(scribble.samples, upFromGravity(scribble.gravity))).line.key).toBe(
-      'unreadable',
-    );
+    expect(practiseSwing(pathFromOrientation(scribble.samples)).line.key).toBe('unreadable');
   });
 
   it('casts heart then vessel then Magna through the casting engine', () => {

@@ -17,12 +17,13 @@ export interface Vec3 {
   z: number;
 }
 
-/** One motion sensor sample, as DeviceMotionEvent gives it. */
-export interface MotionSample {
+/** One orientation sample, as DeviceOrientationEvent gives it: degrees, Z-X'-Y' per the spec. */
+export interface OrientationSample {
   /** Milliseconds. */
   t: number;
-  /** Rotation rate in degrees per second: alpha about z, beta about x, gamma about y. */
-  rate: { alpha: number; beta: number; gamma: number };
+  alpha: number;
+  beta: number;
+  gamma: number;
 }
 
 export interface Gesture {

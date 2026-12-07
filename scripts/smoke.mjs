@@ -109,7 +109,7 @@ const practiceWidth = await page.evaluate(() => document.documentElement.scrollW
 
 // P4.S2: Practice wand offline. With no gyroscope, drag the motions: Orbit alone is read and
 // graded, then Ignis (Rise) and Sphaera (Orbit) cast as one spell through the casting engine.
-// Then the gyroscope path: fake DeviceMotion events swing an Orbit while Hold to swing is held.
+// Then the motion path: fake DeviceOrientation events swing an Orbit while Hold to swing is held.
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: /Practice wand/ }).click();
 await page.getByRole('heading', { name: 'Practice wand' }).waitFor({ timeout: 5000 });
@@ -163,60 +163,70 @@ if (process.env.SMOKE_SHOTS) {
 }
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: /Practice wand/ }).click();
-// A phone held still like a wand (screen up, tipped 45 degrees so its beam is level): the
-// gyroscope answers, so Ready wand finds it. Then an Orbit, clockwise from the top, 60 degrees
-// across: the phone is turned through real orientations (yaw about up, then pitch) and each
-// sample gives the body rotation rate between two of them, as a gyroscope would.
+// A phone held still like a wand (screen up, tipped 45 degrees so its beam is level, facing
+// north-east): orientation arrives, so Ready wand finds it. Then an Orbit, clockwise from the top,
+// 30 degrees in radius: each sample turns the phone by the smallest rotation that aims its beam at
+// that point of the circle, and reports the Z-X'-Y' angles DeviceOrientationEvent would.
 await page.evaluate(() => {
-  const rx = (d) => {
-    const [c, s] = [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
-    return [
-      [1, 0, 0],
-      [0, c, -s],
-      [0, s, c],
-    ];
-  };
-  const rz = (d) => {
-    const [c, s] = [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
-    return [
-      [c, -s, 0],
-      [s, c, 0],
-      [0, 0, 1],
-    ];
-  };
+  const D = Math.PI / 180;
   const mul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
-  const tr = (a) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[j][i]));
-  const at = (u) => {
-    const x = 30 * Math.sin(2 * Math.PI * u);
-    const y = 30 * Math.cos(2 * Math.PI * u) - 30;
-    return mul(rz(-x), mul(rx(y), rx(45)));
+  const rx = (d) => [
+    [1, 0, 0],
+    [0, Math.cos(d * D), -Math.sin(d * D)],
+    [0, Math.sin(d * D), Math.cos(d * D)],
+  ];
+  const rz = (d) => [
+    [Math.cos(d * D), -Math.sin(d * D), 0],
+    [Math.sin(d * D), Math.cos(d * D), 0],
+    [0, 0, 1],
+  ];
+  const base = mul(rz(-45), rx(45));
+  const apply = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  const ahead = apply(base, [0, Math.SQRT1_2, -Math.SQRT1_2]);
+  const right = [ahead[1], -ahead[0], 0].map((q) => q / Math.hypot(ahead[0], ahead[1]));
+  const up = [0, 0, 1];
+  const turnTo = (a, b) => {
+    const n = Math.hypot(...b);
+    const v = b.map((q) => q / n);
+    const k = [a[1] * v[2] - a[2] * v[1], a[2] * v[0] - a[0] * v[2], a[0] * v[1] - a[1] * v[0]];
+    const s = Math.hypot(...k);
+    const c = a[0] * v[0] + a[1] * v[1] + a[2] * v[2];
+    if (s < 1e-9) return rx(0);
+    const [x, y, z] = k.map((q) => q / s);
+    const t = 1 - c;
+    return [
+      [c + x * x * t, x * y * t - z * s, x * z * t + y * s],
+      [y * x * t + z * s, c + y * y * t, y * z * t - x * s],
+      [z * x * t - y * s, z * y * t + x * s, c + z * z * t],
+    ];
   };
-  const fire = (rate) =>
+  const fire = (r) =>
     dispatchEvent(
-      new DeviceMotionEvent('devicemotion', {
-        rotationRate: rate,
-        accelerationIncludingGravity: { x: 0, y: 6.94, z: 6.94 },
-        interval: 16,
+      new DeviceOrientationEvent('deviceorientation', {
+        alpha: Math.atan2(-r[0][1], r[1][1]) / D,
+        beta: Math.asin(r[2][1]) / D,
+        gamma: Math.atan2(-r[2][0], r[2][2]) / D,
       }),
     );
-  window.__still = setInterval(() => fire({ alpha: 0, beta: 0, gamma: 0 }), 16);
+  window.__still = setInterval(() => fire(base), 16);
   window.__orbit = () =>
     new Promise((done) => {
       clearInterval(window.__still);
       const ms = 1500;
       const t0 = performance.now();
-      let prev = { u: 0, t: t0 };
       const id = setInterval(() => {
-        const t = performance.now();
-        const u = Math.min(1, (t - t0) / ms);
-        const d = mul(tr(at(prev.u)), at(u));
-        const k = 180 / Math.PI / Math.max(0.001, (t - prev.t) / 1000);
-        fire({
-          beta: ((d[2][1] - d[1][2]) / 2) * k,
-          gamma: ((d[0][2] - d[2][0]) / 2) * k,
-          alpha: ((d[1][0] - d[0][1]) / 2) * k,
-        });
-        prev = { u, t };
+        const u = Math.min(1, (performance.now() - t0) / ms);
+        const tx = Math.tan(30 * Math.sin(2 * Math.PI * u) * D);
+        const ty = Math.tan((30 * Math.cos(2 * Math.PI * u) - 30) * D);
+        fire(
+          mul(
+            turnTo(
+              ahead,
+              [0, 1, 2].map((i) => ahead[i] + tx * right[i] + ty * up[i]),
+            ),
+            base,
+          ),
+        );
         if (u >= 1) {
           clearInterval(id);
           done();
@@ -233,7 +243,14 @@ const wandReady = await hold
   .then(() => true)
   .catch(() => false);
 let gyroRead = '';
+let aimShown = false;
 if (wandReady) {
+  // Between swings a dot shows where the phone aims, so a wrong mapping shows at once.
+  aimShown = await page
+    .locator('circle.aim')
+    .waitFor({ timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
   await hold.scrollIntoViewIfNeeded();
   const hb = await hold.boundingBox();
   await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
@@ -369,8 +386,9 @@ if (wandRead !== 'Orbit') fail(`wand: a dragged Orbit read as "${wandRead}" (Mar
 if (!/^Maren:/.test(wandLine?.trim() ?? '')) fail(`wand: no Maren line after a swing, got "${wandLine}"`);
 if (wandSpell !== 'Ignis Sphaera') fail(`wand: Rise then Orbit cast "${wandSpell}", not Ignis Sphaera`);
 if (wandWidth > 390) fail(`wand: horizontal scroll at 390 px (scrollWidth ${wandWidth})`);
-if (!wandReady) fail('wand: Ready wand did not find the (faked) gyroscope');
-if (gyroRead !== 'Orbit') fail(`wand: a gyroscope Orbit read as "${gyroRead}"`);
+if (!wandReady) fail('wand: Ready wand did not find the (faked) orientation sensor');
+if (wandReady && !aimShown) fail('wand: no aim dot between swings');
+if (gyroRead !== 'Orbit') fail(`wand: a motion-sensor Orbit read as "${gyroRead}"`);
 if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
@@ -386,6 +404,6 @@ if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload')
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and gyroscope swings and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);

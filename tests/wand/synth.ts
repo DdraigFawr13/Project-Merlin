@@ -1,8 +1,9 @@
 // Built swings for wand tests: a gesture's path swung by a seeded "hand" (size, tilt, jitter,
-// shake, time), turned into the gyroscope samples a phone would give, held flat like a wand or
+// shake, time), turned into the orientation samples a phone would give, held flat like a wand or
 // upright. Tests only; the engine never sees randomness (GAME-01).
 import { resample } from '../../src/engine/wand/index.ts';
-import type { Gesture, MotionSample, Vec3 } from '../../src/engine/wand/index.ts';
+import { canvasOf } from '../../src/engine/wand/motion.ts';
+import type { Gesture, OrientationSample } from '../../src/engine/wand/index.ts';
 import { rng } from '../runes/synth.ts';
 
 export { rng };
@@ -10,7 +11,6 @@ export { rng };
 type M3 = number[][];
 const mul = (a: M3, b: M3): M3 =>
   a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
-const tr = (a: M3): M3 => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[j][i]));
 const rotX = (d: number): M3 => {
   const [c, s] = [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
   return [
@@ -44,9 +44,38 @@ export interface Hand {
 }
 
 export interface Swing {
-  samples: MotionSample[];
-  /** accelerationIncludingGravity at the start, in the phone's frame. */
-  gravity: Vec3;
+  /** DeviceOrientationEvent samples: alpha, beta, gamma in degrees. */
+  samples: OrientationSample[];
+}
+
+/** Z-X'-Y' angles of a rotation matrix R = Rz(alpha) Rx(beta) Ry(gamma), in degrees. */
+/** The smallest rotation taking direction a onto direction b (Rodrigues). */
+function turnTo(a: number[], b: number[]): M3 {
+  const n = (v: number[]) => {
+    const l = Math.hypot(...v) || 1;
+    return v.map((x) => x / l);
+  };
+  const [u, v] = [n(a), n(b)];
+  const k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const s = Math.hypot(...k);
+  const c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  if (s < 1e-12) return rotX(0);
+  const [x, y, z] = k.map((q) => q / s);
+  const t = 1 - c;
+  return [
+    [c + x * x * t, x * y * t - z * s, x * z * t + y * s],
+    [y * x * t + z * s, c + y * y * t, y * z * t - x * s],
+    [z * x * t - y * s, z * y * t + x * s, c + z * z * t],
+  ];
+}
+
+export function eulerOf(r: M3): { alpha: number; beta: number; gamma: number } {
+  const d = 180 / Math.PI;
+  return {
+    alpha: Math.atan2(-r[0][1], r[1][1]) * d,
+    beta: Math.asin(Math.max(-1, Math.min(1, r[2][1]))) * d,
+    gamma: Math.atan2(-r[2][0], r[2][2]) * d,
+  };
 }
 
 /** Swing a path given as x right, y up points in a 0-100 box. */
@@ -81,26 +110,24 @@ export function swingPath(points: readonly (readonly [number, number])[], hand: 
     y += wobble * Math.cos(phase + 2 * Math.PI * waves * u) + jitter * (r() - 0.5) * 2;
     return { x, y, t: (durationMs * k) / n };
   });
-  // Phone orientation: base hold, pitched so the beam starts level, then yaw and pitch per point.
-  const base = rotX(hold === 'flat' ? 45 : 90);
-  const at = (x: number, y: number) => mul(rotZ(-x), mul(rotX(y), base));
-  const rots = path.map((p) => at(p.x - path[0].x, p.y - path[0].y));
-  const samples: MotionSample[] = path.map((p, k) => {
-    if (k === 0) return { t: p.t, rate: { alpha: 0, beta: 0, gamma: 0 } };
-    const dt = (p.t - path[k - 1].t) / 1000;
-    const d = mul(tr(rots[k - 1]), rots[k]);
-    const toDeg = 180 / Math.PI / dt;
-    return {
-      t: p.t,
-      rate: {
-        beta: ((d[2][1] - d[1][2]) / 2) * toDeg,
-        gamma: ((d[0][2] - d[2][0]) / 2) * toDeg,
-        alpha: ((d[1][0] - d[0][1]) / 2) * toDeg,
-      },
-    };
+  // Phone orientation: the base hold (flat and tipped 45 degrees so the beam is level, or upright
+  // with the beam 45 degrees up), facing a seeded heading. Each point turns the phone by the
+  // smallest rotation that aims the beam at that point of the canvas, as a wrist would.
+  const base = mul(rotZ(r() * 360), rotX(hold === 'flat' ? 45 : 90));
+  const first = eulerOf(base);
+  const cv = canvasOf(first);
+  const ahead = [cv.ahead.x, cv.ahead.y, cv.ahead.z];
+  const samples: OrientationSample[] = path.map((p) => {
+    const [tx, ty] = [
+      Math.tan(((p.x - path[0].x) * Math.PI) / 180),
+      Math.tan(((p.y - path[0].y) * Math.PI) / 180),
+    ];
+    const d = [0, 1, 2].map(
+      (i) => ahead[i] + tx * [cv.right.x, cv.right.y, cv.right.z][i] + ty * [cv.up.x, cv.up.y, cv.up.z][i],
+    );
+    return { t: p.t, ...eulerOf(mul(turnTo(ahead, d), base)) };
   });
-  const up = tr(base).map((row) => row[2] * 9.81);
-  return { samples, gravity: { x: up[0], y: up[1], z: up[2] } };
+  return { samples };
 }
 
 export const swing = (g: Gesture, hand: Hand = {}, seed = 1) => swingPath(g.points, hand, seed);
