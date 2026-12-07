@@ -492,6 +492,29 @@ const choresDone = await page.locator('.chores .count').textContent();
 if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
 if (process.env.SMOKE_SHOTS)
   await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/tower-chores.png`, fullPage: true });
+// P6.S4: 2027-03-01 rolls an Ash mite as its last chore. Fix the clock on that day, reopen the
+// tower and put the mite out with Aqua Sphaera, a turn at a time.
+await page.clock.setFixedTime(new Date('2027-03-01T12:00:00'));
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /The tower/ }).click();
+const miteChore = page.locator('.chore').last();
+const miteAsk = await miteChore.locator('.ask').textContent();
+await miteChore.click();
+let miteWon = false;
+let miteTurns = 0;
+for (; miteTurns < 6 && !miteWon; miteTurns++) {
+  await castRunes('aqua', 'sphaera');
+  miteWon = await page
+    .getByText(/^Done\. \+\d+ ember dust\.$/)
+    .waitFor({ timeout: 1500 })
+    .then(() => true)
+    .catch(() => false);
+}
+const miteLog = await page.locator('.log').textContent();
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(1600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/mite-won.png`, fullPage: true });
+await page.getByRole('button', { name: 'Back to the tower' }).first().click();
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: 'Settings' }).click();
 await page.getByRole('switch', { name: 'Sound' }).uncheck();
@@ -551,12 +574,16 @@ if (!askMatch) fail(`tower: could not read the chore's ask "${choreAsk}"`);
 if (!/^Done\. \+\d+ ember dust\.$/.test(choreLine ?? ''))
   fail(`tower: casting ${choreHeart} in ${choreVessel} for "${choreAsk}" gave "${choreLine}"`);
 if (choresDone !== '1 of 3 done') fail(`tower: after one chore the count reads "${choresDone}"`);
+if (miteAsk !== 'a fight: Ash mite') fail(`creature: the last chore on 2027-03-01 reads "${miteAsk}"`);
+if (!miteWon) fail(`creature: the Ash mite was not put out in ${miteTurns} Aqua casts; log "${miteLog}"`);
+if (miteTurns < 2 || !/strikes the mite/.test(miteLog ?? ''))
+  fail(`creature: the mite fell in ${miteTurns} turns; log "${miteLog}"`);
 if (bookWords !== 7) fail(`tower: the spell book should list 7 words, found ${bookWords}`);
 if (towerWidth > 390 || bookWidth > 390)
   fail(`tower: horizontal scroll at 390 px (tower ${towerWidth}, spell book ${bookWidth})`);
 if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
 if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, the welcome comes first, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, a daily chore pays dust, settings are kept, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, the welcome comes first, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, a daily chore pays dust, an Ash mite falls to Aqua in a few turns, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);

@@ -75,6 +75,19 @@ const isText = (v: unknown) => typeof v === 'string' && v !== '';
 const isTextList = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(isText);
 const isCount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
+/** Check an enemy's data: numbers, lore, moves, and that every affinity names a lexicon word. */
+export function checkEnemy(e: Enemy, words: ReadonlySet<string>): Enemy {
+  if (!e || !isText(e.name) || !isCount(e.hp) || e.hp <= 0 || !isTextList(e.lore)) fail('bad enemy');
+  for (const [w, a] of Object.entries(e.affinity ?? {})) {
+    if (!words.has(w)) fail(`enemy affinity names "${w}", which is not in the lexicon`);
+    if (!isCount(a)) fail(`enemy affinity for "${w}" must be 0 or more`);
+  }
+  if (!Array.isArray(e.moves) || e.moves.length === 0) fail('enemy needs moves');
+  for (const m of e.moves)
+    if (!isText(m.name) || !isText(m.tell) || !isCount(m.damage)) fail('bad enemy move');
+  return e;
+}
+
 /** Check the Prologue data at load, including that every word it names is in the lexicon. */
 export function parsePrologue(raw: unknown, words: ReadonlySet<string>): PrologueData {
   const d = raw as PrologueData;
@@ -105,15 +118,7 @@ export function parsePrologue(raw: unknown, words: ReadonlySet<string>): Prologu
     } else if (s.step.kind !== 'fight') fail(`${where} has an unknown step`);
   });
   if (d.scenes[d.scenes.length - 1].step.kind !== 'fight') fail('the last scene must be the fight');
-  const e = d.enemy;
-  if (!e || !isText(e.name) || !isCount(e.hp) || e.hp <= 0 || !isTextList(e.lore)) fail('bad enemy');
-  for (const [w, a] of Object.entries(e.affinity ?? {})) {
-    if (!words.has(w)) fail(`enemy affinity names "${w}", which is not in the lexicon`);
-    if (!isCount(a)) fail(`enemy affinity for "${w}" must be 0 or more`);
-  }
-  if (!Array.isArray(e.moves) || e.moves.length === 0) fail('enemy needs moves');
-  for (const m of e.moves)
-    if (!isText(m.name) || !isText(m.tell) || !isCount(m.damage)) fail('bad enemy move');
+  checkEnemy(d.enemy, words);
   for (const k of [
     'hit',
     'immune',
@@ -292,6 +297,9 @@ export function sceneCastSucceeds(step: CastStep, result: CastResult): boolean {
 
 // ---- The fight -------------------------------------------------------------------------------
 
+/** What a fight needs: the Prologue's Wraith, or a chore's creature with the same player rules. */
+export type FightData = Pick<PrologueData, 'player' | 'enemy' | 'fightText'>;
+
 export interface FightState {
   turn: number;
   hp: number;
@@ -308,7 +316,7 @@ function fill(text: string, vars: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all));
 }
 
-export function startFight(data: PrologueData = prologue): FightState {
+export function startFight(data: FightData = prologue): FightState {
   return {
     turn: 0,
     hp: data.player.hp,
@@ -320,7 +328,7 @@ export function startFight(data: PrologueData = prologue): FightState {
 }
 
 /** The move the enemy will make this turn, telegraphed before the player acts. */
-export function nextMove(state: FightState, data: PrologueData = prologue): EnemyMove {
+export function nextMove(state: FightState, data: FightData = prologue): EnemyMove {
   return data.enemy.moves[state.turn % data.enemy.moves.length];
 }
 
@@ -330,7 +338,7 @@ export function nextMove(state: FightState, data: PrologueData = prologue): Enem
  * turn does not pass.
  * Damage dealt is the spell's potency rounded to a whole number (D-013, proposed).
  */
-export function fightTurn(state: FightState, action: FightAction, data: PrologueData = prologue): FightState {
+export function fightTurn(state: FightState, action: FightAction, data: FightData = prologue): FightState {
   if (state.outcome) return state;
   const t = data.fightText;
   const log: string[] = [];

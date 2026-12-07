@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-07 (P5.S3b Maren's welcome). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-07 (P6.S4 creature chores). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -19,19 +19,19 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ✔ P3 heart and vessel (D-020): ✔ S1 harsher grading and lost-point marks ([PR 18](https://github.com/DdraigFawr13/Project-Merlin/pull/18)) · ✔ S2 heart-and-vessel casting ([PR 19](https://github.com/DdraigFawr13/Project-Merlin/pull/19)) · ✔ S3 grammar faults and Maren's lines.
 - ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S3 voice over time: live trace, taught overlay, syllable scores · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021), fixed in PR 24 and reworked as a 30 cm wand's tip in PR 26.
 - ▶ P5 polish and depth (Morgan's ask, D-023): ✔ S1 round `questions-polish-depth-1` and small fixes ([PR 28](https://github.com/DdraigFawr13/Project-Merlin/pull/28)) · ✔ S2 title hub, Training yard, shared header, transitions, settings ([PR 29](https://github.com/DdraigFawr13/Project-Merlin/pull/29)) · ✔ S3 cast moment, sound, vibration ([PR 30](https://github.com/DdraigFawr13/Project-Merlin/pull/30)) · ✔ S3b Maren's welcome.
-- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book ([PR 31](https://github.com/DdraigFawr13/Project-Merlin/pull/31)) · ✔ S2 Ventus taught in the Library ([PR 32](https://github.com/DdraigFawr13/Project-Merlin/pull/32)) · ✔ S3 daily chores and ember dust ([PR 33](https://github.com/DdraigFawr13/Project-Merlin/pull/33)) · ✔ S5 Terra and Umbra (D-025, Morgan's ask) · ○ S4 creature chores · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
+- ▶ P6 the tower (D-024, plan `docs/specs/tower.md`): ✔ S1 tower screen, Library and spell book ([PR 31](https://github.com/DdraigFawr13/Project-Merlin/pull/31)) · ✔ S2 Ventus taught in the Library ([PR 32](https://github.com/DdraigFawr13/Project-Merlin/pull/32)) · ✔ S3 daily chores and ember dust ([PR 33](https://github.com/DdraigFawr13/Project-Merlin/pull/33)) · ✔ S5 Terra and Umbra (D-025, Morgan's ask) · ✔ S4 creature chores, the Ash mite · ○ later rooms, fusions, equipment, town errands, Prologue rewrite.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-07 P6.S4 creature chores (D-024, Morgan OK'd the Ash mite): about one day in three (seeded by the day on its own seed, so the other picks never move) the last chore is a creature from `tower.json` `chores.creatures`, fought with the Prologue's turn rules (`fightFor`, `CreatureFight.svelte`). Ash mite: 30 HP (draft said 8; one spell killed that), bites for 2, Aqua double, Ignis half; pays the finishing cast's band +1 dust. Two Sound Aqua Sphaeras put it out. Screenshot `p6/mite-won.png`.
 - 2026-12-07 P5.S3b Maren's welcome (Morgan OK'd the draft): three cards (`src/data/welcome.json`: what casting is, how grades work, Show rune) before the Prologue's first scene, once; Skip or Begin sets `welcomed` in settings. Card 1's first line changed to "A spell is not something you read" since the game now has a spell book. Screenshot `p6/welcome.png`.
 - 2026-12-07 P6.S5 Terra and Umbra (D-025, Morgan's ask in the thread): two element runes (mountain on its ground; Umbra a sunset, Lux reversed (Morgan's pick over the crescent and a spiral), options `p6/umbra-options.png`; our designs), 2 mana each, taught in the Library like Ventus and hidden until learned; four chores use them. Recognition test still passes at 95%+. Screenshots `p6/terra-lesson.png`, `p6/umbra-lesson.png`.
 - 2026-12-07 P6.S3 daily chores (D-024): `src/game/chores.ts` rolls three chores a day from the local day (`src/game/seed.ts`, FNV-1a + mulberry32, GAME-01); a chore asks for an element, a vessel or both and pays 2/4/6 ember dust by band (proposed), once a day; Ventus chores wait until it is learned; chore casts count as measured casts on the sheet. Eight chores in `tower.json`, text draft. Screenshots in project files `p6/chore-done.png`, `p6/tower-chores.png`.
-- 2026-12-07 P6.S2 Ventus (D-024): a new element rune (two gusts, our design) and word (2 mana, proposed); `tower.json` lessons teach a word in a room (three traces at Sound or better, 20 XP); a lesson's word is hidden in the Training yard, spell book and mage sheet until learned (`tower.learned`, read as empty from P6.S1 saves). Maren's lesson lines are draft. Screenshots in project files `p6/ventus-*.png`.
 
 ## Next
 
-1. Build P6.S4 creature chores (needs a small creature drafted for Morgan), then later rooms (`docs/specs/tower.md`). Morgan reviews the draft room and spell book text.
+1. Build later rooms, fusions, equipment and town errands (`docs/specs/tower.md`); Morgan plays the Ash mite and tunes its numbers. Morgan reviews the draft room and spell book text.
 2. Morgan swings Practice wand (as a 30 cm wand's tip) and speaks in Practice voice on the phone (both rounds answered); tune D-021 and D-022 numbers on that (built swings and voices are not evidence).
 3. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
 4. Morgan plays heart and vessel (D-020, built in P3.S1 to S3) on the phone; tune its numbers, the Unda and Murus glyphs and Maren's new lines on those findings. Murus is not taught in the Prologue yet and has no ward effect: decide with Morgan when its use is planned.

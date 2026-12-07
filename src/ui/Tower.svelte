@@ -6,8 +6,9 @@
   import type { Rebuilt, RoomState } from '../game/tower.ts';
   import ScreenHeader from './ScreenHeader.svelte';
   import ChoreCast from './ChoreCast.svelte';
+  import CreatureFight from './CreatureFight.svelte';
   import Lesson from './Lesson.svelte';
-  import { askFor, choresFor, doneOn } from '../game/chores.ts';
+  import { askFor, choresFor, creatureOf, doneOn } from '../game/chores.ts';
   import SpellBook from './SpellBook.svelte';
   import TowerPicture from './TowerPicture.svelte';
   import { sheet } from './sheet.svelte.ts';
@@ -63,7 +64,11 @@
       title={chore.title}
       where="Today's chore"
     />
-    <ChoreCast {chore} ondone={() => (choreId = null)} />
+    {#if creatureOf(chore)}
+      <CreatureFight {chore} creature={creatureOf(chore)!} ondone={() => (choreId = null)} />
+    {:else}
+      <ChoreCast {chore} ondone={() => (choreId = null)} />
+    {/if}
   </main>
 {:else if lesson}
   <main class="screen">

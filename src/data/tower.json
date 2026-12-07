@@ -97,6 +97,32 @@
         "text": "Smoke hangs under the rafters of the hall. Move it out.",
         "element": "ventus"
       }
+    ],
+    "creatureChance": 0.34,
+    "creatures": [
+      {
+        "id": "ash-mite",
+        "title": "Ash mites in the cellar",
+        "text": "Something is gnawing the woodpile in the cellar. Ash mites. Put them out before they reach the stair.",
+        "after": "Mites mean the hearth is truly lit. They will be back; they always are.",
+        "bonusDust": 1,
+        "enemy": {
+          "id": "ash-mite",
+          "name": "Ash mite",
+          "hp": 30,
+          "lore": [
+            "A coal-black beetle the size of a fist, embers glowing between its plates. The warmth of the lit hearth drew it up from the cellars.",
+            "Water puts it out: Aqua strikes twice as hard.",
+            "Fire feeds it: Ignis does half."
+          ],
+          "affinity": { "aqua": 2, "ignis": 0.5 },
+          "moves": [{ "name": "Bite", "tell": "It clicks its jaws and scuttles at your boots.", "damage": 2 }]
+        },
+        "fightText": {
+          "hit": "{spell} strikes the mite for {damage}.",
+          "immune": "{spell} washes over the mite and it glows brighter. No harm done."
+        }
+      }
     ]
   },
   "lessons": [
