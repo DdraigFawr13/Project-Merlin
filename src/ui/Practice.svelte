@@ -13,8 +13,6 @@
   import SpellSeal from './SpellSeal.svelte';
   import { sheet } from './sheet.svelte.ts';
 
-  let { onback }: { onback: () => void } = $props();
-
   const runes = defaultRuneSet.runes;
   let chosen: RuneTemplate = $state.raw(runes[0]);
   let strokes: TracePoint[][] = $state.raw([]);
@@ -59,12 +57,7 @@
   let replayGuide = $state(0);
 </script>
 
-<main>
-  <header>
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
-    <h1>Practice runes</h1>
-  </header>
-
+<section class="practice" aria-label="Practice runes">
   <div class="runes" role="radiogroup" aria-label="Rune to practise">
     {#each runes as r (r.word)}
       <button
@@ -147,27 +140,13 @@
       <button type="button" class="primary" onclick={cast} disabled={strokes.length === 0}>Cast</button>
     {/if}
   </div>
-</main>
+</section>
 
 <style>
-  main {
-    min-height: 100dvh;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  .practice {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  h1 {
-    margin: 0;
-    font: 600 26px/1.1 var(--serif);
   }
   button {
     min-height: 44px;
@@ -184,12 +163,6 @@
   }
   button:disabled {
     opacity: 0.5;
-  }
-  .back {
-    padding: 0 10px;
-    border-color: transparent;
-    background: none;
-    color: var(--accent);
   }
   .runes {
     display: flex;

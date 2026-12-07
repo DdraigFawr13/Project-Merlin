@@ -7,7 +7,8 @@ import { newProgress } from './progress.ts';
 import type { Progress } from './progress.ts';
 
 export const SAVE_VERSION = 1;
-export const SAVE_KEY = 'ember-archive/save';
+import { SAVE_KEY } from './save-key.ts';
+export { SAVE_KEY };
 export const SET_ASIDE_KEY = 'ember-archive/save-unreadable';
 
 export interface SaveData {

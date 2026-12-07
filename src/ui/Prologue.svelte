@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   // The Prologue (P1.S5): three text-forward scenes, then the Ash Wraith. Every outcome comes
   // from src/game/prologue.ts; this screen shows scenes, results and Maren's line (GAME-02).
   import {
@@ -14,18 +15,20 @@
   import CastPad from './CastPad.svelte';
   import PointsList from './PointsList.svelte';
   import SpellSeal from './SpellSeal.svelte';
+  import ScreenHeader from './ScreenHeader.svelte';
   import ReplayView from './Replay.svelte';
   import { masteryBonus } from '../game/progress.ts';
   import type { Spell } from '../engine/casting/index.ts';
   import { defaultRuneSet } from '../engine/runes/index.ts';
   import { sheet } from './sheet.svelte.ts';
 
-  let { onback }: { onback: () => void } = $props();
+  let { onback, start = 0 }: { onback: () => void; start?: number } = $props();
 
   const runeName = (w: string) => defaultRuneSet.runes.find((r) => r.word === w)?.name ?? w;
   const bandLabel = { fizzle: 'Fizzles', weak: 'Weak', sound: 'Sound', strong: 'Strong' } as const;
 
-  let index = $state(0);
+  /** Opens at the scene Continue chose (P5.S2); a prop read once, as the scene then moves on. */
+  let index = $state(untrack(() => start));
   /** The last spell, shown until the player moves on. */
   let outcome: SpellOutcome | null = $state.raw(null);
   /** Text after the scene's step: success, retry or the other way. */
@@ -110,13 +113,8 @@
   </section>
 {/snippet}
 
-<main bind:this={top}>
-  <header>
-    <button type="button" class="back" onclick={onback} aria-label="Back to the title screen">‹ Back</button>
-    <p class="where">Prologue · {index + 1} of {prologue.scenes.length}</p>
-  </header>
-
-  <h1>{scene.title}</h1>
+<main class="screen" bind:this={top}>
+  <ScreenHeader {onback} title={scene.title} where="Prologue · {index + 1} of {prologue.scenes.length}" />
   {#each scene.text as para, i (i)}<p class="story">{para}</p>{/each}
 
   {#if scene.step.kind === 'cast'}
@@ -176,20 +174,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .where {
-    margin: 0 0 0 auto;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  h1 {
-    margin: 4px 0 0;
-    font: 600 30px/1.1 var(--serif);
   }
   h2 {
     margin: 0 0 4px;
@@ -255,12 +239,6 @@
   button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-  }
-  .back {
-    padding: 0 10px;
-    border-color: transparent;
-    background: none;
-    color: var(--accent);
   }
   .wide {
     width: 100%;
