@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-07 (P5.S2 polish shell; round `questions-tower-1` open). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
+Updated: 2026-12-07 (P5.S3 cast moment; round `questions-tower-1` open). A fresh session must be able to continue from this file alone. Keep it to 60 lines; move finished entries to `docs/archive/handoff-YYYY-MM.md`.
 
 ## Phase
 
@@ -18,19 +18,19 @@ Shown at the start of a session and when asking the owner to approve a PR or a m
 - ▶ Morgan plays the slice on the phone; tune D-011, D-013, D-014 on real play. ✔ P2.S1 stricter grading, stroke guides, Show rune toggle, app named Magus (D-015, D-016). ✔ P2.S2 rune circles (D-017). ✔ P2.S3 Starlit Vellum look and cleaner guides (D-018). ✔ P2.S4 smooth curves, new icon, wobble grading (D-019). ✔ P2.S5 every rune guide animated.
 - ✔ P3 heart and vessel (D-020): ✔ S1 harsher grading and lost-point marks ([PR 18](https://github.com/DdraigFawr13/Project-Merlin/pull/18)) · ✔ S2 heart-and-vessel casting ([PR 19](https://github.com/DdraigFawr13/Project-Merlin/pull/19)) · ✔ S3 grammar faults and Maren's lines.
 - ▶ P4 casting samples (Morgan's ask): ✔ S1 voice casting sample, Practice only (D-022) · ✔ S3 voice over time: live trace, taught overlay, syllable scores · ✔ S2 wand casting sample, Practice only ([PR 21](https://github.com/DdraigFawr13/Project-Merlin/pull/21), D-021), fixed in PR 24 and reworked as a 30 cm wand's tip in PR 26.
-- ▶ P5 polish and depth (Morgan's ask, D-023): ✔ S1 round `questions-polish-depth-1` and small fixes ([PR 28](https://github.com/DdraigFawr13/Project-Merlin/pull/28)) · ✔ S2 title hub, Training yard, shared header, transitions, settings · ○ S3 cast moment, sound, vibration, Maren's welcome · ○ depth (the tower) after round `questions-tower-1`.
+- ▶ P5 polish and depth (Morgan's ask, D-023): ✔ S1 round `questions-polish-depth-1` and small fixes ([PR 28](https://github.com/DdraigFawr13/Project-Merlin/pull/28)) · ✔ S2 title hub, Training yard, shared header, transitions, settings ([PR 29](https://github.com/DdraigFawr13/Project-Merlin/pull/29)) · ✔ S3 cast moment, sound, vibration · ○ S3b Maren's welcome (text with Morgan) · ○ depth (the tower) after round `questions-tower-1`.
 - ○ Later phases per CONCEPT "Scope and roadmap": voice, wand, Sanctum, perks, narrator, hardware last.
 
 ## Just done
 
+- 2026-12-07 P5.S3 cast moment (D-023): the grade counts up in 0.52 s, a lit seal blooms, and each band plays its own synthesised chime (Web Audio, no files) and vibration (`src/ui/feel.ts`); all follow Settings and reduced motion. Maren's welcome cards split to S3b: her new lines go to Morgan first.
 - 2026-12-07 P5.S2 polish shell (D-023): the title is a hub (Continue the Prologue at its first unfinished scene, Training yard, Mage sheet, a gear for Settings); Practice runes, voice and wand sit in one Training yard behind a Runes/Voice/Wand switch; every screen shares `ScreenHeader`; screens fade and rise in 0.22 s (off with reduced motion); Settings keeps sound, vibration and reduced motion apart from the save (`magus/settings`) and starts a fresh save after a confirm. Screenshots in project files `p5s1/p5s2-shell.png`.
-- 2026-12-07 P5.S1 small polish with no choice needed: disabled Cast, Speak and Cast spell buttons drop their gold edge; title tagline no longer touches the subtitle; mage sheet shows no bare dash for Precision and no longer says where dusk comes from twice; wand menu note without build words; Speak uses the button face. Round `questions-polish-depth-1` (order, scene art, sound, first depth piece, casting methods in scenes, depth ranking, defaults) sent. Screenshot in project files `p5s1/`.
 - 2026-12-07 P4.S3 voice over time (D-022 note): live voice trace while teaching or speaking; after a cast your voice over time with the taught take laid over it, scores per word and syllable; after teaching, your two takes overlaid with a match score. Prints keep loudness per frame, never audio. Display only, no grading change. Screenshots in project files `p4s3/`.
 - 2026-12-07 P4.S2c wand as a real wand ([PR 26](https://github.com/DdraigFawr13/Project-Merlin/pull/26), D-021): after Morgan's play, the phone is the handle of a 30 cm wand and the trail is its tip, in cm; motions about a quarter quicker and Gather shorter; live dot and trail drawn once a frame and eased, and the dot no longer jumps back at the pad's edge. Needs Morgan's phone check. Screenshots in project files `p4s2/wand-tip-*.png`.
 
 ## Next
 
-1. Morgan answers round `questions-tower-1` (tower = Archive?, first depth slice, chores, equipment, scene pictures); then write D-024 and the depth spec. Meanwhile build P5.S3 (cast moment, synthesised sound, vibration, Maren's welcome).
+1. Morgan answers round `questions-tower-1` (tower = Archive?, first depth slice, chores, equipment, scene pictures); then write D-024 and the depth spec. Meanwhile P5.S3b: Maren's welcome text is with Morgan; build it once approved.
 2. Morgan swings Practice wand (as a 30 cm wand's tip) and speaks in Practice voice on the phone (both rounds answered); tune D-021 and D-022 numbers on that (built swings and voices are not evidence).
 3. Morgan installs the slice from https://ddraigfawr13.github.io/Project-Merlin/ and plays it; record findings. Then tune D-011, D-013, D-014 and D-019 (wobble and shape numbers) on real play; built traces are not evidence (VER-07).
 4. Morgan plays heart and vessel (D-020, built in P3.S1 to S3) on the phone; tune its numbers, the Unda and Murus glyphs and Maren's new lines on those findings. Murus is not taught in the Prologue yet and has no ward effect: decide with Morgan when its use is planned.
