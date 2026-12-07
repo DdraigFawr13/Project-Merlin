@@ -26,6 +26,7 @@ function check(d: PrintsData): string | null {
     if (typeof p.word !== 'string' || typeof p.baseline !== 'number' || !Array.isArray(p.takes))
       return 'bad print';
     if (!p.takes.every(isFrames)) return 'bad print frames';
+    if (p.levels !== undefined && !isFrames(p.levels)) return 'bad print levels';
   }
   return null;
 }

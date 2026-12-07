@@ -36,3 +36,17 @@ describe('voice prints on the phone (GAME-05)', () => {
     expect(loadPrints(s, 1)).toEqual({ ok: true, prints: [] });
   });
 });
+
+describe('voice prints with levels (P4.S3)', () => {
+  it('keep levels, and refuse bad ones', () => {
+    const s = memory();
+    const withLevels = { ...print, levels: [[-40.5], [-41]] };
+    writePrints(s, [withLevels], 1);
+    expect(loadPrints(s, 1)).toEqual({ ok: true, prints: [withLevels] });
+    s.setItem(
+      PRINTS_KEY,
+      JSON.stringify({ version: 1, rulesVersion: 1, prints: [{ ...print, levels: [['x']] }] }),
+    );
+    expect(loadPrints(s, 1).ok).toBe(false);
+  });
+});

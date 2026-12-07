@@ -58,6 +58,24 @@ export interface VoicePrint {
   takes: number[][][];
   /** Mean match cost between the takes: how much the player's own voice varies on this word. */
   baseline: number;
+  /** Loudness in dB per frame of each take, for drawing (P4.S3); prints taught before have none. */
+  levels?: number[][];
+}
+
+/** How well one syllable matched, 0 to 100, on the same scale as the clarity grade. */
+export interface SyllableMatch {
+  text: string;
+  score: number;
+}
+
+/** A voice laid over the taught one, frame by frame, for drawing (P4.S3). */
+export interface VoiceTrace {
+  /** Loudness in dB per frame of the voice being judged. */
+  level: number[];
+  /** The taught take's loudness at the frame each one was matched to; null where the print has no levels. */
+  taught: (number | null)[];
+  /** Match cost per frame over the allowed difference: 1 or less sounds like the player's own takes. */
+  fit: number[];
 }
 
 /** One word heard in a cast. */
@@ -74,6 +92,10 @@ export interface HeardWord {
   gapMs: number;
   /** Syllable index that matched worst. */
   worstSyllable: number;
+  /** Each syllable's match. */
+  syllables: SyllableMatch[];
+  /** The spoken word laid over the take it matched best. */
+  trace: VoiceTrace;
 }
 
 export type VoiceProblem = 'silent' | 'unclear' | 'no-prints';

@@ -1,16 +1,17 @@
 <script lang="ts">
-  // Practice voice (P4.S1, D-021 Proposed): teach each word in your own voice, then speak a spell.
+  // Practice voice (P4.S1, D-022): teach each word in your own voice, then speak a spell.
   // The rules run in speak() and the voice engine; this screen only listens and shows the result
   // (GAME-02). Sound stays on the phone: only each word's sound pattern is kept, never the audio.
   import { defaultLexicon } from '../engine/casting/index.ts';
   import type { Band, Fault } from '../engine/casting/index.ts';
-  import { defaultVoiceSet, learn } from '../engine/voice/index.ts';
-  import type { Recording, VoicePrint } from '../engine/voice/index.ts';
+  import { compareTakes, defaultVoiceSet, learn } from '../engine/voice/index.ts';
+  import type { Recording, TakesMatch, VoicePrint } from '../engine/voice/index.ts';
   import { speak } from '../game/voice.ts';
   import type { VoiceResult } from '../game/voice.ts';
   import { loadPrints, setPrintsAside, writePrints } from '../game/voiceprints.ts';
   import PointsList from './PointsList.svelte';
   import SpellSeal from './SpellSeal.svelte';
+  import VoiceTrace from './VoiceTrace.svelte';
   import { listen } from './voice/mic.ts';
   import type { Mic } from './voice/mic.ts';
 
@@ -42,6 +43,23 @@
   let result = $state.raw<VoiceResult | null>(null);
   let forgetArmed = $state(false);
   let mic: Mic | null = null;
+  /** The word just taught, with its two takes laid over each other (P4.S3). */
+  let learnt = $state.raw<{ word: string; match: TakesMatch } | null>(null);
+
+  // The live voice while listening (P4.S3): the loudest block in each 20 ms, the last 4 s shown.
+  const LIVE_BUCKET_MS = 20;
+  const LIVE_SHOWN = 200;
+  let live = $state.raw<number[]>([]);
+  let bucketAt = -1;
+  let bucketMax = -Infinity;
+  const liveShown = $derived([
+    ...new Array(Math.max(0, LIVE_SHOWN - live.length)).fill(-80),
+    ...live.slice(-LIVE_SHOWN),
+  ]);
+
+  // Match colours: a frame up to the free ratio sounds like your own takes; past halfway to "not heard", poor.
+  const good = set.clarity.freeRatio;
+  const poor = (set.clarity.freeRatio + set.clarity.rejectRatio) / 2;
 
   const taught = $derived(new Set(prints.map((p) => p.word)));
   const canCast = $derived(
@@ -64,6 +82,13 @@
     if (t - startedAt < 200 && db > -95) floor = Math.min(floor, db);
     peak = Math.max(peak, db);
     level = Math.max(0, Math.min(1, (db + 70) / 55));
+    if (bucketAt < 0) bucketAt = t;
+    bucketMax = Math.max(bucketMax, db);
+    if (t - bucketAt >= LIVE_BUCKET_MS) {
+      live = [...live.slice(-LIVE_SHOWN + 1), bucketMax];
+      bucketAt = t;
+      bucketMax = -Infinity;
+    }
     const loud = db > floor + 15 && db > peak - 30;
     if (loud) {
       heardAt = t;
@@ -76,6 +101,10 @@
     if (listening) return;
     notice = null;
     result = null;
+    learnt = null;
+    live = [];
+    bucketAt = -1;
+    bucketMax = -Infinity;
     floor = Infinity;
     peak = -Infinity;
     heardAt = -1;
@@ -114,14 +143,16 @@
       notice = `Good. Say ${name(was.word)} once more.`;
       return;
     }
-    const learnt = learn(was.word, takes, set);
+    const made = learn(was.word, takes, set);
     takes = [];
-    if (!learnt.ok) {
-      notice = `I heard nothing on take ${learnt.take + 1} of ${name(was.word)}. Tap Teach and say it again, closer.`;
+    if (!made.ok) {
+      notice = `I heard nothing on take ${made.take + 1} of ${name(was.word)}. Tap Teach and say it again, closer.`;
       return;
     }
-    prints = [...prints.filter((p) => p.word !== was.word), learnt.print];
+    prints = [...prints.filter((p) => p.word !== was.word), made.print];
     if (phone && !unreadable) writePrints(phone, prints, set.rulesVersion);
+    const match = compareTakes(made.print, prints, set);
+    learnt = match ? { word: was.word, match } : null;
     notice = `${name(was.word)} learnt.`;
   }
 
@@ -153,6 +184,28 @@
     return s ? [s.element, s.form, s.target, s.power].filter((w): w is string => !!w) : [];
   });
   const band: Band | null = $derived(result?.result?.band ?? null);
+
+  /** The cast laid out for VoiceTrace: every frame in view, with the taught voice and the match inside each word. */
+  const castView = $derived.by(() => {
+    const h = result?.heard;
+    if (!h?.view) return null;
+    const [a, b] = h.view;
+    const taughtAt: (number | null)[] = new Array(b - a + 1).fill(null);
+    const fitAt: (number | null)[] = new Array(b - a + 1).fill(null);
+    for (const w of h.words)
+      w.trace.fit.forEach((f, k) => {
+        const i = w.from + k - a;
+        if (i < 0 || i >= fitAt.length) return;
+        fitAt[i] = f;
+        taughtAt[i] = w.trace.taught[k];
+      });
+    return {
+      level: h.level.slice(a, b + 1),
+      taught: taughtAt,
+      fit: fitAt,
+      bands: h.words.map((w) => ({ from: w.from - a, to: w.to - a, text: name(w.word) })),
+    };
+  });
   const syllable = (f: Fault) => {
     const w = set.words.find((x) => x.id === f.word);
     return `"${w?.syllables[f.segment ?? 0] ?? ''}"`;
@@ -181,6 +234,32 @@
   <section aria-labelledby="teach-h">
     <h2 id="teach-h">1. Teach your voice</h2>
     <p class="tip">Tap Teach and say the word; say it again when asked. It stops by itself when you pause.</p>
+    {#if listening?.kind === 'take'}
+      <VoiceTrace level={liveShown} {good} {poor} label="Your voice as you speak" />
+    {:else if learnt}
+      <div class="takes">
+        <p class="score">
+          <span>{name(learnt.word)}: your two takes match</span>
+          <span class="num">{learnt.match.score}</span>
+        </p>
+        <VoiceTrace
+          level={learnt.match.trace.level}
+          taught={learnt.match.trace.taught}
+          fit={learnt.match.trace.fit}
+          {good}
+          {poor}
+          label="Your first take, with the second laid over it"
+        />
+        <p class="syllables">
+          {#each learnt.match.syllables as x, i (i)}<span class="syl" class:low={x.score < 80}>
+              {x.text} <b>{x.score}</b>
+            </span>{/each}
+        </p>
+        <p class="key">
+          Shaded: first take. Dashed: second take. Line colour: green matches, gold drifts, orange differs.
+        </p>
+      </div>
+    {/if}
     <ul class="words">
       {#each set.words as w (w.id)}
         {@const now = listening?.kind === 'take' && listening.word === w.id}
@@ -206,6 +285,9 @@
     <p class="tip">
       Heart, then vessel, then any mark, in one breath: {examples.join(', ')}.
     </p>
+    {#if listening?.kind === 'cast'}
+      <VoiceTrace level={liveShown} {good} {poor} label="Your voice as you speak" />
+    {/if}
     <button
       type="button"
       class="speak"
@@ -237,6 +319,34 @@
         </p>
       {/if}
       <p class="line"><span class="who">Maren:</span> {result.line.text}</p>
+      {#if castView}
+        <VoiceTrace
+          level={castView.level}
+          taught={castView.taught}
+          fit={castView.fit}
+          bands={castView.bands}
+          {good}
+          {poor}
+          label="Your spell over time, with each taught word laid over it"
+        />
+        <ul class="matches">
+          {#each result.heard.words as w, i (i)}
+            <li>
+              <span class="word">{name(w.word)}</span>
+              {#if result.heard.cast[i]}<span class="num">{result.heard.cast[i].grade}</span>{/if}
+              <span class="syllables">
+                {#each w.syllables as x, k (k)}<span class="syl" class:low={x.score < 80}>
+                    {x.text} <b>{x.score}</b>
+                  </span>{/each}
+              </span>
+            </li>
+          {/each}
+        </ul>
+        <p class="key">
+          Shaded: your voice. Dashed: how you taught each word. Line colour: green matches, gold drifts,
+          orange differs. Syllable numbers are how closely each part matched.
+        </p>
+      {/if}
       {#if result.result && result.heard.cast.length > 0}
         <PointsList
           runes={result.heard.cast.map((c) => ({ name: name(c.word), grade: c.grade }))}
@@ -424,6 +534,63 @@
   }
   .who {
     color: var(--accent);
+  }
+  .takes {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .score {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text);
+  }
+  .num {
+    font: 600 17px var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .syllables {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .syl {
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--good-line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .syl b {
+    color: var(--good);
+    font-weight: 600;
+  }
+  .syl.low {
+    border-color: var(--warn-line);
+  }
+  .syl.low b {
+    color: var(--warn);
+  }
+  .key {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .matches {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .matches li {
+    display: grid;
+    grid-template-columns: 5.5em 2.5em 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .matches .word {
+    font: 600 16px var(--serif);
   }
   .forget {
     margin-top: auto;
