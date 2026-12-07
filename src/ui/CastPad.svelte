@@ -417,4 +417,9 @@
     border-color: var(--accent);
     font-weight: 600;
   }
+  .primary:disabled {
+    /* A disabled primary button drops its gold edge so it no longer looks ready (P5.S1). */
+    background: var(--surface);
+    border-color: var(--line);
+  }
 </style>

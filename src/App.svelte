@@ -24,7 +24,7 @@
     },
     {
       label: 'Practice wand',
-      note: 'Swing the phone; a sample of wand casting',
+      note: 'Swing the phone as a wand; Maren reads the motion',
       slice: 'P4.S2',
       open: () => import('./ui/PracticeWand.svelte'),
     },
@@ -173,7 +173,7 @@
     text-shadow: 0 2px 18px rgba(240, 131, 42, 0.25);
   }
   .lede {
-    margin: 0 auto;
+    margin: 10px auto 0;
     max-width: 30ch;
     color: var(--muted);
     font: 18px/1.4 var(--serif);

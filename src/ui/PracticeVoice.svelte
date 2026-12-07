@@ -470,7 +470,11 @@
     min-height: 64px;
     border-color: var(--accent);
     background: var(--accent-deep);
-    font: 600 19px var(--serif);
+    font: 600 19px var(--sans);
+  }
+  .speak:disabled {
+    background: var(--surface);
+    border-color: var(--line);
   }
   .speak.on {
     box-shadow: 0 0 calc(6px + 30px * var(--level)) calc(2px * var(--level)) var(--glow);

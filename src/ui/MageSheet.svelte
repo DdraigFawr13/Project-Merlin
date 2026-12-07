@@ -104,7 +104,7 @@
 
   <section class="card stat" aria-label="Precision">
     <h2>Precision</h2>
-    <p class="big">{prec ?? '–'}</p>
+    {#if prec !== null}<p class="big">{prec}</p>{/if}
     <p class="note">
       {#if prec === null}
         Trace a rune to begin. Precision is the average grade of your latest runes.
@@ -162,7 +162,7 @@
         Today's dusk {clock(win.sunset)} · window {clock(win.opens)} to {clock(win.closes)}{#if isOpen}
           · <strong>open now</strong>{/if}
       {:else}
-        Choose where your dusk comes from.
+        Set your dusk below to begin.
       {/if}
       <br /><span class="small">Dusks kept: {p.dusk.kept}</span>
     </p>
@@ -222,7 +222,7 @@
   }
   h1 {
     margin: 0;
-    font: 600 28px/1.1 var(--serif);
+    font: 600 26px/1.1 var(--serif);
   }
   h2 {
     margin: 0 0 4px;
