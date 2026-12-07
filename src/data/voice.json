@@ -1,0 +1,74 @@
+{
+  "rulesVersion": 1,
+  "note": "Voice casting sample (P4.S1, D-021 Proposed). The player teaches each word in their own voice (two takes); a cast is matched against those voice prints on the phone, no audio leaves it. Every number here is a first guess, tuned only on built signals, not on real speech: tune on Morgan's play (VER-07). syllables split a word's voice print in proportion to their letters, an approximation for naming the syllable that drifted. frameMs/hopMs: analysis window and step. melBands, cepstra: feature size. speechAboveFloorDb: a frame is speech when its level is this far over the quietest tenth of the take; speechBelowPeakDb caps that at this far under the loudest frame. minWordMs: shorter bursts are noise. wordPenalty and pauseOnSpeech: match cost for starting a word (so one word is not split in two) and for calling a spoken frame silence, both in units of the player's typical take-to-take difference. baselineFloor: the smallest take-to-take difference a word may have, as a share of the player's typical one; minTypical: the smallest typical difference, so two takes that sound exactly alike do not make every cast unclear. clarity: a word whose match is under freeRatio times the player's own take-to-take difference loses nothing, then perRatio points per unit, at most max; past rejectRatio the word is not heard at all. pace: spoken length against the voice print; faster than rushedBelow or slower than draggedAbove costs perUnit points per unit beyond, at most max. hesitation: a silence before a word longer than freeMs costs perSecond points per second beyond, at most max. cutOff: speech still running within this many ms of the end costs cost points on the last word.",
+  "frameMs": 25,
+  "hopMs": 10,
+  "melBands": 26,
+  "cepstra": 12,
+  "speechAboveFloorDb": 15,
+  "speechBelowPeakDb": 35,
+  "minWordMs": 80,
+  "wordPenalty": 4,
+  "pauseOnSpeech": 4,
+  "baselineFloor": 0.6,
+  "minTypical": 5,
+  "clarity": {
+    "freeRatio": 1.3,
+    "perRatio": 40,
+    "max": 45,
+    "rejectRatio": 2.6
+  },
+  "pace": {
+    "rushedBelow": 0.7,
+    "draggedAbove": 1.6,
+    "perUnit": 80,
+    "max": 20
+  },
+  "hesitation": {
+    "freeMs": 350,
+    "perSecond": 30,
+    "max": 15
+  },
+  "cutOff": {
+    "withinMs": 40,
+    "cost": 12
+  },
+  "takes": 2,
+  "words": [
+    {
+      "id": "ignis",
+      "say": "IG-nis",
+      "syllables": ["ig", "nis"]
+    },
+    {
+      "id": "aqua",
+      "say": "A-kwa",
+      "syllables": ["a", "qua"]
+    },
+    {
+      "id": "lux",
+      "say": "LUKS",
+      "syllables": ["lux"]
+    },
+    {
+      "id": "sphaera",
+      "say": "SFAI-ra",
+      "syllables": ["sphae", "ra"]
+    },
+    {
+      "id": "unda",
+      "say": "UN-da",
+      "syllables": ["un", "da"]
+    },
+    {
+      "id": "murus",
+      "say": "MOO-roos",
+      "syllables": ["mu", "rus"]
+    },
+    {
+      "id": "magna",
+      "say": "MAG-na",
+      "syllables": ["mag", "na"]
+    }
+  ]
+}
