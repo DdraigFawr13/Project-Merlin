@@ -3,12 +3,12 @@
 import mentorData from '../data/mentor.json';
 import { parseMentorData } from './say.ts';
 
-export { say, lineKey, parseMentorData } from './say.ts';
+export { say, lineKey, parseMentorData, faultName } from './say.ts';
 export { buildReplay, drawnUpTo, pathData, smoothPath } from './replay.ts';
 export { buildGuide, markAt } from './guide.ts';
 export type { GuideMark, GuideStroke } from './guide.ts';
 export type * from './types.ts';
-export type { Replay, ReplayStroke, IdealStroke } from './replay.ts';
+export type { Replay, ReplayStroke, IdealStroke, InkMark } from './replay.ts';
 
 /** Maren's lines, checked at load. */
 export const defaultMentor = parseMentorData(mentorData);

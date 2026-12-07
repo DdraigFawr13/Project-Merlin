@@ -92,13 +92,14 @@ describe('grading runes stroke by stroke', () => {
     expect(faultsOf([ignis.strokes[1], ignis.strokes[0]])).toEqual({
       word: 'ignis',
       grade: 100 - set.grading.order,
-      faults: [{ code: 'stroke-order', cost: set.grading.order, segment: 1 }],
+      // The template's second stroke was the player's first (drawn 0), for the marks on the ink.
+      faults: [{ code: 'stroke-order', cost: set.grading.order, segment: 1, drawn: 0 }],
     });
   });
 
   it('names the stroke drawn backwards', () => {
     expect(faultsOf([ignis.strokes[0], reversed(ignis.strokes[1])]).faults).toEqual([
-      { code: 'stroke-direction', cost: set.grading.direction, segment: 1 },
+      { code: 'stroke-direction', cost: set.grading.direction, segment: 1, drawn: 1 },
     ]);
   });
 
@@ -180,7 +181,9 @@ describe('reading a cast for the casting engine', () => {
     expect(result.spell?.name).toBe('Ignis Sphaera');
     expect(result.primaryFault).toMatchObject({ code: 'slant', word: 'ignis', wordIndex: 0 });
     const slant = Math.round((12 - set.grading.slantTolerance) * set.grading.slantPerDegree);
-    expect(result.grade).toBe(Math.round((100 - slant + 100) / 2));
+    // D-020: half the mean, half the weakest; the leaning rune is under 90, so not Strong.
+    const mean = (100 - slant + 100) / 2;
+    expect(result.grade).toBe(Math.min(89, Math.round((mean + 100 - slant) / 2)));
   });
 
   it('reports the first unreadable rune instead of guessing', () => {

@@ -150,3 +150,33 @@ describe('replay geometry', () => {
     expect(drawnUpTo(r, r.durationMs).map((s) => s.length)).toEqual(t.strokes.map((s) => s.length));
   });
 });
+
+describe('lost points on the ink (D-020)', () => {
+  it('marks the stroke that lost points, halfway along it, with its cost and Maren’s line', () => {
+    // Flame drawn backwards: the player's second stroke loses the direction cost.
+    const r = practise(trace([ignis.strokes[0], reversed(ignis.strokes[1])]), ignis);
+    const marks = r.replay!.marks;
+    expect(marks).toHaveLength(1);
+    expect(marks[0]).toMatchObject({ drawn: 1, cost: set.grading.direction, named: true });
+    expect(marks[0].faults[0].text).toBe(r.line.text);
+    // draw() maps template (50, y) to x = 300; the flame's middle is at template y 50, so y 400.
+    expect(marks[0].x).toBeCloseTo(300, 0);
+    expect(marks[0].y).toBeCloseTo(400, 0);
+  });
+
+  it('gives a fault about the whole rune its own badge, and sorts the largest first', () => {
+    // Swapped strokes (order, on the player's first stroke) drawn far too fast (the whole rune).
+    const r = practise(trace([ignis.strokes[1], ignis.strokes[0]], 300), ignis);
+    const marks = r.replay!.marks;
+    expect(marks.map((m) => m.drawn)).toEqual([0, null]);
+    expect(marks.map((m) => m.faults[0].code)).toEqual(['stroke-order', 'too-fast']);
+    expect(marks[0].cost).toBeGreaterThanOrEqual(marks[1].cost);
+    expect(marks.reduce((s, m) => s + m.cost, 0)).toBe(100 - r.grade!);
+  });
+
+  it('has no marks for a clean rune, and a short name for every fault code', () => {
+    expect(practise(trace(ignis.strokes), ignis).replay!.marks).toEqual([]);
+    for (const code of graderCodes) expect(defaultMentor.names[code], code).toBeTruthy();
+    expect(defaultMentor.names['partly-known']).toBeTruthy();
+  });
+});

@@ -143,7 +143,8 @@ export function gradeStrokes(
     }
 
     const outOfPlace = best.findIndex((j, i) => j !== i);
-    if (outOfPlace >= 0) faults.push({ code: 'stroke-order', cost: g.order, segment: best[outOfPlace] });
+    if (outOfPlace >= 0)
+      faults.push({ code: 'stroke-order', cost: g.order, segment: best[outOfPlace], drawn: outOfPlace });
     const backwards = best.map((j, i) => rev[i][j] < fwd[i][j]);
     const target = best.map((j, i) => (backwards[i] ? reversedIdeal[j] : ideal[j]));
 
@@ -211,14 +212,14 @@ export function gradeStrokes(
     const shaky = evenlyInFrame(strokes);
     const smooth = evenlyInFrame(template.strokes).map(wobble);
     best.forEach((j, i) => {
-      if (backwards[i]) faults.push({ code: 'stroke-direction', cost: g.direction, segment: j });
+      if (backwards[i]) faults.push({ code: 'stroke-direction', cost: g.direction, segment: j, drawn: i });
       const cost = shapeCost(meanDist(shapes[i], target[i]), g);
-      if (cost > 0) faults.push({ code: 'stroke-shape', cost, segment: j });
+      if (cost > 0) faults.push({ code: 'stroke-shape', cost, segment: j, drawn: i });
       const shake = Math.min(
         g.wobbleMaxPerStroke,
         Math.max(0, Math.round((wobble(shaky[i]) - smooth[j] - g.wobbleTolerance) * g.wobblePerUnit)),
       );
-      if (shake > 0) faults.push({ code: 'stroke-wobble', cost: shake, segment: j });
+      if (shake > 0) faults.push({ code: 'stroke-wobble', cost: shake, segment: j, drawn: i });
     });
   }
 

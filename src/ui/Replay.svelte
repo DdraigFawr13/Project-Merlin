@@ -2,6 +2,8 @@
   // Replay (P1.S4): the ideal rune behind the player's own trace, the faulty stroke marked in
   // ember, and the trace redrawn at the speed it was drawn. Shows results only (GAME-02).
   // P2.S5: the ideal first draws itself stroke by stroke, as in the rune guide, then the trace plays.
+  // P3.S1 (D-020): once it has played, the strokes that lost points are lit on the player's own ink
+  // with their cost; the named one pulses, and a tap on a badge shows Maren's line for it.
   import { buildGuide, drawnUpTo, pathData, smoothPath } from '../mentor/index.ts';
   import { untrack } from 'svelte';
   import RingMarks from './RingMarks.svelte';
@@ -20,8 +22,12 @@
   const STEP_S = 0.6;
   const idealMs = $derived(replay.ideal.length * STEP_S * 1000);
 
+  /** The mark whose lines are shown, by index into replay.marks. */
+  let picked: number | null = $state(null);
+
   function play() {
     cancelAnimationFrame(frame);
+    picked = null;
     if (reduced) {
       ms = replay.durationMs;
       return;
@@ -49,6 +55,9 @@
   });
 
   const shown = $derived(drawnUpTo(replay, ms));
+  const done = $derived(ms >= replay.durationMs && !playing);
+  const lost = $derived(new Set(replay.marks.map((m) => m.drawn)));
+  const pts = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
   const unit = $derived(Math.max(replay.box[2], replay.box[3]) / 100);
   // Stroke numbers and direction arrows on the ideal, as in the rune guide (P2.S1).
   const guide = $derived(
@@ -101,14 +110,47 @@
       {/each}
     {/key}
     {#each shown as s, i (i)}
-      <path d={pathData(s)} class="drawn" stroke-width={unit * 1.6} />
+      <path d={pathData(s)} class="drawn" class:lost={done && lost.has(i)} stroke-width={unit * 1.6} />
     {/each}
+    {#if done}
+      {#each replay.marks as m, k (k)}
+        <g
+          class="mark"
+          class:named={m.named}
+          class:on={picked === k}
+          role="button"
+          tabindex="0"
+          aria-label="Lost {pts(m.cost)}{m.drawn === null ? ' on the whole rune' : ''}. Show Maren's line"
+          transform="translate({m.x + unit * 4} {m.y - unit * 4})"
+          onclick={() => (picked = picked === k ? null : k)}
+          onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (picked = picked === k ? null : k)}
+        >
+          <circle r={unit * 6} />
+          <text font-size={unit * 5}>−{m.cost}</text>
+        </g>
+      {/each}
+    {/if}
   </svg>
   <figcaption>
     <span><i class="key ideal-key"></i>Ideal</span>
     <span><i class="key drawn-key"></i>Yours</span>
     {#if replay.ideal.some((s) => s.marked)}<span><i class="key marked-key"></i>The stroke to fix</span>{/if}
+    {#if done && replay.marks.length > 0}<span><i class="key lost-key"></i>Lost points</span>{/if}
     <button type="button" onclick={play} disabled={playing}>Replay</button>
+    {#if done && replay.marks.length > 0}
+      <p class="tap" aria-live="polite">
+        {#if picked !== null && replay.marks[picked]}
+          {#each replay.marks[picked].faults as f, i (i)}
+            <span class="said">
+              <span class="who">Maren:</span>
+              {f.text} <span class="cost">−{f.cost}</span>
+            </span>
+          {/each}
+        {:else}
+          Tap a mark to hear what lost those points.
+        {/if}
+      </p>
+    {/if}
   </figcaption>
 </figure>
 
@@ -199,6 +241,67 @@
   }
   .drawn {
     stroke: var(--text);
+  }
+  .drawn.lost {
+    stroke: var(--warn);
+  }
+  .mark {
+    cursor: pointer;
+    outline: none;
+  }
+  .mark circle {
+    fill: var(--bg);
+    stroke: var(--warn);
+    stroke-width: 0.35%;
+  }
+  .mark text {
+    fill: var(--warn);
+    stroke: none;
+  }
+  .mark.on circle,
+  .mark:focus-visible circle {
+    fill: var(--warn);
+  }
+  .mark.on text,
+  .mark:focus-visible text {
+    fill: var(--bg);
+  }
+  .mark.named circle {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      stroke-width: 1.2%;
+      filter: drop-shadow(0 0 6px var(--warn));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark.named circle {
+      animation: none;
+    }
+  }
+  .tap {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    display: grid;
+    gap: 6px;
+  }
+  .said {
+    color: var(--text);
+    font: 17px/1.4 var(--serif);
+  }
+  .said .who {
+    color: var(--accent);
+  }
+  .said .cost {
+    color: var(--warn);
+    font: 14px var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .lost-key {
+    background: var(--warn);
   }
   figcaption {
     display: flex;

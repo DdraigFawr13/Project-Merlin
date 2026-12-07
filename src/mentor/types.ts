@@ -6,6 +6,8 @@ import type { RuneTemplate } from '../engine/runes/types.ts';
 export interface MentorData {
   ordinals: readonly string[];
   lines: Readonly<Record<string, string>>;
+  /** Short label per fault code, for the points list (D-020). */
+  names: Readonly<Record<string, string>>;
 }
 
 /** What the mentor is told about one rune cast. */

@@ -69,7 +69,7 @@ describe('casting a spell rune by rune', () => {
 
   it('names a partly known Magna and its cost, and charges full mana', () => {
     const o = castSpell([traced('aqua'), traced('sphaera'), traced('magna')], fightCtx);
-    expect(o.result.grade).toBe(95); // (100 + 100 + 85) / 3, rounded
+    expect(o.result.grade).toBe(89); // mean 95, weakest 85 makes 90; Magna under 90 keeps it under Strong
     expect(o.result.mana).toBe((2 + 3) * 3);
     expect(o.line.key).toBe('partly-known');
     expect(o.line.text).toContain('Magna');

@@ -45,5 +45,14 @@ export function parseLexicon(raw: unknown): Lexicon {
   // Optional so a lexicon without partly known words needs no entry; 0 then means no cost.
   const partlyKnownCost = data.partlyKnownCost === undefined ? 0 : num(data, 'partlyKnownCost', 'lexicon');
   if (partlyKnownCost > 100) throw new Error('lexicon: partlyKnownCost must be 0 to 100');
-  return { rulesVersion: data.rulesVersion as number, words, partlyKnownCost };
+  // Optional: left out, the spell's grade is the plain mean of its words (D-010).
+  const sg = (data.spellGrade ?? {}) as Record<string, unknown>;
+  const spellGrade = {
+    weakestWeight: sg.weakestWeight === undefined ? 0 : num(sg, 'weakestWeight', 'spellGrade'),
+    strongNeedsEach: sg.strongNeedsEach === undefined ? 0 : num(sg, 'strongNeedsEach', 'spellGrade'),
+  };
+  if (spellGrade.weakestWeight > 1) throw new Error('lexicon: spellGrade.weakestWeight must be 0 to 1');
+  if (spellGrade.strongNeedsEach > 100)
+    throw new Error('lexicon: spellGrade.strongNeedsEach must be 0 to 100');
+  return { rulesVersion: data.rulesVersion as number, words, partlyKnownCost, spellGrade };
 }

@@ -218,7 +218,13 @@ export function castSpell(
     result,
     line,
     runeIndex,
-    replay: buildReplay(rune.trace, rune.template, named),
+    replay: buildReplay(
+      rune.trace,
+      rune.template,
+      named,
+      result.faults.filter((f) => f.wordIndex === runeIndex),
+      defaultMentor,
+    ),
     runeGrades: runes.map((r) => r.reading.cast!.grade),
     words: runes.map((r) => r.template.word),
   };

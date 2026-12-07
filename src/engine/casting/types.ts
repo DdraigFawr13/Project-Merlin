@@ -43,6 +43,13 @@ export interface Lexicon {
   words: ReadonlyMap<string, Word>;
   /** Grade points a partly known word costs, as a "partly-known" fault (D-013, proposed). */
   partlyKnownCost: number;
+  /** How word grades make the spell's grade (D-020, proposed). */
+  spellGrade: {
+    /** Share of the spell's grade that is the weakest word's grade; the rest is the mean. 0 is a plain mean. */
+    weakestWeight: number;
+    /** A spell is Strong only when every word grades at least this; 0 means no limit. */
+    strongNeedsEach: number;
+  };
 }
 
 /** One fault found by a grader (rune, voice or wand) in one word of the cast. */
@@ -53,6 +60,8 @@ export interface FaultInput {
   cost: number;
   /** Stroke, syllable or phase index inside the word, when the grader knows it. */
   segment?: number;
+  /** The player's own stroke, syllable or phase the fault was found in, when the grader paired it (D-020 marks). */
+  drawn?: number;
 }
 
 /** One recognised and graded word, as the grader hands it over. */

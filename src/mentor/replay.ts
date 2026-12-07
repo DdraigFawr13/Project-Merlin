@@ -3,6 +3,9 @@
 // it back over time; nothing here reads a clock.
 import type { Fault } from '../engine/casting/types.ts';
 import type { Point, RuneTemplate, RuneTrace } from '../engine/runes/types.ts';
+import { markAt } from './guide.ts';
+import { say } from './say.ts';
+import type { MentorData } from './types.ts';
 
 export interface ReplayStroke {
   points: { x: number; y: number; t: number }[];
@@ -26,6 +29,22 @@ export interface Replay {
   whole: boolean;
   /** The rune ring around the ideal, in the same place and scale: the template box's centre and radius (D-017). */
   ring: { cx: number; cy: number; r: number };
+  /** Lost points marked on the player's own ink (D-020), largest first. */
+  marks: InkMark[];
+}
+
+/** Points lost on one of the player's strokes, or on the whole rune, with Maren's line for each fault. */
+export interface InkMark {
+  /** The player's stroke the faults were found in; null for a fault about the whole rune. */
+  drawn: number | null;
+  /** Where the badge sits, in the trace's own coordinates. */
+  x: number;
+  y: number;
+  /** Points lost here, summed. */
+  cost: number;
+  /** True when it holds the fault Maren names. */
+  named: boolean;
+  faults: { code: string; cost: number; text: string }[];
 }
 
 interface Bounds {
@@ -50,7 +69,14 @@ function bounds(pts: readonly Point[]): Bounds {
  * Build a replay. The ideal is scaled so its larger side matches the trace's larger side and
  * centred on the trace's bounding box, so the two overlay without the player having to line up.
  */
-export function buildReplay(trace: RuneTrace, template: RuneTemplate, fault: Fault | null): Replay {
+export function buildReplay(
+  trace: RuneTrace,
+  template: RuneTemplate,
+  fault: Fault | null,
+  /** Every fault of this rune, for the marks on the ink; left out, no marks. */
+  faults: readonly Fault[] = [],
+  data?: MentorData,
+): Replay {
   const strokes = trace.strokes.filter((s) => s.length > 0);
   const all = strokes.flat();
   if (all.length === 0) throw new Error('replay: empty trace');
@@ -89,7 +115,47 @@ export function buildReplay(trace: RuneTrace, template: RuneTemplate, fault: Fau
     ob.maxX - ob.minX + 2 * pad,
     ob.maxY - ob.minY + 2 * pad,
   ];
-  return { box, ideal, drawn, durationMs, whole: fault !== null && marked === undefined, ring };
+  const marks = data ? inkMarks(drawn, template, faults, fault, tb, data) : [];
+  return { box, ideal, drawn, durationMs, whole: fault !== null && marked === undefined, ring, marks };
+}
+
+/**
+ * Group faults by the player's stroke they were found in. A stroke's badge sits halfway along
+ * it; faults about the whole rune (count, slant, timing, a half-learnt word) share one badge just
+ * off the rune's top right corner.
+ */
+function inkMarks(
+  drawn: readonly ReplayStroke[],
+  template: RuneTemplate,
+  faults: readonly Fault[],
+  named: Fault | null,
+  b: Bounds,
+  data: MentorData,
+): InkMark[] {
+  const groups = new Map<number | null, Fault[]>();
+  for (const f of faults) {
+    const k = f.drawn !== undefined && f.drawn < drawn.length ? f.drawn : null;
+    groups.set(k, [...(groups.get(k) ?? []), f]);
+  }
+  const length = (pts: readonly Point[]) =>
+    pts.slice(1).reduce((d, p, i) => d + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
+  return [...groups]
+    .map(([k, fs]) => {
+      const at = k === null ? { x: b.maxX, y: b.minY } : markAt(drawn[k].points, length(drawn[k].points) / 2);
+      return {
+        drawn: k,
+        x: at.x,
+        y: at.y,
+        cost: fs.reduce((s, f) => s + f.cost, 0),
+        named: named !== null && fs.includes(named),
+        faults: fs.map((f) => ({
+          code: f.code,
+          cost: f.cost,
+          text: say({ template, fault: f, drawnStrokes: drawn.length }, data).text,
+        })),
+      };
+    })
+    .sort((a, c) => c.cost - a.cost || (a.drawn ?? -1) - (c.drawn ?? -1));
 }
 
 /** The player's strokes as drawn up to `ms` after the first touch, for playback. */
