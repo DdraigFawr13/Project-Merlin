@@ -307,6 +307,18 @@ async function castRunes(...words) {
 }
 await page.getByRole('button', { name: /Back to the title/ }).click();
 await page.getByRole('button', { name: /Begin the Prologue/ }).click();
+// P5.S3b: Maren's three welcome cards come first on the first launch.
+const welcomeShown = await page
+  .getByRole('heading', { name: 'What casting is' })
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false);
+if (process.env.SMOKE_SHOTS) await page.waitForTimeout(600);
+if (process.env.SMOKE_SHOTS)
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/welcome.png`, fullPage: true });
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('button', { name: 'Begin', exact: true }).click();
 await page.getByRole('heading', { name: 'The Cold Hearth' }).waitFor({ timeout: 5000 });
 // P2.S1: the Show rune toggle lays the chosen rune under the pad; tracing still works through it.
 await page.getByRole('switch', { name: 'Show rune' }).check();
@@ -508,6 +520,7 @@ if (wandWidth > 390) fail(`wand: horizontal scroll at 390 px (scrollWidth ${wand
 if (!wandReady) fail('wand: Ready wand did not find the (faked) orientation sensor');
 if (wandReady && !aimShown) fail('wand: no aim dot between swings');
 if (gyroRead !== 'Orbit') fail(`wand: a motion-sensor Orbit read as "${gyroRead}"`);
+if (!welcomeShown) fail("prologue: Maren's welcome did not come before the first scene");
 if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
@@ -544,6 +557,6 @@ if (towerWidth > 390 || bookWidth > 390)
 if (!soundKeptOff) fail('settings: Sound turned off did not stay off after a reload');
 if (settingsWidth > 390) fail(`settings: horizontal scroll at 390 px (scrollWidth ${settingsWidth})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, a daily chore pays dust, settings are kept, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and motion-sensor swings and shows its aim dot and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, the welcome comes first, Continue resumes the Prologue, the tower pays quest dust and opens the spell book, Ventus is learned in three traces, a daily chore pays dust, settings are kept, no sideways scroll at 390 px',
 );
 process.exit(0);

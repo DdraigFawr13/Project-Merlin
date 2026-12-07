@@ -7,8 +7,10 @@ export interface SettingsData {
   sound: boolean;
   vibrate: boolean;
   reduceMotion: boolean;
+  /** Maren's welcome has been seen (P5.S3b). */
+  welcomed: boolean;
 }
-const defaults: SettingsData = { sound: true, vibrate: true, reduceMotion: false };
+const defaults: SettingsData = { sound: true, vibrate: true, reduceMotion: false, welcomed: false };
 
 function read(): SettingsData {
   try {
@@ -17,6 +19,7 @@ function read(): SettingsData {
       sound: typeof raw.sound === 'boolean' ? raw.sound : defaults.sound,
       vibrate: typeof raw.vibrate === 'boolean' ? raw.vibrate : defaults.vibrate,
       reduceMotion: typeof raw.reduceMotion === 'boolean' ? raw.reduceMotion : defaults.reduceMotion,
+      welcomed: typeof raw.welcomed === 'boolean' ? raw.welcomed : defaults.welcomed,
     };
   } catch {
     return { ...defaults };

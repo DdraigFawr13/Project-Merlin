@@ -5,9 +5,9 @@
   import type { Component } from 'svelte';
   import { SAVE_KEY } from './game/save-key.ts';
   import { resumePoint } from './game/resume.ts';
-  import './ui/settings.svelte.ts';
+  import { settings } from './ui/settings.svelte.ts';
 
-  type Props = { onback: () => void; start?: number };
+  type Props = { onback: () => void; start?: number; ondone?: () => void };
   type Loader = () => Promise<{ default: Component<Props> }>;
 
   /** The Prologue's scenes, loaded just after the title shows (its text is not first-load weight). */
@@ -74,6 +74,12 @@
     start = from;
     Screen = (await open()).default;
   }
+  const prologue: Loader = () => import('./ui/Prologue.svelte');
+  /** The Prologue, after Maren's welcome the first time (P5.S3b). */
+  function openPrologue() {
+    if (settings.data.welcomed) go(prologue, resume.index);
+    else go(() => import('./ui/Welcome.svelte'));
+  }
   function back() {
     Screen = null;
     visits += 1;
@@ -93,7 +99,7 @@
 </script>
 
 {#if Screen}
-  <Screen onback={back} {start} />
+  <Screen onback={back} {start} ondone={() => go(prologue, resume.index)} />
 {:else}
   <main class="title">
     <button
@@ -145,11 +151,7 @@
     </header>
 
     <nav aria-label="Main menu">
-      <button
-        type="button"
-        class="main-entry"
-        onclick={() => go(() => import('./ui/Prologue.svelte'), resume.index)}
-      >
+      <button type="button" class="main-entry" onclick={openPrologue}>
         <span class="label">{resumeLabel.label}</span>
         <span class="note">{resumeLabel.note}</span>
       </button>
