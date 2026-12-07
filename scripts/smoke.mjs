@@ -107,6 +107,150 @@ if (process.env.SMOKE_SHOTS) {
 }
 const practiceWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 
+// P4.S2: Practice wand offline. With no gyroscope, drag the motions: Orbit alone is read and
+// graded, then Ignis (Rise) and Sphaera (Orbit) cast as one spell through the casting engine.
+// Then the gyroscope path: fake DeviceMotion events swing an Orbit while Hold to swing is held.
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /Practice wand/ }).click();
+await page.getByRole('heading', { name: 'Practice wand' }).waitFor({ timeout: 5000 });
+await page.getByRole('button', { name: 'Drag instead' }).click();
+async function dragMotion(points) {
+  const padEl = page.getByRole('img', { name: 'Drag a motion here' });
+  await padEl.scrollIntoViewIfNeeded();
+  const box = await padEl.boundingBox();
+  const pt = ([x, y]) => [
+    box.x + box.width * (0.15 + (0.7 * x) / 100),
+    box.y + box.height * (0.85 - (0.7 * y) / 100),
+  ];
+  await page.mouse.move(...pt(points[0]));
+  await page.mouse.down();
+  for (const p of points.slice(1)) {
+    await page.mouse.move(...pt(p), { steps: 3 });
+    await page.waitForTimeout(12);
+  }
+  await page.mouse.up();
+}
+const wandGestures = JSON.parse(readFileSync('src/data/wand.json', 'utf8')).gestures;
+const motionOf = (w) => wandGestures.find((g) => g.word === w).points;
+await dragMotion(motionOf('sphaera'));
+const wandRead = await page
+  .locator('.verdict .name')
+  .textContent({ timeout: 5000 })
+  .catch(() => '');
+const wandLine = await page
+  .locator('.verdict p.line')
+  .textContent()
+  .catch(() => '');
+await page.getByRole('button', { name: 'Undo last' }).click();
+await dragMotion([
+  [50, 0],
+  [50, 25],
+  [50, 50],
+  [50, 75],
+  [50, 100],
+]);
+await dragMotion(motionOf('sphaera'));
+await page.getByRole('button', { name: 'Cast spell' }).click();
+const wandSpell = await page
+  .locator('.verdict.spell .name')
+  .textContent({ timeout: 5000 })
+  .catch(() => '');
+const wandWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+if (process.env.SMOKE_SHOTS) {
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/wand-spell.png`, fullPage: true });
+}
+await page.getByRole('button', { name: /Back to the title/ }).click();
+await page.getByRole('button', { name: /Practice wand/ }).click();
+// A phone held still like a wand (screen up, tipped 45 degrees so its beam is level): the
+// gyroscope answers, so Ready wand finds it. Then an Orbit, clockwise from the top, 60 degrees
+// across: the phone is turned through real orientations (yaw about up, then pitch) and each
+// sample gives the body rotation rate between two of them, as a gyroscope would.
+await page.evaluate(() => {
+  const rx = (d) => {
+    const [c, s] = [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
+    return [
+      [1, 0, 0],
+      [0, c, -s],
+      [0, s, c],
+    ];
+  };
+  const rz = (d) => {
+    const [c, s] = [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
+    return [
+      [c, -s, 0],
+      [s, c, 0],
+      [0, 0, 1],
+    ];
+  };
+  const mul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const tr = (a) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[j][i]));
+  const at = (u) => {
+    const x = 30 * Math.sin(2 * Math.PI * u);
+    const y = 30 * Math.cos(2 * Math.PI * u) - 30;
+    return mul(rz(-x), mul(rx(y), rx(45)));
+  };
+  const fire = (rate) =>
+    dispatchEvent(
+      new DeviceMotionEvent('devicemotion', {
+        rotationRate: rate,
+        accelerationIncludingGravity: { x: 0, y: 6.94, z: 6.94 },
+        interval: 16,
+      }),
+    );
+  window.__still = setInterval(() => fire({ alpha: 0, beta: 0, gamma: 0 }), 16);
+  window.__orbit = () =>
+    new Promise((done) => {
+      clearInterval(window.__still);
+      const ms = 1500;
+      const t0 = performance.now();
+      let prev = { u: 0, t: t0 };
+      const id = setInterval(() => {
+        const t = performance.now();
+        const u = Math.min(1, (t - t0) / ms);
+        const d = mul(tr(at(prev.u)), at(u));
+        const k = 180 / Math.PI / Math.max(0.001, (t - prev.t) / 1000);
+        fire({
+          beta: ((d[2][1] - d[1][2]) / 2) * k,
+          gamma: ((d[0][2] - d[2][0]) / 2) * k,
+          alpha: ((d[1][0] - d[0][1]) / 2) * k,
+        });
+        prev = { u, t };
+        if (u >= 1) {
+          clearInterval(id);
+          done();
+        }
+      }, 16);
+    });
+});
+// Chromium answers requestPermission from the site's sensor permissions, as an Android phone would.
+await context.grantPermissions(['accelerometer', 'gyroscope']);
+await page.getByRole('button', { name: 'Ready wand' }).click();
+const hold = page.getByRole('button', { name: 'Hold to swing' });
+const wandReady = await hold
+  .waitFor({ timeout: 4000 })
+  .then(() => true)
+  .catch(() => false);
+let gyroRead = '';
+if (wandReady) {
+  await hold.scrollIntoViewIfNeeded();
+  const hb = await hold.boundingBox();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+  await page.mouse.down();
+  await page.evaluate(() => window.__orbit());
+  await page.mouse.up();
+  gyroRead = await page
+    .locator('.verdict .name')
+    .textContent({ timeout: 5000 })
+    .catch(() => '');
+  if (process.env.SMOKE_SHOTS) {
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/wand-gyro-orbit.png`, fullPage: true });
+  }
+}
+
 // P1.S5: the Prologue offline. Light the hearth with Ignis Sphaera, take the non-magical way in
 // scene 2, then hit the Ash Wraith with Aqua Sphaera. Runes are drawn from their templates.
 // P3.S2 (D-020): the heart (the first rune) is traced small in the middle, the vessel full size
@@ -221,6 +365,12 @@ if (!idealDrawing) fail('practice: the replay ideal did not draw itself');
 if (!marked) fail('practice: the out-of-turn stroke was not marked with its 20 points');
 if (!/out of turn/.test(markLine ?? '')) fail(`practice: tapping the mark gave "${markLine}"`);
 if (practiceWidth > 390) fail(`practice: horizontal scroll at 390 px (scrollWidth ${practiceWidth})`);
+if (wandRead !== 'Orbit') fail(`wand: a dragged Orbit read as "${wandRead}" (Maren: "${wandLine}")`);
+if (!/^Maren:/.test(wandLine?.trim() ?? '')) fail(`wand: no Maren line after a swing, got "${wandLine}"`);
+if (wandSpell !== 'Ignis Sphaera') fail(`wand: Rise then Orbit cast "${wandSpell}", not Ignis Sphaera`);
+if (wandWidth > 390) fail(`wand: horizontal scroll at 390 px (scrollWidth ${wandWidth})`);
+if (!wandReady) fail('wand: Ready wand did not find the (faked) gyroscope');
+if (gyroRead !== 'Orbit') fail(`wand: a gyroscope Orbit read as "${gyroRead}"`);
 if (!guideShown) fail('prologue: Show rune did not lay Ignis under the pad');
 if (!lit) fail('prologue: Ignis Sphaera did not light the hearth');
 if (!hit) fail(`prologue: Aqua Sphaera did not strike the Wraith (Maren: "${fightLine}")`);
@@ -236,6 +386,6 @@ if (!keptAfterReload) fail('sheet: the kept dusk was not saved across a reload')
 if (precisionAfterReload !== precisionBeforeReload)
   fail(`sheet: Precision changed across a reload (${precisionBeforeReload} to ${precisionAfterReload})`);
 console.log(
-  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
+  'smoke ok: renders, service worker ready, works offline, every rune guide draws itself, practice names a fault with replay and marks its points on the ink, practice wand reads dragged and gyroscope swings and casts Ignis Sphaera, prologue shows a rune guide and lights the hearth and hits the Wraith, practice voice opens with Speak shut, mage sheet keeps dusk and survives a reload, no sideways scroll at 390 px',
 );
 process.exit(0);
